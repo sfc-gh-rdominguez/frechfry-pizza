@@ -2,10 +2,11 @@ import Link from "next/link";
 import { CategoryIcon } from "@/components/chrome/CategoryIcon";
 import { Item, Stagger } from "@/components/chrome/Motion";
 import { TopicCard } from "@/components/chrome/Topic";
-import { categories, categoryHref, conceptsInCategory, topics, topicsForConcept, topicsInCategory, topicsVia } from "@/lib/content/graph";
+import { categories, categoryHref, conceptsInCategory, topicsForConcept, topicsInCategory, topicsVia } from "@/lib/content/graph";
 
 export default function Home() {
-  const featured = topics[0];
+  // The first step of the first category's learning path
+  const featured = topicsInCategory(categories[0].slug)[0];
   return (
     <Stagger>
       <Item as="header" className="hero-block">

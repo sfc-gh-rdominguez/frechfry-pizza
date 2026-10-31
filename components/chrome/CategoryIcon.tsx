@@ -1,6 +1,6 @@
-import { ArrowDownToLine, BookOpen, Zap, type LucideIcon } from "lucide-react";
+import { ArrowDownToLine, BookOpen, HardDrive, Workflow, Zap, type LucideIcon } from "lucide-react";
 
-const ICONS: Record<string, LucideIcon> = { Zap, ArrowDownToLine };
+const ICONS: Record<string, LucideIcon> = { Zap, ArrowDownToLine, Workflow, HardDrive };
 
 export function CategoryIcon({ name, size = 18 }: { name: string; size?: number }) {
   const Icon = ICONS[name] ?? BookOpen;

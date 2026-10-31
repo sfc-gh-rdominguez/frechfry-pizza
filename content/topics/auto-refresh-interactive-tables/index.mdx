@@ -1,0 +1,155 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="ar-modes" n={1} title="Static and auto-refresh interactive tables">
+
+<Beat at="static">
+
+An interactive table is created with `CREATE INTERACTIVE TABLE … AS SELECT`, run on a standard warehouse. When the
+statement has no `TARGET_LAG` clause, the result is a **static interactive table**: the query runs once and its
+rows are stored.
+
+</Beat>
+
+<Beat at="auto">
+
+Adding `TARGET_LAG` makes the table refresh automatically from its source query, in a mode similar to dynamic
+tables. A `WAREHOUSE` must then also be named, and it must be a standard warehouse, not an interactive one.
+
+```sql
+CREATE INTERACTIVE TABLE orders_auto
+  CLUSTER BY (region)
+  TARGET_LAG = '1 minute'
+  WAREHOUSE = refresh_wh
+AS SELECT * FROM orders;
+```
+
+</Beat>
+
+<Beat at="change">
+
+When rows are added to the source table, the auto-refresh table picks them up at a later refresh. The static
+table keeps the rows it was created with.
+
+</Beat>
+
+<Beat at="rebuild">
+
+A static table reflects source changes only after a manual update, either `CREATE OR REPLACE` or
+`INSERT OVERWRITE`. An auto-refresh table needs no such step, because Snowflake schedules its refreshes.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ar-cycle" n={2} title="The refresh cycle">
+
+<Beat at="init">
+
+The first refresh of an auto-refresh table usually processes more data than later ones. The optional
+`INITIALIZATION_WAREHOUSE` parameter names a separate standard warehouse for initial refreshes, so a larger
+warehouse can be used for them. If it is omitted, the `WAREHOUSE` is used for all refreshes.
+
+</Beat>
+
+<Beat at="dml">
+
+Changes are made to the source table with ordinary DML. Until the next refresh, the interactive table returns the
+data as of its previous refresh.
+
+</Beat>
+
+<Beat at="refresh">
+
+The target lag is the maximum amount by which the table may trail its source. It is a staleness target rather
+than a refresh interval: Snowflake schedules refreshes so that the data stays within the lag. The minimum value is
+60 seconds, and a number without a unit is read as seconds.
+
+</Beat>
+
+<Beat at="steady">
+
+In steady operation, each change is reflected within one target lag. The control below the diagram changes the
+lag. The documentation describes the lag as a balance between data freshness and compute cost on the refresh
+warehouse. For dynamic tables it also notes that actual lag can exceed the target when refreshes cannot keep up,
+and it states that similar considerations apply to interactive tables.
+
+</Beat>
+
+<Beat at="manual">
+
+A refresh can also be triggered on demand:
+
+```sql
+ALTER INTERACTIVE TABLE orders_it REFRESH;
+```
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ar-dml" n={3} title="Applying DML to the source table">
+
+<Beat at="source-dml">
+
+The source of an auto-refresh table is typically a standard table that supports the full set of DML statements.
+Here a job updates one order and deletes another.
+
+</Beat>
+
+<Beat at="refresh">
+
+The next refresh applies both changes to the interactive table. The job does not need to know that the interactive
+table exists.
+
+</Beat>
+
+<Beat at="direct">
+
+Interactive tables do not support DML commands such as `UPDATE` and `DELETE`. The only DML statement they accept is
+`INSERT OVERWRITE`, which replaces the table's contents.
+
+</Beat>
+
+<Beat at="workflow">
+
+The documentation therefore recommends defining the interactive table with `TARGET_LAG` and applying DML to the
+source table. It describes the auto-refresh mechanism as more efficient and cost-effective than applying DML to the
+interactive table.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ar-paths" n={4} title="Auto-refresh and streaming ingestion">
+
+<Beat at="refresh-path">
+
+With auto-refresh, a change becomes queryable only after the refresh that includes it. The delay between a source
+change and its appearance in the interactive table can therefore approach the target lag, which is at least one
+minute.
+
+</Beat>
+
+<Beat at="stream-path">
+
+Streaming ingestion, currently a private preview, writes rows into an interactive table through the Snowpipe
+Streaming high-performance architecture, from the SDK, the Kafka connector, or Openflow. There is no refresh step
+between ingestion and query. The Kafka streaming topic describes this path in detail.
+
+</Beat>
+
+<Beat at="refresh-fit">
+
+Auto-refresh suits data that is already loaded into Snowflake and needs reshaping with SQL. The `AS SELECT` query
+can filter, project, or aggregate the source, as in the documentation's examples that group sales by region.
+
+</Beat>
+
+<Beat at="stream-fit">
+
+Streaming suits event data that has to be queryable within seconds of arrival, where a refresh of a minute or more
+would exceed the freshness requirement.
+
+</Beat>
+
+</Companion>

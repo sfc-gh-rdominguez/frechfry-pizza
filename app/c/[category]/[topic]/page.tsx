@@ -1,10 +1,10 @@
-import { ChevronRight, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Item, Stagger } from "@/components/chrome/Motion";
 import { Grounded, PreviewBadges, Related } from "@/components/chrome/Topic";
-import { body, category, categoryHref, topic, topics } from "@/lib/content/graph";
+import { body, category, categoryHref, neighbours, topic, topicHref, topics } from "@/lib/content/graph";
 
 type Props = { params: Promise<{ category: string; topic: string }> };
 
@@ -22,9 +22,11 @@ export default async function TopicPage({ params }: Props) {
   const Body = body(p.topic);
   if (!t || !Body || t.category !== p.category) notFound();
   const home = category(t.category)!;
+  const { prev, next } = neighbours(t.slug);
+  const assumes = t.prereqs.map((s) => topic(s)!);
 
   return (
-    <article>
+    <article data-pagefind-body>
       <Stagger className="topic-head">
         <Item className="crumbs small">
           <Link href={categoryHref(home)}>{home.title}</Link> <ChevronRight size={12} /> <span className="dim">{t.title}</span>
@@ -35,8 +37,18 @@ export default async function TopicPage({ params }: Props) {
           <span className="dim"><Clock size={13} /> {t.minutes} min · {t.level}</span>
           <PreviewBadges items={t.preview} />
         </Item>
+        {assumes.length > 0 && (
+          <Item className="assumes small">
+            <span className="dim">Assumes</span>
+            {assumes.map((a, i) => <span key={a.slug}><Link href={topicHref(a)}>{a.title}</Link>{i < assumes.length - 1 ? "," : ""}</span>)}
+          </Item>
+        )}
       </Stagger>
       <div className="topic-body"><Body /></div>
+      <nav className="pager" aria-label="Learning path">
+        {prev ? <Link href={topicHref(prev)} className="card pager-link"><span className="dim small"><ArrowLeft size={13} /> Previous</span><strong>{prev.title}</strong></Link> : <span />}
+        {next ? <Link href={topicHref(next)} className="card pager-link next"><span className="dim small">Next <ArrowRight size={13} /></span><strong>{next.title}</strong></Link> : <span />}
+      </nav>
       <div className="topic-after">
         <Related slug={t.slug} />
         <Grounded t={t} />

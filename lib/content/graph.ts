@@ -21,9 +21,15 @@ const conceptSlugs = new Set(concepts.map((c) => c.slug));
 for (const c of concepts) {
   if (!categorySlugs.has(c.category)) throw new Error(`Concept ${c.slug}: unknown category "${c.category}"`);
 }
+const topicSlugs = new Set(topics.map((t) => t.slug));
 for (const t of topics) {
   if (!categorySlugs.has(t.category)) throw new Error(`Topic ${t.slug}: unknown category "${t.category}"`);
   for (const c of t.concepts) if (!conceptSlugs.has(c)) throw new Error(`Topic ${t.slug}: unknown concept "${c}"`);
+  for (const p of t.prereqs) if (!topicSlugs.has(p)) throw new Error(`Topic ${t.slug}: unknown prerequisite "${p}"`);
+}
+for (const c of categories) {
+  const orders = topics.filter((t) => t.category === c.slug).map((t) => t.order);
+  if (new Set(orders).size !== orders.length) throw new Error(`Category ${c.slug}: two topics share an order`);
 }
 
 export const category = (slug: string) => categories.find((c) => c.slug === slug);
@@ -37,7 +43,17 @@ export const categoryHref = (c: Category | string) => `/c/${typeof c === "string
 
 export const topicsForConcept = (slug: string) => topics.filter((t) => t.concepts.includes(slug));
 export const conceptsInCategory = (slug: string) => concepts.filter((c) => c.category === slug);
-export const topicsInCategory = (slug: string) => topics.filter((t) => t.category === slug);
+/** A category's topics in learning-path order. */
+export const topicsInCategory = (slug: string) => topics.filter((t) => t.category === slug).sort((a, b) => a.order - b.order);
+
+/** The topics before and after this one in its category's path. */
+export function neighbours(slug: string): { prev?: Topic; next?: Topic } {
+  const t = topic(slug);
+  if (!t) return {};
+  const path = topicsInCategory(t.category);
+  const i = path.findIndex((x) => x.slug === slug);
+  return { prev: path[i - 1], next: path[i + 1] };
+}
 
 /** Topics that live elsewhere but use one of this category's concepts. */
 export function topicsVia(categorySlug: string): { topic: Topic; via: Concept[] }[] {

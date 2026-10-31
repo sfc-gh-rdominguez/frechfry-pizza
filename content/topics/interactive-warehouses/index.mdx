@@ -1,0 +1,149 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="iw-warm" n={1} title="Creating a warehouse and attaching tables">
+
+<Beat at="create">
+
+An interactive warehouse is created with `CREATE INTERACTIVE WAREHOUSE`. The optional `TABLES` clause associates
+tables with the warehouse at creation, which starts the cache-warming process for them:
+
+```sql
+CREATE INTERACTIVE WAREHOUSE interactive_demo
+  TABLES (orders)
+  WAREHOUSE_SIZE = 'XSMALL';
+```
+
+Attaching a table tells Snowflake that the table should be maintained in the warehouse's local data cache. Data
+that is not cached remains accessible, but its first read has higher latency because it comes from remote storage.
+
+</Beat>
+
+<Beat at="query-first">
+
+Warming does not block the warehouse from accepting queries. The documentation gives the order in which data is
+warmed: first the micro-partitions needed by queries users have issued, then micro-partitions newly added by
+ingestion or auto-refresh, then the remaining micro-partitions of attached tables. A query that arrives early is
+answered, partly from remote storage.
+
+</Beat>
+
+<Beat at="add">
+
+Tables can be attached later with `ALTER WAREHOUSE … ADD TABLES (…)`, which also starts warming. Adding a table
+that is already attached has no effect, and one table can be attached to several warehouses. The `ADD TABLES` and
+`DROP TABLES` clauses require the `MANAGE ATTACHED TABLES` or `MODIFY` privilege on the warehouse.
+
+</Beat>
+
+<Beat at="warm">
+
+Warming time depends on the size of the data and of the warehouse; larger warehouses warm faster. The
+documentation suggests the remote read percentage in Query Profile as the way to tell whether the cache is warm:
+for low-latency queries it should be close to 0%. The warehouse size is chosen to hold the working set, the data
+queries actually touch, rather than every table in full.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="iw-timeout" n={2} title="The statement timeout and fallback warehouse">
+
+<Beat at="no-fallback">
+
+`STATEMENT_TIMEOUT_IN_SECONDS` on an interactive warehouse is fixed at a default and maximum of 5 seconds; a larger
+value is capped at 5. A statement still running at that point is cancelled. The limit keeps the warehouse's
+resources free for short queries.
+
+</Beat>
+
+<Beat at="set">
+
+A **fallback warehouse** is a standard warehouse that receives queries exceeding the limit. It is set with
+`FALLBACK_WAREHOUSE` at creation or afterwards:
+
+```sql
+ALTER WAREHOUSE interactive_demo SET FALLBACK_WAREHOUSE = fallback_wh;
+```
+
+The fallback can be shared with other workloads. The documentation recommends a size equal to or larger than the
+interactive warehouse, and the fallback must be running or set to auto-resume.
+
+</Beat>
+
+<Beat at="retry">
+
+When a query times out, Snowflake re-runs it on the fallback warehouse as an internal retry. The client receives
+the result with no error, and Query Profile records the time spent before the retry as `fault_handling_time`.
+Standard credit consumption applies to the fallback warehouse while it is active.
+
+</Beat>
+
+<Beat at="rbac">
+
+For a query to be retried, the querying role needs `USAGE` on both the interactive warehouse and the fallback.
+Setting a fallback requires `ALTER WAREHOUSE` on the interactive warehouse and `USAGE` on the fallback. A query
+that times out consistently is a signal to tune it or to run it elsewhere.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="iw-lifecycle" n={3} title="Detaching, suspending and resuming">
+
+<Beat at="detach">
+
+`ALTER WAREHOUSE … DROP TABLES (…)` detaches tables. The warehouse stops caching them, but the tables themselves
+are not dropped. The performance guidance suggests detaching unused tables when the attached tables together
+exceed the cache capacity, which shows up as persistently high remote reads.
+
+</Beat>
+
+<Beat at="suspend">
+
+An interactive warehouse can be suspended manually or by `AUTO_SUSPEND`, whose minimum value for this warehouse
+type is 86400 seconds (24 hours). Suspending resets the cache.
+
+</Beat>
+
+<Beat at="resume">
+
+On resume, attached tables are warmed again, and queries are slow until warming completes; the documentation says
+to expect significant latency after a resume. For this reason interactive warehouses in production typically run
+continuously, and the documentation advises evaluating whether auto-suspend suits the workload.
+
+</Beat>
+
+<Beat at="billing">
+
+Billing also discourages frequent cycles: each resume starts a new minimum billing period of one hour. The topic on
+the interactive cost model covers billing in detail, and the topic on concurrency and scaling covers multi-cluster
+interactive warehouses.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="iw-limits" n={4} title="Limitations">
+
+<Beat at="procs">
+
+Interactive warehouses do not run `CALL` commands for stored procedures. The `->>` pipe operator is also
+unavailable, because it uses stored procedures internally.
+
+</Beat>
+
+<Beat at="attach">
+
+Up to 100 tables can be attached to one interactive warehouse for proactive warming. The documentation directs
+customers who need more to contact Snowflake Support.
+
+</Beat>
+
+<Beat at="unattached">
+
+Attachment is about warming, not access. Any table can be queried through the warehouse without being attached;
+it is simply not warmed proactively.
+
+</Beat>
+
+</Companion>

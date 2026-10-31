@@ -1,0 +1,149 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="it-create" n={1} title="Creating an interactive table">
+
+<Beat at="source">
+
+Snowflake divides every table into micro-partitions and records, for each one, the range of values in each
+column. In a table loaded without regard to a particular column, each micro-partition tends to cover a wide range
+of that column's values. Here every micro-partition of the source table spans several tenants.
+
+</Beat>
+
+<Beat at="ctas">
+
+An **interactive table** is a table type designed for use with interactive warehouses. It is created with the
+`CREATE TABLE … AS SELECT` syntax plus the `INTERACTIVE` keyword, and the statement must include a `CLUSTER BY`
+clause. The statement is run on a standard warehouse, not an interactive one:
+
+```sql
+CREATE INTERACTIVE TABLE orders
+  CLUSTER BY (tenant_id)
+AS SELECT * FROM orders_raw;
+```
+
+</Beat>
+
+<Beat at="prune">
+
+Because the rows are organized by `tenant_id`, each micro-partition covers a narrow range of tenants. A query
+that filters on one tenant can use the micro-partition metadata to skip every partition whose range excludes that
+tenant, and reads only the few that remain.
+
+</Beat>
+
+<Beat at="compare">
+
+The same filter on the source table finds the tenant inside the range of most micro-partitions, so most of them
+must be read. Clustering is not specific to interactive tables: the performance guidance recommends a clustering
+key that matches common filters for standard tables as well, set at creation or with `ALTER TABLE … CLUSTER BY`.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="it-keys" n={2} title="Choosing clustering columns">
+
+<Beat at="query">
+
+The documentation advises choosing `CLUSTER BY` columns that match the `WHERE` clauses of the queries the table
+will serve. To see why, consider one table clustered two ways and a query that filters on `tenant_id`.
+
+</Beat>
+
+<Beat at="poor">
+
+When the table is clustered by `event_date`, each micro-partition holds a slice of time but contains rows for
+almost every tenant. The tenant filter cannot rule those partitions out, so nearly all of them are read.
+
+</Beat>
+
+<Beat at="good">
+
+When the table is clustered by `tenant_id`, the rows for one tenant are concentrated in a few adjacent
+micro-partitions, and the query reads only those.
+
+</Beat>
+
+<Beat at="both">
+
+A key can have several columns. With `CLUSTER BY (tenant_id, event_date)`, a query that filters on a tenant and a
+recent day narrows the read further. The documentation gives the same guidance for `ORDER BY … LIMIT` queries: a
+table clustered by the sort column prunes efficiently for "most recent" lookups. The clustering key of an
+interactive table can use up to 1 KB in total across its columns.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="it-limits" n={3} title="Supported and unsupported operations">
+
+<Beat at="dml">
+
+Interactive tables support a narrower set of SQL than standard tables. DML such as `UPDATE` and `DELETE` is not
+supported. The only DML statement allowed is `INSERT OVERWRITE`, which replaces the table's contents. A static
+interactive table, one without a target lag, is updated in this way or with `CREATE OR REPLACE`.
+
+</Beat>
+
+<Beat at="alter">
+
+`ALTER TABLE` cannot add or remove columns. It can rename the table, set or unset column comments, attach or
+remove masking, join, aggregation and row access policies, and add or drop a storage lifecycle policy. Other
+limitations listed in the documentation include no Fail-safe (Time Travel is still available, with a retention
+period inherited from the schema, database or account) and no `RESAMPLE` clause in queries.
+
+</Beat>
+
+<Beat at="downstream">
+
+An interactive table cannot be the source of a stream or the base table of a dynamic table, and it cannot be
+the source of a standard materialized view. It can be the source of an **interactive materialized view**, created
+with `CREATE INTERACTIVE MATERIALIZED VIEW`. Such a view must be based on a single interactive table without joins,
+and both the view and its base table must be added to the interactive warehouse.
+
+</Beat>
+
+<Beat at="refresh">
+
+For data that changes, the recommended approach is an auto-refresh interactive table. Specifying `TARGET_LAG`,
+together with a standard `WAREHOUSE` for refreshes, makes the table refresh from its defining query, and DML is
+applied to the source table instead. The topic on auto-refresh interactive tables covers this mode in detail.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="it-retention" n={4} title="Retention with storage lifecycle policies">
+
+<Beat at="attach">
+
+Since rows cannot be deleted with DML, retention can be handled with a storage lifecycle policy. A policy is a
+schema-level object with an expression that identifies rows, for example by age. It is attached to a table with
+`ALTER TABLE`, one of the alterations interactive tables allow.
+
+</Beat>
+
+<Beat at="archive">
+
+Snowflake runs the policy for the first time shortly after it is attached, then daily, using shared compute
+resources. Rows that match the expression are either archived to the COOL or COLD storage tier or expired. Archived
+rows can be retrieved with `CREATE TABLE … FROM ARCHIVE OF` until they expire.
+
+</Beat>
+
+<Beat at="expire">
+
+After the archive period specified in the policy has elapsed, archived rows are expired, which deletes them
+permanently.
+
+</Beat>
+
+<Beat at="caveat">
+
+Storage lifecycle policies are supported on interactive tables that do not auto-refresh. They are not listed as
+supported for auto-refresh interactive tables.
+
+</Beat>
+
+</Companion>

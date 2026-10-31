@@ -1,0 +1,204 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="cd-table" n={1} title="Choosing a table type">
+
+<Beat at="default">
+
+Interactive warehouses can query every Snowflake table type. The documentation describes standard tables as the
+best default, with the same performance as interactive tables, so a workload without further requirements can be
+served from a standard table. See [What interactive analytics is for](/c/interactive-analytics/what-interactive-is-for/)
+for the query shapes these warehouses target.
+
+</Beat>
+
+<Beat at="latency">
+
+Interactive tables are described as best for consistent query latency and reserved for future capabilities. They
+require a `CLUSTER BY` clause and do not support `UPDATE` or `DELETE`, as covered in
+[Interactive tables](/c/interactive-analytics/interactive-tables/). The documentation does not describe them as
+faster than standard tables.
+
+</Beat>
+
+<Beat at="flex">
+
+Iceberg tables are described as the most flexible option, with lower query performance than the others. The
+trade is between flexibility in how the data is stored and query performance; see
+[Zero-copy with standard and Iceberg tables](/c/interactive-analytics/zero-copy-standard-iceberg/).
+
+</Beat>
+
+<Beat at="cdc">
+
+When rows arrive as a stream of changes that must be resolved by key, a **CDC-enabled interactive table** declares a
+deferred primary key and a `VERSION BY` expression, and deduplicates at query time. This is a preview feature, and
+such tables accept data only through streaming ingestion. [Kafka streaming for CDC](/c/interactive-analytics/kafka-streaming-cdc/)
+works through one example.
+
+</Beat>
+
+<Beat at="hybrid">
+
+Hybrid tables can be queried by an interactive warehouse for surface compatibility, for example when a hybrid table
+must be joined with another table. The documentation does not recommend them for interactive analytics workloads.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cd-ingest" n={2} title="Choosing an ingestion path">
+
+<Beat at="refresh">
+
+For batch loads and DML, the documented workflow applies changes to a source table and lets an interactive table
+with a `TARGET_LAG` refresh from it. The documentation describes this as more efficient and cost-effective than DML
+on the interactive table, where only `INSERT OVERWRITE` is allowed. See
+[Auto-refresh interactive tables](/c/interactive-analytics/auto-refresh-interactive-tables/).
+
+</Beat>
+
+<Beat at="stream">
+
+For event streams, Snowpipe Streaming can write directly into an interactive table without staging files. This is
+a preview feature. It is the only way to load a CDC-enabled interactive table.
+
+</Beat>
+
+<Beat at="zero">
+
+Existing standard and Iceberg tables can be queried by an interactive warehouse directly, without copying or
+transforming the data. Their freshness is whatever the existing loading process provides.
+
+</Beat>
+
+<Beat at="all">
+
+The three paths are not exclusive. One interactive warehouse can serve tables from each of them, and the choice is
+made per table according to how its data arrives.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cd-reads" n={3} title="Read semantics and pre-aggregation">
+
+<Beat at="feed">
+
+A CDC-enabled table is read with a `DEDUP_OPTION`, chosen per query. `LATEST_DEDUP` returns the newest row per key,
+including data not yet merged, at the cost of more work at query time.
+
+</Beat>
+
+<Beat at="dash">
+
+`LAST_DEDUP` is the default. It returns the state as of the last background merge, which the documentation
+describes as typically a few minutes behind, without a guaranteed upper bound. It suits consumers that tolerate
+that lag.
+
+</Beat>
+
+<Beat at="audit">
+
+`LATEST_ALL` returns every stored version, including duplicates. Different consumers of the same table can
+therefore choose different options, as in this example.
+
+</Beat>
+
+<Beat at="mv">
+
+For aggregations that are repeated often, an interactive materialized view precomputes and stores the result of a
+query on an interactive table. Both the view and its base table are added to the warehouse. The documentation does
+not say whether these views can be defined on CDC-enabled tables, so the scene shows the view on a separate
+interactive table. See [Interactive materialized views](/c/interactive-analytics/interactive-materialized-views/).
+
+```sql
+CREATE INTERACTIVE MATERIALIZED VIEW mv_order_summary AS
+  SELECT region, SUM(quantity) AS total_quantity FROM orders GROUP BY region;
+ALTER WAREHOUSE interactive_demo ADD TABLES (mv_order_summary, orders);
+```
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cd-warehouse" n={4} title="Choosing warehouse configuration">
+
+<Beat at="size">
+
+The warehouse size affects query capacity and how quickly the cache warms after a resume; the documentation gives
+roughly 300–400 MB/s for an XS warehouse and states that larger warehouses warm faster.
+[Performance](/c/interactive-analytics/interactive-performance/) covers the other tuning levers.
+
+</Beat>
+
+<Beat at="fallback">
+
+Queries on an interactive warehouse have a fixed 5-second limit. A `FALLBACK_WAREHOUSE`, a standard warehouse
+usually of the same size or larger, re-runs queries that exceed it, transparently to the client.
+
+```sql
+ALTER WAREHOUSE interactive_demo SET FALLBACK_WAREHOUSE = <fallback_warehouse_name>;
+```
+
+</Beat>
+
+<Beat at="clusters">
+
+For high concurrency, `MIN_CLUSTER_COUNT` is set for base concurrency and `MAX_CLUSTER_COUNT` for peak concurrency.
+[Concurrency and scaling](/c/interactive-analytics/concurrency-and-scaling/) describes how clusters are added.
+
+</Beat>
+
+<Beat at="schedule">
+
+The documentation recommends scheduled scaling, using tasks that raise `MIN_CLUSTER_COUNT` before expected surges so
+that the added clusters are warm, and lower it afterwards. `MAX_CLUSTER_COUNT` remains for unpredictable spikes.
+
+</Beat>
+
+<Beat at="cost">
+
+Each choice has a cost consequence. An interactive warehouse is billed while active, with a one-hour minimum for
+each resume, and each auto-scaled cluster also has a one-hour minimum. The minimum `AUTO_SUSPEND` is 24 hours.
+[The cost model](/c/interactive-analytics/interactive-cost-model/) and
+[Replication and failover](/c/interactive-analytics/interactive-replication/) discuss when a warehouse is kept
+running.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cd-example" n={5} title="A worked example">
+
+<Beat at="table">
+
+Consider a multi-tenant activity feed. Each tenant views its own recent events, events are updated after they are
+first recorded, and the feed should reflect changes within seconds with consistent latency. Updates resolved by an
+event identifier, delivered as a stream, match a CDC-enabled interactive table.
+
+</Beat>
+
+<Beat at="ingest">
+
+A CDC-enabled table accepts data only through streaming, so the events are delivered from Kafka through Snowpipe
+Streaming. A design that needed batch backfills would have to replay them through the stream, or choose a
+different table type.
+
+</Beat>
+
+<Beat at="wh">
+
+The table is served by an interactive warehouse with a fallback for queries that exceed 5 seconds, and with cluster
+bounds chosen for the expected concurrency. The values in the scene are illustrative; sizing depends on measured
+load.
+
+</Beat>
+
+<Beat at="reads">
+
+The feed query sets `DEDUP_OPTION = LATEST_DEDUP`, because the default `LAST_DEDUP` may lag by minutes. Other
+consumers of the same table, such as a reporting dashboard, can keep the default.
+
+</Beat>
+
+</Companion>

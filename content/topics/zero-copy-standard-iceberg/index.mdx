@@ -1,0 +1,166 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="zc-direct" n={1} title="Querying an existing table in place">
+
+<Beat at="existing">
+
+Many accounts already hold the data an application needs in standard tables, loaded by existing pipelines and
+queried by standard warehouses for reporting.
+
+</Beat>
+
+<Beat at="copy">
+
+One way to serve that data with low latency is to copy it into an interactive table with
+`CREATE INTERACTIVE TABLE … AS SELECT`. The copy is a second table that has to be created and kept current.
+
+</Beat>
+
+<Beat at="direct">
+
+The copy is not required. Interactive warehouses can query standard tables, dynamic tables, and Iceberg tables
+directly, without copying or transforming the data. The documentation calls this the **zero-copy** approach. A
+session only needs to use the interactive warehouse:
+
+```sql
+USE WAREHOUSE interactive_demo;
+SELECT … FROM orders WHERE …;
+```
+
+</Beat>
+
+<Beat at="shared">
+
+Because nothing is copied, the existing pipelines and reports continue to use the same table that the interactive
+warehouse reads.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="zc-warm" n={2} title="Attaching a table and warming the cache">
+
+<Beat at="unattached">
+
+Any table can be queried through an interactive warehouse without being attached to it. Attaching a table tells
+Snowflake to maintain it in the warehouse's data cache.
+
+</Beat>
+
+<Beat at="attach">
+
+Tables are attached with `ADD TABLES`, which starts the cache-warming process. Warming does not block the warehouse
+from accepting queries.
+
+```sql
+ALTER WAREHOUSE interactive_demo ADD TABLES (orders);
+```
+
+The interactive analytics guide describes this clause for tables in general, while the `ALTER WAREHOUSE`
+reference describes it in terms of interactive tables. Running it requires the `MANAGE ATTACHED TABLES` or
+`MODIFY` privilege on the warehouse.
+
+</Beat>
+
+<Beat at="queried">
+
+Warming follows a fixed priority. Micro-partitions required to serve user-issued queries come first, so the data
+that queries actually touch is cached before anything else.
+
+</Beat>
+
+<Beat at="new">
+
+Micro-partitions newly added through auto-refresh or other ingestion come second.
+
+</Beat>
+
+<Beat at="rest">
+
+The remaining micro-partitions of attached tables come last. The documentation recommends checking the remote read
+percentage in the query profile to see whether the cache is warm; for low-latency queries it should be close to 0%.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="zc-formats" n={3} title="Table types on an interactive warehouse">
+
+<Beat at="standard">
+
+Interactive warehouses support every table type in Snowflake, but the documentation characterises them
+differently. Standard tables are described as the best default, with the same performance as interactive tables.
+
+</Beat>
+
+<Beat at="dynamic">
+
+Dynamic tables are described as similar to standard tables in performance, with the addition that they are updated
+by their own refreshes.
+
+</Beat>
+
+<Beat at="interactive">
+
+Interactive tables are described as best for consistent query latency and as reserved for future capabilities.
+The documentation does not describe them as faster than standard tables.
+
+</Beat>
+
+<Beat at="iceberg">
+
+Iceberg tables use the Apache Iceberg open table format and store data in external cloud storage that the
+customer manages. On an interactive warehouse they are the most flexible option and have lower query performance
+than the other types.
+
+</Beat>
+
+<Beat at="hybrid">
+
+Hybrid tables are supported for compatibility only, so that a hybrid table can take part in a query, such as a
+join, that runs on an interactive warehouse. They are not recommended for interactive analytics workloads.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="zc-prepare" n={4} title="Preparing each table type">
+
+<Beat at="unclustered">
+
+Queries on an interactive warehouse perform best when they can skip most of a table. If the rows matching a
+filter are spread across many micro-partitions, the query has to read them all.
+
+</Beat>
+
+<Beat at="cluster">
+
+For a standard table, a clustering key is set when the table is created or added later with `ALTER TABLE … CLUSTER
+BY`. Choosing columns that match the queries' `WHERE` clauses lets them skip irrelevant data.
+
+</Beat>
+
+<Beat at="iceberg">
+
+For Iceberg tables queried through interactive warehouses, the documentation recommends setting the
+`TARGET_FILE_SIZE` table property to `AUTO`, which lets Snowflake choose a file size suited to interactive
+workloads.
+
+</Beat>
+
+<Beat at="interactive">
+
+Interactive tables require a `CLUSTER BY` clause in `CREATE INTERACTIVE TABLE`, so the choice of clustering
+columns is made when the table is created.
+
+</Beat>
+
+<Beat at="attach">
+
+For any of these types, up to 100 tables can be attached to one interactive warehouse for proactive cache warming.
+In most cases, existing standard tables with a suitable clustering key are the starting point, and an interactive
+table is created when consistent latency is the main requirement.
+
+</Beat>
+
+</Companion>

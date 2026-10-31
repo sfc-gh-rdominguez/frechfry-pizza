@@ -15,4 +15,18 @@ export const categories: Category[] = [
     icon: "ArrowDownToLine",
     order: 2,
   },
+  {
+    slug: "transformation",
+    title: "Transformation",
+    blurb: "Deriving tables from other tables: dynamic tables, materialized views, and refresh schedules.",
+    icon: "Workflow",
+    order: 3,
+  },
+  {
+    slug: "storage",
+    title: "Storage",
+    blurb: "How table data is laid out, retained, and replicated.",
+    icon: "HardDrive",
+    order: 4,
+  },
 ];

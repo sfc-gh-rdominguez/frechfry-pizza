@@ -4,6 +4,8 @@ export const meta = {
   slug: "kafka-streaming-cdc",
   title: "Kafka Streaming for CDC",
   category: "interactive-analytics",
+  order: 5,
+  prereqs: ["interactive-tables", "interactive-warehouses"],
   concepts: ["streaming", "cdc", "snowpipe-streaming", "interactive-tables", "interactive-warehouses", "dedup"],
   summary:
     "How audit events can be streamed from Kafka into a CDC-enabled interactive table, deduplicated at query time, and made queryable within seconds of arrival.",

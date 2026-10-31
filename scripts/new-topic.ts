@@ -13,7 +13,6 @@ const dir = join("content/topics", slug);
 if (existsSync(dir)) { console.error(`${dir} already exists`); process.exit(1); }
 mkdirSync(join(dir, "scenes"), { recursive: true });
 
-const ident = slug.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 const scene = `${slug}-intro`;
 const today = new Date().toISOString().slice(0, 10);
 
@@ -23,6 +22,8 @@ export const meta = {
   slug: "${slug}",
   title: "${title}",
   category: "${category}",
+  order: 99,
+  prereqs: [],
   concepts: ["TODO"],
   summary: "TODO: two sentences on what the reader will understand.",
   level: "intro",
@@ -78,15 +79,4 @@ TODO: the narrative for this beat.
 </Companion>
 `);
 
-console.log(`Created ${dir}. Register it in two places:
-
-  content/topics/index.ts
-    import ${ident} from "./${slug}/index.mdx";
-    import { meta as ${ident}Meta } from "./${slug}/meta";
-    { meta: ${ident}Meta, Body: ${ident} },
-
-  content/scenes.ts
-    import { scenes as ${ident} } from "./topics/${slug}/scenes";
-    ...(${ident} as unknown as Record<string, SceneSpec<Base>>),
-
-Then fill in the TODOs (concepts must exist in content/concepts.ts) and run \`just check\`.`);
+console.log(`Created ${dir}. Fill in the TODOs (concepts must exist in content/concepts.ts), set \`order\`, then run \`just check\`.`);

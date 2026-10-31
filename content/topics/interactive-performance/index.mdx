@@ -1,0 +1,204 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="pf-queries" n={1} title="Query best practices">
+
+<Beat at="narrow">
+
+Interactive warehouses are optimized for **selective queries**: queries that read a small part of a table. A
+query that projects only a few columns lets Snowflake load only the columns that the query requires.
+
+```sql
+SELECT col1, col4, AVG(col_x)
+  FROM my_table
+  GROUP BY col1, col4;
+```
+
+</Beat>
+
+<Beat at="star">
+
+`SELECT * FROM my_table` processes every column. Although the statement is simple, the amount of data can exceed
+the size of the cache. Even when the table fits, reading it can force other queries to load new data into the
+cache at run time, which lowers concurrency.
+
+</Beat>
+
+<Beat at="targeted">
+
+Filters also determine selectivity. An IN list on a column, combined with a time comparison over the last hour,
+restricts the query to relatively few rows.
+
+```sql
+SELECT col1, col2
+  FROM my_table
+  WHERE col_x IN (1,4,7,8)
+    AND event_time >= DATEADD(hour, -1, CURRENT_TIMESTAMP());
+```
+
+</Beat>
+
+<Beat at="broad">
+
+A filter over an entire year is much less selective and, on a large dataset, might process every row. The
+documentation also notes that large joins, such as joins between two fact tables, and compute-intensive
+expressions such as regular expressions can lower concurrency because they use more compute resources.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="pf-layout" n={2} title="Clustering and pruning">
+
+<Beat at="unclustered">
+
+Snowflake stores tables in micro-partitions and keeps metadata about the range of values in each one. A query can
+skip, or **prune**, any micro-partition whose range cannot match its filter. When rows for every date are spread
+across all micro-partitions, a date filter cannot prune any of them.
+
+</Beat>
+
+<Beat at="cluster">
+
+A well-clustered table is sorted by the columns that queries filter on. For a workload that filters on
+`sale_date`, that column is a natural clustering key. For interactive tables the key is specified at creation;
+for standard tables it can also be set later with ALTER TABLE ... CLUSTER BY.
+
+```sql
+CREATE INTERACTIVE TABLE product_sales (<column definitions>)
+  CLUSTER BY (sale_date);
+```
+
+</Beat>
+
+<Beat at="pruned">
+
+With the table clustered by `sale_date`, a filter such as `WHERE sale_date > '2025-10-24'` skips the
+micro-partitions that hold earlier dates and reads only the remainder.
+
+</Beat>
+
+<Beat at="recent">
+
+The same applies to ORDER BY with LIMIT, for example a query for the most recent rows. A table clustered by its
+timestamp column prunes efficiently for such queries, whereas a table that is not clustered by the sort column
+might be read in full.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="pf-sizing" n={3} title="Choosing a warehouse size">
+
+<Beat at="working">
+
+An interactive warehouse uses local storage caching. All of a table remains accessible, but reading data that is
+not in the cache incurs higher latency on the first read. The **working set** is the portion of the data that the
+workload queries regularly, for example the most recent seven days of a year-long table.
+
+</Beat>
+
+<Beat at="small">
+
+The documentation recommends starting with a size based on the approximate size of the working set. If the cache
+is too small to hold it, queries read heavily from remote storage, which Query Profile shows as a high remote
+read percentage.
+
+</Beat>
+
+<Beat at="fits">
+
+Each size has an approximate maximum working set, from about 350 GB for XSMALL to about 44 TB for 4XLARGE. The
+cache needs to hold the working set, not the whole table. After query and layout optimizations, the next step is
+scaling the warehouse with additional clusters to meet concurrency.
+
+| Size | Working set (approx. max) |
+| --- | --- |
+| XSMALL | 350 GB |
+| SMALL | 600 GB |
+| MEDIUM | 1.2 TB |
+| LARGE | 2.5 TB |
+
+</Beat>
+
+<Beat at="attached">
+
+Attached tables are pre-warmed into the cache. If their total size far exceeds the cache capacity, different
+query patterns keep evicting each other's data and remote reads stay high for all queries. Detaching unused
+tables with ALTER WAREHOUSE ... DROP TABLES, or using a larger size, addresses this.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="pf-warm" n={4} title="Cache warming and benchmarking">
+
+<Beat at="resume">
+
+When an interactive warehouse is created or resumed, the tables attached to it are proactively warmed into the
+cache. Warming speed depends on data size and warehouse size: larger tables take longer, and larger warehouses
+warm faster.
+
+</Beat>
+
+<Beat at="early">
+
+Queries that arrive before warming finishes read from remote storage, so the first queries of a burst can show
+high tail latency. Measurements taken in this period do not represent a warehouse that stays active for long
+periods.
+
+</Beat>
+
+<Beat at="warmed">
+
+The benchmarking guidance is to wait after creating or resuming the warehouse before testing. Snowflake applies
+optimizations to cache warming, so letting it complete is more efficient than warming the cache with sample
+queries.
+
+</Beat>
+
+<Beat at="rules">
+
+Other guidance for consistent results: turn off the query result cache with USE_CACHED_RESULT so that queries use
+only the table data cache; do not interleave queries on standard and interactive tables, and run the full
+benchmark on one before the other; and use bind variables so that queries of the same shape share a warm
+compilation cache entry.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="pf-search" n={5} title="Search optimization for point lookups">
+
+<Beat at="lookup">
+
+A **point lookup** filters on a single column to retrieve one or a few rows, for example `WHERE some_id =
+some_UUID`.
+
+</Beat>
+
+<Beat at="scan">
+
+A table is usually clustered for its range filters, such as a date. An ID column is then unrelated to the sort
+order, so the micro-partition metadata cannot rule out any partition for a given ID.
+
+</Beat>
+
+<Beat at="add">
+
+The performance guide recommends adding search optimization for point lookup queries. It is enabled per table and
+can be limited to specific columns and search methods.
+
+```sql
+ALTER TABLE orders ADD SEARCH OPTIMIZATION ON EQUALITY(order_id);
+```
+
+</Beat>
+
+<Beat at="pruned">
+
+With search optimization, Snowflake can prune the micro-partitions that do not contain the requested value, so a
+selective lookup reads far less of the table.
+
+</Beat>
+
+</Companion>

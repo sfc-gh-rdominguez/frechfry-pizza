@@ -1,38 +1,308 @@
 {
+  "it-create": {
+    "gif": "/downloads/it-create.gif",
+    "mp4": "/downloads/it-create.mp4",
+    "gifBytes": 1635911,
+    "mp4Bytes": 432130
+  },
+  "pf-layout": {
+    "gif": "/downloads/pf-layout.gif",
+    "mp4": "/downloads/pf-layout.mp4",
+    "gifBytes": 1696169,
+    "mp4Bytes": 366802
+  },
+  "cs-autoscale": {
+    "gif": "/downloads/cs-autoscale.gif",
+    "mp4": "/downloads/cs-autoscale.mp4",
+    "gifBytes": 1603904,
+    "mp4Bytes": 356050
+  },
   "serving": {
     "gif": "/downloads/serving.gif",
     "mp4": "/downloads/serving.mp4",
-    "gifBytes": 1583710,
-    "mp4Bytes": 333970
+    "gifBytes": 1714787,
+    "mp4Bytes": 355389
+  },
+  "iw-limits": {
+    "gif": "/downloads/iw-limits.gif",
+    "mp4": "/downloads/iw-limits.mp4",
+    "gifBytes": 1008574,
+    "mp4Bytes": 225790
+  },
+  "it-retention": {
+    "gif": "/downloads/it-retention.gif",
+    "mp4": "/downloads/it-retention.mp4",
+    "gifBytes": 1237212,
+    "mp4Bytes": 320804
+  },
+  "pf-warm": {
+    "gif": "/downloads/pf-warm.gif",
+    "mp4": "/downloads/pf-warm.mp4",
+    "gifBytes": 1307089,
+    "mp4Bytes": 285657
+  },
+  "wi-workload": {
+    "gif": "/downloads/wi-workload.gif",
+    "mp4": "/downloads/wi-workload.mp4",
+    "gifBytes": 2262923,
+    "mp4Bytes": 416823
+  },
+  "cm-clusters": {
+    "gif": "/downloads/cm-clusters.gif",
+    "mp4": "/downloads/cm-clusters.mp4",
+    "gifBytes": 1162402,
+    "mp4Bytes": 265140
+  },
+  "cs-billing": {
+    "gif": "/downloads/cs-billing.gif",
+    "mp4": "/downloads/cs-billing.mp4",
+    "gifBytes": 1169741,
+    "mp4Bytes": 237573
+  },
+  "cd-warehouse": {
+    "gif": "/downloads/cd-warehouse.gif",
+    "mp4": "/downloads/cd-warehouse.mp4",
+    "gifBytes": 1118539,
+    "mp4Bytes": 300389
+  },
+  "it-keys": {
+    "gif": "/downloads/it-keys.gif",
+    "mp4": "/downloads/it-keys.mp4",
+    "gifBytes": 1907289,
+    "mp4Bytes": 384227
+  },
+  "iw-timeout": {
+    "gif": "/downloads/iw-timeout.gif",
+    "mp4": "/downloads/iw-timeout.mp4",
+    "gifBytes": 1616690,
+    "mp4Bytes": 326024
+  },
+  "zc-formats": {
+    "gif": "/downloads/zc-formats.gif",
+    "mp4": "/downloads/zc-formats.mp4",
+    "gifBytes": 1704983,
+    "mp4Bytes": 410541
+  },
+  "zc-warm": {
+    "gif": "/downloads/zc-warm.gif",
+    "mp4": "/downloads/zc-warm.mp4",
+    "gifBytes": 2429225,
+    "mp4Bytes": 539626
+  },
+  "rp-drill": {
+    "gif": "/downloads/rp-drill.gif",
+    "mp4": "/downloads/rp-drill.mp4",
+    "gifBytes": 598696,
+    "mp4Bytes": 180954
+  },
+  "zc-prepare": {
+    "gif": "/downloads/zc-prepare.gif",
+    "mp4": "/downloads/zc-prepare.mp4",
+    "gifBytes": 1346743,
+    "mp4Bytes": 311474
+  },
+  "cs-queue": {
+    "gif": "/downloads/cs-queue.gif",
+    "mp4": "/downloads/cs-queue.mp4",
+    "gifBytes": 1124677,
+    "mp4Bytes": 230877
+  },
+  "cm-resume": {
+    "gif": "/downloads/cm-resume.gif",
+    "mp4": "/downloads/cm-resume.mp4",
+    "gifBytes": 887232,
+    "mp4Bytes": 214578
+  },
+  "rp-groups": {
+    "gif": "/downloads/rp-groups.gif",
+    "mp4": "/downloads/rp-groups.mp4",
+    "gifBytes": 1074791,
+    "mp4Bytes": 265942
+  },
+  "rp-regions": {
+    "gif": "/downloads/rp-regions.gif",
+    "mp4": "/downloads/rp-regions.mp4",
+    "gifBytes": 644524,
+    "mp4Bytes": 164376
+  },
+  "mv-limits": {
+    "gif": "/downloads/mv-limits.gif",
+    "mp4": "/downloads/mv-limits.mp4",
+    "gifBytes": 1718801,
+    "mp4Bytes": 363065
+  },
+  "cm-minimum": {
+    "gif": "/downloads/cm-minimum.gif",
+    "mp4": "/downloads/cm-minimum.mp4",
+    "gifBytes": 965689,
+    "mp4Bytes": 217437
+  },
+  "cs-scheduled": {
+    "gif": "/downloads/cs-scheduled.gif",
+    "mp4": "/downloads/cs-scheduled.mp4",
+    "gifBytes": 1841140,
+    "mp4Bytes": 445860
   },
   "streaming": {
     "gif": "/downloads/streaming.gif",
     "mp4": "/downloads/streaming.mp4",
-    "gifBytes": 1377345,
-    "mp4Bytes": 292805
+    "gifBytes": 1467640,
+    "mp4Bytes": 282068
+  },
+  "it-limits": {
+    "gif": "/downloads/it-limits.gif",
+    "mp4": "/downloads/it-limits.mp4",
+    "gifBytes": 2478491,
+    "mp4Bytes": 485877
+  },
+  "cd-table": {
+    "gif": "/downloads/cd-table.gif",
+    "mp4": "/downloads/cd-table.mp4",
+    "gifBytes": 1370098,
+    "mp4Bytes": 296944
+  },
+  "mv-attach": {
+    "gif": "/downloads/mv-attach.gif",
+    "mp4": "/downloads/mv-attach.mp4",
+    "gifBytes": 1203491,
+    "mp4Bytes": 296195
+  },
+  "rp-failover": {
+    "gif": "/downloads/rp-failover.gif",
+    "mp4": "/downloads/rp-failover.mp4",
+    "gifBytes": 1777483,
+    "mp4Bytes": 377330
+  },
+  "cd-ingest": {
+    "gif": "/downloads/cd-ingest.gif",
+    "mp4": "/downloads/cd-ingest.mp4",
+    "gifBytes": 1522954,
+    "mp4Bytes": 312289
+  },
+  "cd-reads": {
+    "gif": "/downloads/cd-reads.gif",
+    "mp4": "/downloads/cd-reads.mp4",
+    "gifBytes": 1163047,
+    "mp4Bytes": 297366
+  },
+  "iw-warm": {
+    "gif": "/downloads/iw-warm.gif",
+    "mp4": "/downloads/iw-warm.mp4",
+    "gifBytes": 2081504,
+    "mp4Bytes": 408272
+  },
+  "ar-modes": {
+    "gif": "/downloads/ar-modes.gif",
+    "mp4": "/downloads/ar-modes.mp4",
+    "gifBytes": 2326446,
+    "mp4Bytes": 492476
+  },
+  "mv-work": {
+    "gif": "/downloads/mv-work.gif",
+    "mp4": "/downloads/mv-work.mp4",
+    "gifBytes": 1721999,
+    "mp4Bytes": 342031
+  },
+  "wi-fit": {
+    "gif": "/downloads/wi-fit.gif",
+    "mp4": "/downloads/wi-fit.mp4",
+    "gifBytes": 1281075,
+    "mp4Bytes": 282462
   },
   "promise": {
     "gif": "/downloads/promise.gif",
     "mp4": "/downloads/promise.mp4",
-    "gifBytes": 894670,
-    "mp4Bytes": 217551
+    "gifBytes": 963881,
+    "mp4Bytes": 225903
   },
   "freshness": {
     "gif": "/downloads/freshness.gif",
     "mp4": "/downloads/freshness.mp4",
-    "gifBytes": 2089552,
-    "mp4Bytes": 410247
+    "gifBytes": 2070467,
+    "mp4Bytes": 415360
   },
   "dynamic-tables": {
     "gif": "/downloads/dynamic-tables.gif",
     "mp4": "/downloads/dynamic-tables.mp4",
-    "gifBytes": 1431925,
-    "mp4Bytes": 306130
+    "gifBytes": 1382824,
+    "mp4Bytes": 298054
+  },
+  "ar-dml": {
+    "gif": "/downloads/ar-dml.gif",
+    "mp4": "/downloads/ar-dml.mp4",
+    "gifBytes": 2386433,
+    "mp4Bytes": 419740
+  },
+  "iw-lifecycle": {
+    "gif": "/downloads/iw-lifecycle.gif",
+    "mp4": "/downloads/iw-lifecycle.mp4",
+    "gifBytes": 1272011,
+    "mp4Bytes": 296101
+  },
+  "cm-storage": {
+    "gif": "/downloads/cm-storage.gif",
+    "mp4": "/downloads/cm-storage.mp4",
+    "gifBytes": 806830,
+    "mp4Bytes": 220781
+  },
+  "wi-building-blocks": {
+    "gif": "/downloads/wi-building-blocks.gif",
+    "mp4": "/downloads/wi-building-blocks.mp4",
+    "gifBytes": 1515749,
+    "mp4Bytes": 375103
+  },
+  "pf-search": {
+    "gif": "/downloads/pf-search.gif",
+    "mp4": "/downloads/pf-search.mp4",
+    "gifBytes": 1233790,
+    "mp4Bytes": 288043
+  },
+  "pf-sizing": {
+    "gif": "/downloads/pf-sizing.gif",
+    "mp4": "/downloads/pf-sizing.mp4",
+    "gifBytes": 1014588,
+    "mp4Bytes": 246485
+  },
+  "zc-direct": {
+    "gif": "/downloads/zc-direct.gif",
+    "mp4": "/downloads/zc-direct.mp4",
+    "gifBytes": 1096097,
+    "mp4Bytes": 279634
+  },
+  "ar-cycle": {
+    "gif": "/downloads/ar-cycle.gif",
+    "mp4": "/downloads/ar-cycle.mp4",
+    "gifBytes": 2629250,
+    "mp4Bytes": 548893
+  },
+  "cd-example": {
+    "gif": "/downloads/cd-example.gif",
+    "mp4": "/downloads/cd-example.mp4",
+    "gifBytes": 1062800,
+    "mp4Bytes": 227433
+  },
+  "ar-paths": {
+    "gif": "/downloads/ar-paths.gif",
+    "mp4": "/downloads/ar-paths.mp4",
+    "gifBytes": 1967668,
+    "mp4Bytes": 377765
+  },
+  "pf-queries": {
+    "gif": "/downloads/pf-queries.gif",
+    "mp4": "/downloads/pf-queries.mp4",
+    "gifBytes": 1405972,
+    "mp4Bytes": 353769
   },
   "dedup": {
     "gif": "/downloads/dedup.gif",
     "mp4": "/downloads/dedup.mp4",
-    "gifBytes": 1273776,
-    "mp4Bytes": 280638
+    "gifBytes": 1404800,
+    "mp4Bytes": 287424
+  },
+  "mv-create": {
+    "gif": "/downloads/mv-create.gif",
+    "mp4": "/downloads/mv-create.mp4",
+    "gifBytes": 1204035,
+    "mp4Bytes": 309986
   }
 }

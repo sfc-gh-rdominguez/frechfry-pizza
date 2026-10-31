@@ -26,14 +26,14 @@ check:
     bun run build
 
 # Screenshot every scene beat, the tour and mobile; fails on console errors
-e2e: build
+e2e *topics: build
     #!/usr/bin/env bash
     set -euo pipefail
     bunx serve out -l 4310 >/dev/null 2>&1 & pid=$!
     trap 'kill $pid' EXIT
     sleep 2
-    mkdir -p /tmp/visual-guide-shots
-    bun tests/e2e/shots.ts http://localhost:4310 /tmp/visual-guide-shots
+    true
+    bun tests/e2e/shots.ts http://localhost:4310 /tmp/vgs-$(date +%s) {{topics}}
 
 # Record every scene (or the ones named) to GIF + MP4 for the Download menu, then rebuild
 downloads *scenes: build
@@ -48,3 +48,7 @@ downloads *scenes: build
 # Scaffold a new topic: just new-topic interactive-analytics my-topic "My Topic"
 new-topic category slug title:
     bun scripts/new-topic.ts {{category}} {{slug}} "{{title}}"
+
+# Topics whose grounding docs were read more than N days ago
+stale days="60":
+    bun run gen && bun scripts/stale.ts {{days}}

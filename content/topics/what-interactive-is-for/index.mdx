@@ -1,0 +1,116 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="wi-workload" n={1} title="The workload shape">
+
+<Beat at="many">
+
+Interactive analytics in Snowflake provides low-latency, high-concurrency query execution through interactive
+warehouses. The documentation lists three typical uses: real-time dashboards that serve many user requests,
+data-powered APIs with repetitive query shapes and a need for predictable latency, and alerting or agentic
+workloads that produce unpredictable spikes in load.
+
+</Beat>
+
+<Beat at="selective">
+
+What these uses have in common is that each query is **selective**: it reads a small part of the table, because it
+filters on a few values and projects only the columns it needs. Snowflake stores table data in micro-partitions
+and keeps metadata about the range of values in each one, so a query with a narrow filter can skip, or prune, the
+micro-partitions that cannot contain matching rows.
+
+</Beat>
+
+<Beat at="throughput">
+
+Because each selective query does little work, a warehouse can complete a large number of them per second. This
+is the property that dashboards and APIs depend on: many users, each waiting on a small answer.
+
+</Beat>
+
+<Beat at="broad">
+
+A broad query, such as `SELECT *` over a year of data, may read every micro-partition in the table. The
+documentation notes that such queries see limited benefit from an interactive warehouse and reduce the
+concurrency available to other queries, because they occupy resources for longer and may not fit in the cache.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="wi-building-blocks" n={2} title="Warehouses and table types">
+
+<Beat at="warehouse">
+
+The first building block is the interactive warehouse, a warehouse created with the `INTERACTIVE` keyword. It
+contains a query engine optimized for short response times and high throughput. Once it has been created and
+resumed, a session can select it with `USE WAREHOUSE` and run queries.
+
+</Beat>
+
+<Beat at="standard">
+
+The second building block is the data. Interactive warehouses can query every Snowflake table type. The
+documentation describes standard tables as the best default, with the same performance as interactive tables, so
+existing tables can be queried without copying them.
+
+</Beat>
+
+<Beat at="dynamic-interactive">
+
+Dynamic tables perform similarly to standard tables and add automatic updates. Interactive tables are a
+specialized table type, described as best for consistent query latency and reserved for future capabilities. They
+are covered in the next topic.
+
+</Beat>
+
+<Beat at="iceberg">
+
+Iceberg tables can be queried in place and are the most flexible option, but the documentation states that their
+query performance is lower than the other types.
+
+</Beat>
+
+<Beat at="hybrid">
+
+Hybrid tables are supported for compatibility only. They can take part in a query that runs on an interactive
+warehouse, such as a join with another table, but they do not provide the same performance and are not
+recommended for interactive workloads.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="wi-fit" n={3} title="Queries that do not fit">
+
+<Beat at="short">
+
+Interactive warehouses are optimized for short-running queries. A selective lookup or a small aggregation over a
+recent time range typically completes well inside the limit described in the next step.
+
+</Beat>
+
+<Beat at="long">
+
+Queries on an interactive warehouse have a statement timeout of 5 seconds. This is both the default and the
+maximum; a larger value is capped at 5. The limit keeps the warehouse's resources available for low-latency
+queries.
+
+</Beat>
+
+<Beat at="fallback">
+
+If a fallback warehouse is configured, a query that exceeds the limit is re-run there as an internal retry, and the
+client does not see an error. The fallback is a standard warehouse. A query that consistently times out is, in the
+documentation's words, a signal that it might not be suitable for an interactive warehouse.
+
+</Beat>
+
+<Beat at="call">
+
+Some statements cannot run on an interactive warehouse at all. `CALL` commands for stored procedures are not
+supported, and neither is the `->>` pipe operator, which uses stored procedures internally. Such work belongs on a
+standard warehouse.
+
+</Beat>
+
+</Companion>

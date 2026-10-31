@@ -1,0 +1,138 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="mv-create" n={1} title="Pre-aggregating with a materialized view">
+
+<Beat at="detail">
+
+An interactive table often stores detail rows, such as one row per order. Many dashboard queries, however, only
+need totals per group.
+
+</Beat>
+
+<Beat at="define">
+
+An **interactive materialized view** precomputes and stores the result of a query on an interactive table. It is
+created with the `INTERACTIVE` keyword in `CREATE MATERIALIZED VIEW`:
+
+```sql
+CREATE INTERACTIVE MATERIALIZED VIEW IF NOT EXISTS mv_order_summary
+  AS
+    SELECT region, SUM(quantity) AS total_quantity, SUM(net_paid) AS total_net_paid
+      FROM orders
+      GROUP BY region;
+```
+
+</Beat>
+
+<Beat at="compute">
+
+The view's query groups the detail rows by region, so each group of orders is reduced to a single row of sums.
+
+</Beat>
+
+<Beat at="stored">
+
+The aggregate rows are stored with the view. The documentation describes this as a way to further improve query
+performance for common aggregation patterns.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="mv-attach" n={2} title="Adding the view and its base table">
+
+<Beat at="create">
+
+Creating the view does not associate it with any interactive warehouse. The view and the interactive table it
+reads from are separate objects.
+
+</Beat>
+
+<Beat at="partial">
+
+The documentation requires that, after the view is created, **both** the materialized view and its underlying base
+table are added to the interactive warehouse. Adding only the view does not meet this requirement.
+
+</Beat>
+
+<Beat at="both">
+
+Both objects can be added in a single statement, which starts cache warming for each of them:
+
+```sql
+ALTER WAREHOUSE interactive_demo ADD TABLES (mv_order_summary, orders);
+```
+
+</Beat>
+
+<Beat at="served">
+
+Once both are attached and warm, queries that select from the view run on the interactive warehouse against cached
+data.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="mv-work" n={3} title="Per-request aggregation and stored results">
+
+<Beat at="base-agg">
+
+Without the view, a dashboard request for totals by region has to aggregate the base table each time it runs,
+reading all of the rows it groups. The row counts in the diagram are illustrative.
+
+</Beat>
+
+<Beat at="mv-read">
+
+A query that selects from the view reads the stored aggregate rows instead. The result is the same, and the amount
+of data read is proportional to the number of groups rather than the number of detail rows.
+
+</Beat>
+
+<Beat at="repeat">
+
+The difference applies to every request. For a dashboard that issues the same aggregation repeatedly, the work saved
+accumulates with each request. The documentation lists materialized view candidates for frequently run aggregation
+patterns among the recommendations of the `snowflake-interactive` skill in Cortex Code.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="mv-limits" n={4} title="Limits on interactive materialized views">
+
+<Beat at="single">
+
+An interactive materialized view must be based on a single interactive table.
+
+</Beat>
+
+<Beat at="standard-base">
+
+An interactive materialized view cannot be based on a standard table.
+
+</Beat>
+
+<Beat at="joins">
+
+As with standard materialized views, joins are not supported. The general rules for materialized views also apply:
+the `SELECT` statement cannot include a `HAVING` or an `ORDER BY` clause.
+
+</Beat>
+
+<Beat at="chain">
+
+An interactive materialized view cannot be used as the source for another materialized view or for a dynamic
+table.
+
+</Beat>
+
+<Beat at="standard-mv">
+
+In the other direction, an interactive table cannot be the source of a standard, non-interactive materialized
+view. A materialized view over an interactive table must use the `INTERACTIVE` keyword.
+
+</Beat>
+
+</Companion>

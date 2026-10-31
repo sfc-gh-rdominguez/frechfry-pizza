@@ -1,0 +1,164 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="cs-queue" n={1} title="Concurrency on a single cluster">
+
+<Beat at="light">
+
+An interactive warehouse is designed for many short, selective queries running at the same time. **Concurrency**
+is the number of statements that a warehouse executes simultaneously. With a light load, a single cluster runs
+every incoming query immediately.
+
+</Beat>
+
+<Beat at="rising">
+
+Each cluster has a limited capacity for concurrent statements. The MAX_CONCURRENCY_LEVEL parameter specifies that
+concurrency level for statements executed by a warehouse cluster. As more users open a dashboard, the running
+statements approach that level.
+
+</Beat>
+
+<Beat at="queue">
+
+When the level is reached on a single-cluster warehouse, additional statements are queued until resources become
+available. In Query Profile, such queries spend a significant portion of their time queuing before execution
+starts.
+
+</Beat>
+
+<Beat at="limit">
+
+Queuing is a symptom that the peak of concurrent queries exceeds the warehouse's concurrency capacity. The
+performance guide recommends scaling out to more clusters rather than relying on a single one.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cs-autoscale" n={2} title="Auto-scaling with MIN_CLUSTER_COUNT and MAX_CLUSTER_COUNT">
+
+<Beat at="base">
+
+A multi-cluster interactive warehouse is configured with MIN_CLUSTER_COUNT and MAX_CLUSTER_COUNT. When the two
+values differ, the warehouse runs in **Auto-scale mode**: Snowflake starts and stops clusters within that range
+as the load changes. The minimum is sized for base concurrency.
+
+```sql
+ALTER WAREHOUSE my_wh SET
+  MIN_CLUSTER_COUNT = 1
+  MAX_CLUSTER_COUNT = 4;
+```
+
+</Beat>
+
+<Beat at="surge">
+
+When a query is queued, or when Snowflake estimates that the running clusters lack resources for additional
+queries, it starts another cluster. Interactive warehouses support only the Standard scaling policy, and their
+scaling is more proactive than on standard warehouses so that clusters are added in advance of anticipated
+queuing.
+
+</Beat>
+
+<Beat at="more">
+
+For warehouses with a MAX_CLUSTER_COUNT of 10 or less, Snowflake starts one additional cluster at a time. For
+interactive warehouses, MAX_CLUSTER_COUNT accepts values from 1 to 10, depending on warehouse size.
+
+</Beat>
+
+<Beat at="ceiling">
+
+MAX_CLUSTER_COUNT is an upper bound. It is set to accommodate peak concurrency; if demand exceeds what that many
+clusters can run, the additional queries queue.
+
+</Beat>
+
+<Beat at="quiet">
+
+After a sustained period of low load, Snowflake shuts down the least-loaded clusters once their running queries
+finish. With 10 or fewer clusters, idle clusters are shut down one at a time, until MIN_CLUSTER_COUNT remain.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cs-scheduled" n={3} title="Scheduled scaling for predictable peaks">
+
+<Beat at="night">
+
+Many workloads follow a daily pattern, with a ramp at the start of the business day. Outside those hours, a low
+MIN_CLUSTER_COUNT keeps only the clusters needed for the base load.
+
+</Beat>
+
+<Beat at="out">
+
+The documentation recommends scheduled scaling: a task that raises MIN_CLUSTER_COUNT before the expected surge,
+so that the clusters are running and their caches are warming before users arrive. The schedule uses a CRON
+expression; the docs suggest choosing a random minute, such as 11, rather than the top of the hour.
+
+```sql
+CREATE OR REPLACE TASK mcw_scale_out_morning
+  WAREHOUSE = my_wh
+  SCHEDULE = 'USING CRON 11 8 * * * UTC'
+AS
+  ALTER WAREHOUSE my_wh SET MIN_CLUSTER_COUNT = 6;
+```
+
+</Beat>
+
+<Beat at="peak">
+
+When the morning load arrives, it is distributed across clusters that are already running, so queries do not
+wait for new clusters to start.
+
+</Beat>
+
+<Beat at="spike">
+
+The scheduled minimum covers the expected load, and MAX_CLUSTER_COUNT remains higher to handle unpredictable
+spikes. The clusters between the two values are started by auto-scaling only when needed.
+
+</Beat>
+
+<Beat at="in">
+
+A second task lowers MIN_CLUSTER_COUNT after hours. Auto-scaling then shuts down the clusters that are no longer
+required, returning the warehouse to its overnight configuration.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cs-billing" n={4} title="The cost of each added cluster">
+
+<Beat at="spike">
+
+Every cluster that runs consumes credits. When auto-scaling starts a cluster, that cluster has a minimum billing
+period of one hour, with per-second billing after the first hour.
+
+</Beat>
+
+<Beat at="ends">
+
+A spike that lasts only a few minutes uses a small fraction of that hour. The cluster becomes idle once the extra
+load has gone.
+
+</Beat>
+
+<Beat at="hour">
+
+Auto-scaled clusters remain running until the one-hour minimum billing period has elapsed. A short spike
+therefore bills at least one cluster-hour for each cluster it adds.
+
+</Beat>
+
+<Beat at="early">
+
+A cluster is spun down before its hour ends only when the warehouse is suspended or MAX_CLUSTER_COUNT is changed.
+The cost model topic covers these rules, and how they differ from the minimum charged when a warehouse resumes.
+
+</Beat>
+
+</Companion>

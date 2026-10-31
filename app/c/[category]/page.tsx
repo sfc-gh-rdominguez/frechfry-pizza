@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CategoryIcon } from "@/components/chrome/CategoryIcon";
 import { Item, Stagger } from "@/components/chrome/Motion";
 import { TopicCard } from "@/components/chrome/Topic";
-import { categories, category, conceptHref, conceptsInCategory, topicsForConcept, topicsInCategory, topicsVia } from "@/lib/content/graph";
+import { categories, category, conceptHref, topicHref, conceptsInCategory, topicsForConcept, topicsInCategory, topicsVia } from "@/lib/content/graph";
 
 type Props = { params: Promise<{ category: string }> };
 
@@ -22,12 +22,33 @@ export default async function CategoryPage({ params }: Props) {
   const own = topicsInCategory(c.slug);
   const via = topicsVia(c.slug);
   return (
+    <div data-pagefind-body>
     <Stagger>
       <Item as="header" className="page-head">
         <span className="kicker"><CategoryIcon name={c.icon} size={13} /> Category</span>
         <h1>{c.title}</h1>
         <p className="lede">{c.blurb}</p>
       </Item>
+
+      <Item><h2 className="section-title">Learning path</h2></Item>
+      {own.length ? (
+        <ol className="path">
+          {own.map((t, i) => (
+            <Item as="li" key={t.slug}>
+              <Link href={topicHref(t)} className="path-step">
+                <span className="path-n mono">{String(i + 1).padStart(2, "0")}</span>
+                <span className="path-body">
+                  <strong>{t.title}</strong>
+                  <span className="muted small">{t.summary}</span>
+                </span>
+                <span className="path-meta small dim">{t.minutes} min{t.preview.length ? " · preview" : ""}</span>
+              </Link>
+            </Item>
+          ))}
+        </ol>
+      ) : (
+        <Item><p className="muted">No topics live here yet.</p></Item>
+      )}
 
       <Item><h2 className="section-title">Concepts</h2></Item>
       <Item>
@@ -47,13 +68,6 @@ export default async function CategoryPage({ params }: Props) {
         </ul>
       </Item>
 
-      <Item><h2 className="section-title">Topics</h2></Item>
-      {own.length ? (
-        <div className="cards">{own.map((t) => <Item key={t.slug}><TopicCard t={t} /></Item>)}</div>
-      ) : (
-        <Item><p className="muted">No topics live here yet.</p></Item>
-      )}
-
       {via.length > 0 && (
         <>
           <Item><h2 className="section-title">Also covered elsewhere</h2></Item>
@@ -64,5 +78,6 @@ export default async function CategoryPage({ params }: Props) {
         </>
       )}
     </Stagger>
+    </div>
   );
 }

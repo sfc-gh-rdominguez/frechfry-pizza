@@ -1,0 +1,142 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="rp-groups" n={1} title="Replication groups">
+
+<Beat at="source">
+
+Replication copies objects from a source account to one or more target accounts in the same organization, across
+regions and cloud platforms. The copies in a target account are called secondary objects; the originals are the
+primary objects. In this example the source account holds an interactive table, `ACTIVITY`, and the interactive
+warehouse that serves it, `FEED_IWH`.
+
+</Beat>
+
+<Beat at="add">
+
+A **replication group** is a collection of objects in the source account that is replicated as a unit. Interactive
+tables are included through their database, and interactive warehouses are included with the warehouses in the
+group. Warehouse replication requires Business Critical Edition or higher.
+
+</Beat>
+
+<Beat at="refresh">
+
+Each refresh brings the target up to date with the source, with point-in-time consistency across the objects in the
+group. Interactive table replication behaves the same as standard table replication. When warehouses are
+replicated, their warehouse-specific parameters are replicated as well.
+
+</Beat>
+
+<Beat at="readonly">
+
+A replication group provides read-only access to its objects in the target account. A failover group is a
+replication group that can also fail over: when its secondary is promoted to primary, the objects become
+read-write. Failover groups also require Business Critical Edition or higher.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="rp-regions" n={2} title="Target region support">
+
+<Beat at="replicate">
+
+Interactive tables and warehouses are available in a specific set of regions. Replication itself is supported in
+all Snowflake regions, so a replication group can name a target account in a region where interactive warehouses
+are not offered.
+
+</Beat>
+
+<Beat at="assume">
+
+Interactive warehouse replication assumes that the target region supports interactive warehouses. The
+documentation states that Snowflake does not currently validate this, and that you must ensure the target region
+supports them.
+
+</Beat>
+
+<Beat at="check">
+
+The check is therefore made by hand before a target is chosen, against the
+[cloud availability](https://docs.snowflake.com/en/user-guide/interactive-cloud-availability) page. It lists
+individual AWS and Google Cloud regions, and all Azure regions.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="rp-failover" n={3} title="Failover and the cache">
+
+<Beat at="outage">
+
+An interactive warehouse depends on a local data cache for low latency, as described in
+[Interactive warehouses](/c/interactive-analytics/interactive-warehouses/). Replication copies the warehouse
+and the table data to the target account, where, in this example, the replica warehouse is suspended.
+
+</Beat>
+
+<Beat at="promote">
+
+When the primary region is unavailable, the secondary failover group is promoted and its objects become
+read-write. Clients are then pointed at the target account.
+
+</Beat>
+
+<Beat at="resume">
+
+The interactive warehouse in the target account auto-resumes when it is queried. Because the cache must be warmed
+after a resume, the documentation states that the warehouse's performance is not guaranteed at that point.
+
+</Beat>
+
+<Beat at="warm">
+
+Warming speed depends on the size of the data and of the warehouse; the documentation gives roughly 300–400 MB/s
+for an XS warehouse, and larger warehouses warm faster. Queries remain slow until the micro-partitions they need
+are in the cache.
+
+</Beat>
+
+<Beat at="keep">
+
+To ensure consistent performance, the documentation says you must keep the warehouse running in the target region.
+A running warehouse is billed, as described in
+[the cost model](/c/interactive-analytics/interactive-cost-model/), so this is a trade between standby compute and
+latency during a failover.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="rp-drill" n={4} title="Planning a failover drill">
+
+<Beat at="promote">
+
+A drill is a planned failover used to observe the target before it is needed. It starts by promoting the
+secondary failover group, as in a real failover.
+
+</Beat>
+
+<Beat at="query">
+
+Representative queries are then sent to the target account's interactive warehouse. If that warehouse is
+suspended, the first query resumes it.
+
+</Beat>
+
+<Beat at="measure">
+
+The useful measurement is the interval during which queries are slow while the cache warms. The control below the
+diagram changes the attached data size; the resulting times are illustrative, derived from the XS warming rate in
+the documentation.
+
+</Beat>
+
+<Beat at="failback">
+
+The drill ends with a failback, in which the original primary is promoted again. If the measured interval is not
+acceptable, the documented remedy is to keep the target warehouse running.
+
+</Beat>
+
+</Companion>

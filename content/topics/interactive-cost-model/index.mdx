@@ -1,0 +1,144 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="cm-minimum" n={1} title="Per-second billing after a one-hour minimum">
+
+<Beat at="resume">
+
+An interactive warehouse incurs compute charges while it is active. Each time it resumes, a **minimum billable
+period** of one hour begins.
+
+```sql
+ALTER WAREHOUSE interactive_demo RESUME;
+```
+
+</Beat>
+
+<Beat at="use">
+
+Queries consume time within that period. The scene's slider sets how many minutes the warehouse is used before it
+is suspended.
+
+</Beat>
+
+<Beat at="suspend">
+
+If the warehouse is suspended within the first hour, the full hour is still billed. A short burst of use therefore
+costs the same as an hour of use.
+
+```sql
+ALTER WAREHOUSE interactive_demo SUSPEND;
+```
+
+</Beat>
+
+<Beat at="seconds">
+
+After the first hour, billing continues at one-second granularity, so a warehouse that runs for longer is billed
+for the time it actually runs.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cm-resume" n={2} title="Resuming soon after suspending">
+
+<Beat at="first">
+
+The minimum applies to every resume, whether it is manual or triggered by auto-resume.
+
+</Beat>
+
+<Beat at="suspend">
+
+Suspending the warehouse early does not reduce the charge for the period that has already started.
+
+</Beat>
+
+<Beat at="again">
+
+Resuming again starts a new minimum billable period. That charge applies even if the warehouse was already being
+billed for the same period because of recent activity, so overlapping time is billed twice. The documentation
+advises against suspending and resuming an interactive warehouse multiple times within a short period.
+
+</Beat>
+
+<Beat at="guard">
+
+For this reason the minimum AUTO_SUSPEND value for an interactive warehouse is 86400 seconds, or 24 hours. The
+interval also keeps the cache warm long enough for consistent latency. Manual suspension remains possible at any
+time, and a resume after it brings both a new minimum period and a cold cache.
+
+```sql
+ALTER WAREHOUSE interactive_demo SET
+  AUTO_SUSPEND = 86400
+  AUTO_RESUME = TRUE;
+```
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cm-clusters" n={3} title="Clusters added by auto-scaling">
+
+<Beat at="spike">
+
+Auto-scaling follows a related rule at the cluster level. Each cluster that auto-scaling starts has a minimum
+billing period of one hour, with per-second billing after that hour.
+
+</Beat>
+
+<Beat at="idle">
+
+When the load that caused the scale-out ends, the added clusters do not stop immediately.
+
+</Beat>
+
+<Beat at="elapse">
+
+Auto-scaled clusters remain running until their one-hour minimum has elapsed. A short spike that adds two
+clusters therefore bills at least two cluster-hours in addition to the base cluster.
+
+</Beat>
+
+<Beat at="lower">
+
+The exceptions are a warehouse suspend and a change to MAX_CLUSTER_COUNT, either of which spins clusters down
+before the hour ends. The documentation does not describe how the remaining minimum is billed in that case, so
+the scene does not model it.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cm-storage" n={4} title="Storage and refresh costs">
+
+<Beat at="compute">
+
+The charges discussed so far are compute charges for the interactive warehouse itself. Rates are listed in the
+Snowflake service consumption table.
+
+</Beat>
+
+<Beat at="storage">
+
+Interactive tables incur standard storage costs. The price for storing an interactive table is the same per TB as
+for a standard table.
+
+</Beat>
+
+<Beat at="refresh">
+
+An interactive table with TARGET_LAG refreshes automatically. Its definition must name a standard warehouse in the
+WAREHOUSE clause, which Snowflake uses for regular maintenance refreshes, and it can name a separate
+INITIALIZATION_WAREHOUSE for initial refreshes. That work runs as compute on those standard warehouses.
+
+</Beat>
+
+<Beat at="all">
+
+The cost of an interactive workload therefore combines interactive warehouse compute, governed by the one-hour
+minimums, table storage, and the compute of any warehouses that refresh its tables.
+
+</Beat>
+
+</Companion>

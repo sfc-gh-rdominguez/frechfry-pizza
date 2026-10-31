@@ -80,7 +80,7 @@ export function Companion({ scene, n, title, children }: { scene: string; n: num
         <div className="companion-grid">
           <div className="companion-prose">{children}</div>
           <div className="companion-stage">
-            <figure className="scene" aria-label={spec.title}>
+            <figure className="scene" aria-label={spec.title} data-playing={tl.playing || undefined}>
               <SceneView spec={spec} compiled={compiled} tl={tl} reduced={reduced} />
               <div className="scene-foot">
                 <div className="dots" aria-hidden>

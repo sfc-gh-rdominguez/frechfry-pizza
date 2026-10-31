@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scenes } from "@/content/topics/kafka-streaming-cdc/scenes";
+import { scenes } from "@/content/scenes";
 import { compile, defaultKnobs, defineScene, type Base } from "@/lib/engine/scene";
 import { rng } from "@/lib/engine/rng";
 
