@@ -14,9 +14,11 @@ export default defineScene<S>({
   title: "Queries that fit, and queries that do not",
   seed: 13,
   grid: { cols: 12, rows: 6 },
+  layout: "aside-only",
   init: () => ({ ticks: [], iwh: "idle", fallback: false, call: false }),
   actors: {
     iwh: {
+      role: "flow",
       at: [0, 0.2, 3.4, 2.3],
       view: (s) => (
         <Node icon={Zap} title="Interactive warehouse" sub="statement timeout 5 s" t={s.iwh === "timeout" ? "red" : "blue"}
@@ -24,11 +26,13 @@ export default defineScene<S>({
       ),
     },
     fallback: {
+      role: "flow",
       at: [8.4, 0.2, 3.6, 2.3],
       view: (s) => <Node icon={Warehouse} title="Fallback warehouse" sub="standard warehouse" t={s.fallback ? "peach" : undefined}
                          status={s.fallback ? { label: "re-running", tone: "peach" } : { label: "idle", tone: "overlay" }} />,
     },
     timeline: {
+      role: "aside",
       at: [0, 3.0, 12, 1.5],
       view: (s) => (
         <Timeline title="Query runtime on the interactive warehouse" span={8} unit="s" cursor={s.cursor} ticks={s.ticks}
@@ -36,6 +40,7 @@ export default defineScene<S>({
       ),
     },
     call: {
+      role: "aside",
       at: [3.9, 0.2, 4.0, 2.3],
       when: (s) => s.call,
       view: () => (

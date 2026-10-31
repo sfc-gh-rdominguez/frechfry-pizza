@@ -2,12 +2,22 @@ import { z } from "zod";
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lowercase-kebab-case");
 
+export const Domain = z.object({
+  slug,
+  title: z.string(),
+  blurb: z.string(),
+  order: z.number(),
+});
+
 export const Category = z.object({
   slug,
+  domain: slug,
   title: z.string(),
   blurb: z.string(),
   icon: z.string(),
   order: z.number(),
+  /** Paragraphs for the category page: what it covers, then where it sits in Snowflake. [[concept-slug]] links a concept. */
+  intro: z.array(z.string()).min(1),
 });
 
 export const Concept = z.object({
@@ -37,6 +47,7 @@ export const Topic = z.object({
   grounded: z.array(z.object({ title: z.string(), url: z.url(), read: z.iso.date() })).min(1),
 });
 
+export type Domain = z.infer<typeof Domain>;
 export type Category = z.infer<typeof Category>;
 export type Concept = z.infer<typeof Concept>;
 export type Topic = z.infer<typeof Topic>;

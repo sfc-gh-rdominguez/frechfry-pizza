@@ -21,8 +21,10 @@ export default defineScene<S>({
   seed: 64,
   grid: { cols: 12, rows: 6.2 },
   init: () => ({ cells: Array.from({ length: N }, () => "idle" as CellState), items: [], clustered: false }),
+  layout: "aside-only",
   actors: {
     parts: {
+      role: "flow",
       at: [0, 0, 6.4, 4.4],
       view: (s) => {
         const read = s.cells.filter((c) => c === "scanned" || c === "match").length;
@@ -33,7 +35,7 @@ export default defineScene<S>({
         );
       },
     },
-    list: { at: [7.0, 0, 5.0, 6.0], view: (s) => <Checklist title="Settings by table type" sub="for interactive warehouse queries" items={s.items} /> },
+    list: { role: "aside", at: [7.0, 0, 5.0, 6.0], view: (s) => <Checklist title="Settings by table type" sub="for interactive warehouse queries" items={s.items} /> },
   },
   wires: [],
   beats: [

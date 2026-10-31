@@ -9,8 +9,12 @@ import { rng, type Rng } from "./rng";
 
 export type Tone = "blue" | "green" | "yellow" | "red" | "mauve" | "peach" | "teal" | "sky" | "overlay";
 
-/** Something travelling along a wire during one frame. */
-export type Packet = { id: string; from: string; to: string; label: string; tone?: Tone; ghost?: boolean };
+/**
+ * Something travelling along a wire during one frame. Data always travels
+ * left to right; a `request` (a SELECT, a lookup, a statement) is the one
+ * thing allowed to travel right to left, from a consumer back toward data.
+ */
+export type Packet = { id: string; from: string; to: string; label: string; tone?: Tone; ghost?: boolean; request?: boolean };
 
 /** What every scene's state carries, on top of its own domain fields. */
 export type Base = {
@@ -25,13 +29,24 @@ export type Base = {
 /** Position and size on the scene grid, in grid units. */
 export type Rect = [x: number, y: number, w: number, h: number];
 
+/**
+ * Where an actor sits in the flow. Every scene reads left to right: sources
+ * on the left, consumers on the right, what moves or holds data in between.
+ * Asides (timelines, cost meters, notes) aren't in the flow; put them in a
+ * band below it. compile() enforces this, so a scene that breaks it fails its
+ * test and the build.
+ */
+export type Role = "source" | "flow" | "consumer" | "aside";
+
 export type ActorSpec<S> = {
+  role: Role;
   at: Rect;
   /** Hidden while this returns false (the default pipe appears on first use, say). */
   when?: (s: S) => boolean;
   view: (s: S) => ReactNode;
 };
 
+/** Drawn in the direction data moves: `from` is upstream, so it sits to the left of `to`. */
 export type WireSpec<S> = {
   from: string;
   to: string;
@@ -60,9 +75,9 @@ export type BeatCtx<S> = {
   /** Push one frame, shown for `ms`. Nods, shakes and packets last one frame. */
   step(ms: number, change?: (s: S) => void): void;
   /** One frame with a packet travelling a wire, then `arrive` applied in the next. */
-  send(from: string, to: string, label: string, opts?: { ms?: number; tone?: Tone; ghost?: boolean; arrive?: (s: S) => void }): void;
+  send(from: string, to: string, label: string, opts?: { ms?: number; tone?: Tone; ghost?: boolean; request?: boolean; arrive?: (s: S) => void }): void;
   /** Several packets in the same frame, then every arrival in the next. */
-  sendAll(packets: { from: string; to: string; label: string; tone?: Tone; ghost?: boolean }[], opts?: { ms?: number; arrive?: (s: S) => void }): void;
+  sendAll(packets: Omit<Packet, "id">[], opts?: { ms?: number; arrive?: (s: S) => void }): void;
 };
 
 export type BeatSpec<S> = {
@@ -79,6 +94,8 @@ export type SceneSpec<S extends Base> = {
   title: string;
   seed: number;
   grid: { cols: number; rows: number };
+  /** For scenes with no data flow at all (a cost meter over a timeline, say): no source or consumer to anchor. */
+  layout?: "aside-only";
   init: (knobs: Knobs, r: Rng) => Omit<S, keyof Base> & Partial<Base>;
   actors: Record<string, ActorSpec<S>>;
   wires?: WireSpec<S>[];
@@ -110,6 +127,60 @@ export function defineScene<S extends Base>(spec: SceneSpec<S>): SceneSpec<S> {
   return spec;
 }
 
+const cx = (r: Rect) => r[0] + r[2] / 2;
+const fmt = (n: number) => Math.round(n * 10) / 10;
+
+/**
+ * The left-to-right rule, as errors: sources left of everything else in the
+ * flow, consumers right of it, wires pointing downstream. Returns problems
+ * rather than throwing, so tests can show them all at once.
+ */
+export function flowProblems<S extends Base>(spec: Pick<SceneSpec<S>, "id" | "actors" | "wires" | "layout">): string[] {
+  const out: string[] = [];
+  const actors = Object.entries(spec.actors);
+  const inFlow = actors.filter(([, a]) => a.role !== "aside");
+  const roles = new Set(inFlow.map(([, a]) => a.role));
+  // At least one edge is anchored; a scene can start at a source, end at a consumer, or both
+  const anchored = roles.has("source") || roles.has("consumer");
+  if (spec.layout === "aside-only" && anchored) out.push(`${spec.id}: layout "aside-only" is for scenes with no source or consumer; this one has one, so drop it`);
+  if (spec.layout !== "aside-only" && !anchored) out.push(`${spec.id}: nothing anchors either edge; give the data's origin role "source" or its user role "consumer" (or set layout: "aside-only" if no data moves)`);
+  for (const [k, a] of inFlow) {
+    for (const [o, b] of inFlow) {
+      if (k === o) continue;
+      if (a.role === "source" && b.role !== "source" && cx(a.at) >= cx(b.at))
+        out.push(`${spec.id}: source "${k}" (x=${fmt(cx(a.at))}) must be left of ${b.role} "${o}" (x=${fmt(cx(b.at))})`);
+      if (a.role === "consumer" && b.role !== "consumer" && cx(a.at) <= cx(b.at))
+        out.push(`${spec.id}: consumer "${k}" (x=${fmt(cx(a.at))}) must be right of ${b.role} "${o}" (x=${fmt(cx(b.at))})`);
+    }
+  }
+  for (const w of spec.wires ?? []) {
+    const [a, b] = [spec.actors[w.from], spec.actors[w.to]];
+    if (!a || !b || a.role === "aside" || b.role === "aside") continue;
+    // A hand-off straight down a column (warehouse to its fallback) is fine; anything across must point right
+    const sameColumn = a.at[0] < b.at[0] + b.at[2] && b.at[0] < a.at[0] + a.at[2];
+    if (!sameColumn && cx(a.at) >= cx(b.at)) out.push(`${spec.id}: wire ${w.from} → ${w.to} points left; wires run downstream, so draw it ${w.to} → ${w.from}`);
+  }
+  return out;
+}
+
+/** Packets in a frame that break the rule: data moving left, or a "request" that isn't moving left. */
+export function packetProblems<S extends Base>(spec: Pick<SceneSpec<S>, "id" | "actors">, packets: Packet[]): string[] {
+  const out: string[] = [];
+  for (const p of packets) {
+    const [a, b] = [spec.actors[p.from], spec.actors[p.to]];
+    if (!a || !b || a.role === "aside" || b.role === "aside") continue;
+    const leftward = cx(a.at) > cx(b.at);
+    if (leftward && !p.request) out.push(`${spec.id}: packet "${p.label}" ${p.from} → ${p.to} moves data right to left; move the actors, or mark it { request: true } if it's a request`);
+    if (!leftward && p.request) out.push(`${spec.id}: request "${p.label}" ${p.from} → ${p.to} moves left to right; requests go from consumers back toward data`);
+  }
+  return out;
+}
+
+function checkFlow<S extends Base>(spec: SceneSpec<S>) {
+  const problems = flowProblems(spec);
+  if (problems.length) throw new Error(`Scene layout breaks the left-to-right rule:\n  ${problems.join("\n  ")}`);
+}
+
 export function defaultKnobs(spec: { knobs?: KnobSpec[] }): Knobs {
   return Object.fromEntries((spec.knobs ?? []).map((k) => [k.id, k.value]));
 }
@@ -117,6 +188,7 @@ export function defaultKnobs(spec: { knobs?: KnobSpec[] }): Knobs {
 const OPENING_MS = 400;
 
 export function compile<S extends Base>(spec: SceneSpec<S>, knobs: Knobs = defaultKnobs(spec)): Compiled<S> {
+  checkFlow(spec);
   const r = rng(spec.seed);
   const initial = { packets: [], focus: [], nods: [], shakes: [], ...spec.init(knobs, r) } as unknown as S;
   const frames: Frame<S>[] = [{ state: initial, ms: OPENING_MS, beat: -1 }];
@@ -141,9 +213,11 @@ export function compile<S extends Base>(spec: SceneSpec<S>, knobs: Knobs = defau
       rng: r,
       get s() { return last(); },
       step: (ms, change) => push(i, ms, change),
-      send: (from, to, label, opts = {}) => ctx.sendAll([{ from, to, label, tone: opts.tone, ghost: opts.ghost }], opts),
+      send: (from, to, label, opts = {}) => ctx.sendAll([{ from, to, label, tone: opts.tone, ghost: opts.ghost, request: opts.request }], opts),
       sendAll: (list, opts = {}) => {
         const packets = list.map((p) => ({ ...p, id: `${spec.id}-p${seq++}` }));
+        const bad = packetProblems(spec, packets);
+        if (bad.length) throw new Error(`Scene ${spec.id}, beat "${beat.id}":\n  ${bad.join("\n  ")}`);
         push(i, opts.ms ?? 900, undefined, packets);
         push(i, 450, opts.arrive);
       },

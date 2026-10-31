@@ -26,16 +26,18 @@ export default defineScene<S>({
   id: "it-keys",
   title: "Choosing CLUSTER BY columns",
   seed: 22,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7 },
   init: () => ({ poor: idle(), good: idle(), key: "tenant", ran: { poor: false, good: false } }),
   actors: {
     query: {
-      at: [3.6, 0, 4.8, 1.6],
+      role: "consumer",
+      at: [8.4, 2.7, 3.6, 1.6],
       view: (s) => <Node icon={Search} title="Typical query" t="teal"
                          sub={s.key === "both" ? "WHERE tenant_id = 't4' AND event_date = today" : "WHERE tenant_id = 't4'"} />,
     },
     poor: {
-      at: [0, 2.2, 5.6, 3.7],
+      role: "source",
+      at: [0, 0, 7.6, 3.3],
       view: (s) => {
         const read = s.poor.filter((c) => c === "match").length;
         return <Partitions title="CLUSTER BY (event_date)" sub="key does not match the filter" cols={8}
@@ -44,7 +46,8 @@ export default defineScene<S>({
       },
     },
     good: {
-      at: [6.4, 2.2, 5.6, 3.7],
+      role: "source",
+      at: [0, 3.6, 7.6, 3.3],
       view: (s) => {
         const read = s.good.filter((c) => c === "match").length;
         return <Partitions title={s.key === "both" ? "CLUSTER BY (tenant_id, event_date)" : "CLUSTER BY (tenant_id)"} sub="key matches the filter" cols={8}
@@ -54,8 +57,8 @@ export default defineScene<S>({
     },
   },
   wires: [
-    { from: "query", to: "poor" },
-    { from: "query", to: "good" },
+    { from: "poor", to: "query" },
+    { from: "good", to: "query" },
   ],
   beats: [
     {
@@ -73,7 +76,7 @@ export default defineScene<S>({
       caption: "Clustered by date, nearly every micro-partition spans tenant t4 and must be read.",
       run: ({ send, step }) => {
         step(300, (s) => { s.focus = ["query", "poor"]; });
-        send("query", "poor", "t4", { ms: 700, tone: "peach" });
+        send("query", "poor", "t4", { ms: 700, tone: "peach", request: true });
         step(900, (s) => { s.poor = s.poor.map((_, i) => (POOR_HITS.includes(i) ? "match" : "pruned")); s.ran.poor = true; s.shakes = ["poor"]; });
       },
     },
@@ -83,7 +86,7 @@ export default defineScene<S>({
       caption: "Clustered by tenant_id, only the three micro-partitions holding t4 are read.",
       run: ({ send, step }) => {
         step(300, (s) => { s.focus = ["query", "good"]; });
-        send("query", "good", "t4", { ms: 700, tone: "teal" });
+        send("query", "good", "t4", { ms: 700, tone: "teal", request: true });
         step(900, (s) => { s.good = s.good.map((_, i) => (GOOD_HITS.includes(i) ? "match" : "pruned")); s.ran.good = true; s.nods = ["good"]; });
       },
     },
@@ -93,7 +96,7 @@ export default defineScene<S>({
       caption: "Adding the date as a second key column narrows a tenant-and-day query to a single micro-partition.",
       run: ({ send, step }) => {
         step(400, (s) => { s.key = "both"; s.good = idle(); s.ran.good = false; s.focus = ["query", "good"]; });
-        send("query", "good", "t4, today", { ms: 700, tone: "teal" });
+        send("query", "good", "t4, today", { ms: 700, tone: "teal", request: true });
         step(900, (s) => { s.good = s.good.map((_, i) => (BOTH_HITS.includes(i) ? "match" : "pruned")); s.ran.good = true; s.nods = ["good"]; });
       },
     },

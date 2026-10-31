@@ -23,16 +23,18 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6 },
   init: () => ({ sent: false, check: "unchecked", warn: false }),
   actors: {
-    pr: { at: [0, 0, 4.0, 0.7], view: () => <RegionTag name="Source region" role="primary" t="blue" /> },
-    sr: { at: [7.6, 0, 4.4, 0.7], view: (s) => <RegionTag name="Target region" role="secondary" t={s.check === "listed" ? "green" : s.check === "unknown" ? "red" : "mauve"} /> },
-    pwh: { at: [0, 1.2, 4.0, 1.9], view: () => <Node icon={Zap} title="FEED_IWH" sub="interactive warehouse" status={{ label: "running", tone: "green" }} /> },
-    ptable: { at: [0, 3.6, 4.0, 1.9], view: () => <Node icon={Database} title="ACTIVITY" sub="interactive table" /> },
+    pr: { role: "aside", at: [0, 0, 6.4, 0.7], view: () => <RegionTag name="Source region" role="primary" t="blue" /> },
+    sr: { role: "aside", at: [7.6, 0, 4.4, 0.7], view: (s) => <RegionTag name="Target region" role="secondary" t={s.check === "listed" ? "green" : s.check === "unknown" ? "red" : "mauve"} /> },
+    pwh: { role: "source", at: [3.4, 1.2, 3.0, 1.9], view: () => <Node icon={Zap} title="FEED_IWH" sub="interactive warehouse" status={{ label: "running", tone: "green" }} /> },
+    ptable: { role: "source", at: [0, 1.2, 2.8, 1.9], view: () => <Node icon={Database} title="ACTIVITY" sub="interactive table" /> },
     swh: {
+      role: "consumer",
       at: [7.6, 1.2, 4.4, 1.9],
       view: (s) => <Node icon={Zap} title="FEED_IWH" sub={s.sent ? "replicated definition" : "—"} t={s.check === "unknown" ? "red" : s.check === "listed" ? "green" : s.sent ? "mauve" : "overlay"}
                          status={STATUS[s.check]} />,
     },
     list: {
+      role: "aside",
       at: [7.6, 3.6, 4.4, 2.2],
       when: (s) => s.check === "listed",
       view: () => (
@@ -41,6 +43,7 @@ export default defineScene<S>({
       ),
     },
     warn: {
+      role: "aside",
       at: [4.4, 3.6, 2.8, 2.2],
       when: (s) => s.warn,
       view: () => <Callout icon={CircleHelp} title="Not validated" t="red">Snowflake does not check the target region.</Callout>,

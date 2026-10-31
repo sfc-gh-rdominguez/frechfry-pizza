@@ -1,23 +1,37 @@
 import type { ComponentType } from "react";
 import { categories as rawCategories } from "@/content/categories";
+import { domains as rawDomains } from "@/content/domains";
 import { concepts as rawConcepts } from "@/content/concepts";
 import { topics as rawTopics } from "@/content/topics";
-import { Category, Concept, Topic } from "./schema";
+import { Category, Concept, Domain, Topic } from "./schema";
 
 // Validates every registry at build time and links them up: concept → topics,
 // topic → related topics (by shared concepts), category → the topics that live
 // there and the ones that only pass through via a concept. A bad slug fails the
 // build instead of shipping a dead link.
 
-export type { Category, Concept, Topic };
+export type { Category, Concept, Domain, Topic };
+
+export const domains = rawDomains.map((d) => Domain.parse(d)).sort((a, b) => a.order - b.order);
 
 export const categories = rawCategories.map((c) => Category.parse(c)).sort((a, b) => a.order - b.order);
 export const concepts = rawConcepts.map((c) => Concept.parse(c));
 const entries = rawTopics.map((t) => ({ meta: Topic.parse(t.meta), Body: t.Body }));
 export const topics = entries.map((e) => e.meta);
 
+const domainSlugs = new Set(domains.map((d) => d.slug));
+for (const c of categories) {
+  if (!domainSlugs.has(c.domain)) throw new Error(`Category ${c.slug}: unknown domain "${c.domain}"`);
+}
 const categorySlugs = new Set(categories.map((c) => c.slug));
 const conceptSlugs = new Set(concepts.map((c) => c.slug));
+/** A concept link in prose: [[concept-slug]] or [[concept-slug|label]]. */
+export const CONCEPT_LINK = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
+for (const c of categories) {
+  for (const para of c.intro) {
+    for (const [, ref] of para.matchAll(CONCEPT_LINK)) if (!conceptSlugs.has(ref)) throw new Error(`Category ${c.slug}: intro links unknown concept "${ref}"`);
+  }
+}
 for (const c of concepts) {
   if (!categorySlugs.has(c.category)) throw new Error(`Concept ${c.slug}: unknown category "${c.category}"`);
 }
@@ -32,6 +46,8 @@ for (const c of categories) {
   if (new Set(orders).size !== orders.length) throw new Error(`Category ${c.slug}: two topics share an order`);
 }
 
+export const domain = (slug: string) => domains.find((d) => d.slug === slug);
+export const categoriesInDomain = (slug: string) => categories.filter((c) => c.domain === slug);
 export const category = (slug: string) => categories.find((c) => c.slug === slug);
 export const concept = (slug: string) => concepts.find((c) => c.slug === slug);
 export const topic = (slug: string) => topics.find((t) => t.slug === slug);

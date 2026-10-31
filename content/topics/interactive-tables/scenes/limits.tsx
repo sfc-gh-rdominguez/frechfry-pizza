@@ -36,7 +36,7 @@ function run(group: keyof typeof GROUPS) {
     step(300, (s) => { s.focus = ["client", "table", "log"]; s.rows = []; });
     for (const op of GROUPS[group]) {
       send("client", "table", op.sql.split(" ")[0], {
-        ms: 550, tone: op.ok ? "green" : "red",
+        ms: 550, tone: op.ok ? "green" : "red", request: true,
         arrive: (s) => {
           s.rows = [...s.rows, { id: op.id, cells: [op.sql, op.ok ? "accepted" : "rejected", op.why], t: op.ok ? OK : NO }];
           if (op.ok) s.nods = ["table"]; else s.shakes = ["table"];
@@ -53,26 +53,29 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6 },
   init: () => ({ rows: [], mode: "static" }),
   actors: {
-    client: { at: [0, 0.4, 2.4, 2.0], view: () => <Node icon={Terminal} title="Session" sub="standard warehouse" /> },
+    client: { role: "consumer", at: [9.6, 0.4, 2.4, 2.0], view: () => <Node icon={Terminal} title="Session" sub="standard warehouse" /> },
     table: {
-      at: [3.4, 0.4, 3.2, 2.0],
+      role: "flow",
+      at: [4.4, 0.4, 3.2, 2.0],
       view: (s) => (
         <Node icon={Layers} title="ORDERS" sub="CLUSTER BY (tenant_id)" badges={[{ label: "Interactive" }]}
               status={s.mode === "auto" ? { label: "TARGET_LAG 20 min", tone: "teal" } : { label: "static", tone: "overlay" }} />
       ),
     },
     log: {
+      role: "aside",
       at: [0, 2.9, 12, 3.0],
       view: (s) => <Table title="Statements" columns={["Statement", "Result", "Reason"]} rows={s.rows} empty="No statements yet" />,
     },
     src: {
-      at: [8.4, 0.4, 3.6, 2.0],
+      role: "source",
+      at: [0, 0.4, 3.6, 2.0],
       when: (s) => s.mode === "auto",
       view: () => <Node icon={Terminal} title="Source table" sub="DML applied here" t="teal" />,
     },
   },
   wires: [
-    { from: "client", to: "table" },
+    { from: "table", to: "client" },
     { from: "src", to: "table", label: "refresh", when: (s) => s.mode === "auto" },
   ],
   beats: [

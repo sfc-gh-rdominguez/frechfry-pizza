@@ -20,25 +20,29 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6 },
   init: () => ({ budget: budget(60, 140), at: "kafka", blown: false }),
   actors: {
-    kafka: { at: [0, 0.4, 2.2, 2.4], view: () => <Node icon={Radio} title="Kafka" sub="via connector" /> },
+    kafka: { role: "source", at: [0, 0.4, 2.2, 2.4], view: () => <Node icon={Radio} title="Kafka" sub="via connector" /> },
     landing: {
+      role: "flow",
       at: [3.2, 0.4, 2.2, 2.4],
       view: (s) => <Node icon={Layers} title="Landing table" sub="every delivery" t={s.at === "landing" ? "blue" : undefined} />,
     },
     dedup: {
+      role: "flow",
       at: [6.4, 0.4, 2.2, 2.4],
       view: (s) => <Node icon={Clock} title="Dedup DT" sub="TARGET_LAG ≥ 1 min" t={s.waiting === "dedup" ? "yellow" : s.at === "dedup" ? "blue" : undefined} status={refresh(s, "dedup")} />,
     },
     agg: {
+      role: "consumer",
       at: [9.6, 0.4, 2.4, 2.4],
       view: (s) => <Node icon={Sigma} title="Aggregate DT" sub="TARGET_LAG ≥ 1 min" t={s.waiting === "agg" ? "yellow" : s.at === "agg" ? "blue" : undefined} status={refresh(s, "agg")} />,
     },
     verdict: {
+      role: "aside",
       at: [6.4, 3.0, 5.6, 1.2],
       when: (s) => s.blown,
       view: (s) => <Callout icon={TriangleAlert} title={`${total(s.budget)}s elapsed, over the 60s target`} t="red">This is before any query runs.</Callout>,
     },
-    budget: { at: [0, 4.4, 12, 1.5], view: (s) => <LatencyBudget b={s.budget} /> },
+    budget: { role: "aside", at: [0, 4.4, 12, 1.5], view: (s) => <LatencyBudget b={s.budget} /> },
   },
   wires: [
     { from: "kafka", to: "landing" },

@@ -1,4 +1,4 @@
-import { Ban, Code, Warehouse } from "lucide-react";
+import { Ban, Code, Users, Warehouse } from "lucide-react";
 import { Callout, Node, Table, type TableRow } from "@/components/actors";
 import { defineScene, type Base } from "@/lib/engine/scene";
 
@@ -26,27 +26,32 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6 },
   init: () => ({ src: ROWS.map((r) => ({ ...r })), it: ROWS.map((r) => ({ ...r })), refreshing: false, rejected: false, workflow: false }),
   actors: {
-    job: { at: [0, 1.6, 2.3, 2.0], view: (s) => <Node icon={Code} title="ETL job" sub="UPDATE / DELETE" t={s.workflow ? "green" : undefined} /> },
-    src: { at: [3.2, 0, 3.8, 3.4], view: (s) => <Table title="ORDERS" sub="standard table (source)" columns={["id", "status"]} rows={view(s.src)} /> },
+    job: { role: "source", at: [0, 1.6, 2.2, 2.0], view: (s) => <Node icon={Code} title="ETL job" sub="UPDATE / DELETE" t={s.workflow ? "green" : undefined} /> },
+    src: { role: "source", at: [2.8, 0, 2.9, 3.4], view: (s) => <Table title="ORDERS" sub="standard table (source)" columns={["id", "status"]} rows={view(s.src)} /> },
     maint: {
-      at: [4.4, 4.1, 2.6, 1.8],
+      role: "flow",
+      at: [3.3, 4.1, 2.4, 1.8],
       view: (s) => <Node icon={Warehouse} title="REFRESH_WH" sub="standard" t={s.refreshing ? "green" : undefined} status={s.refreshing ? { label: "refreshing", tone: "green" } : undefined} />,
     },
     it: {
-      at: [8.0, 0, 4.0, 3.4],
+      role: "flow",
+      at: [6.3, 0, 2.9, 3.4],
       view: (s) => <Table title="ORDERS_IT" sub="TARGET_LAG = '1 minute'" badges={[{ label: "Interactive" }]} columns={["id", "status"]} rows={view(s.it)} t={s.rejected ? "red" : undefined} />,
     },
     reject: {
-      at: [8.0, 3.9, 4.0, 2.0],
+      role: "aside",
+      at: [6.3, 3.9, 5.7, 2.0],
       when: (s) => s.rejected,
       view: () => <Callout icon={Ban} title="UPDATE is not supported" t="red">INSERT OVERWRITE is the only DML allowed on an interactive table.</Callout>,
     },
+    app: { role: "consumer", at: [9.8, 0.6, 2.2, 2.2], view: () => <Node icon={Users} title="Queries" sub="read ORDERS_IT" /> },
   },
   wires: [
     { from: "job", to: "src" },
     { from: "job", to: "it", dashed: true, when: (s) => s.rejected },
     { from: "src", to: "maint" },
     { from: "maint", to: "it" },
+    { from: "it", to: "app" },
   ],
   beats: [
     {

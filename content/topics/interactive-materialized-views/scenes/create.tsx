@@ -1,4 +1,5 @@
-import { Table, type TableRow } from "@/components/actors";
+import { LayoutDashboard } from "lucide-react";
+import { Node, Table, type TableRow } from "@/components/actors";
 import { Callout } from "@/components/actors";
 import { defineScene, type Base, type Tone } from "@/lib/engine/scene";
 
@@ -34,7 +35,8 @@ export default defineScene<S>({
   init: () => ({ orders: [], tint: false, sql: false, stored: false, folded: [] }),
   actors: {
     orders: {
-      at: [0, 0, 4.8, 6.4],
+      role: "source",
+      at: [0, 0, 4.2, 6.4],
       view: (s) => (
         <Table title="ORDERS" sub="interactive table, detail rows" badges={[{ label: "Interactive" }]} columns={["id", "region", "quantity", "net_paid"]}
                rows={s.orders.map((o): TableRow => ({ id: o.id, cells: [o.id, o.region, String(o.qty), String(o.paid)], t: s.tint ? REGIONS[o.region] : undefined, ghost: s.folded.includes(o.region) }))}
@@ -42,7 +44,8 @@ export default defineScene<S>({
       ),
     },
     sql: {
-      at: [6.0, 0, 6.0, 2.3],
+      role: "aside",
+      at: [4.8, 0, 7.2, 2.3],
       when: (s) => s.sql,
       view: () => (
         <Callout title="CREATE INTERACTIVE MATERIALIZED VIEW" t="blue">
@@ -51,7 +54,8 @@ export default defineScene<S>({
       ),
     },
     mv: {
-      at: [6.0, 2.8, 6.0, 3.4],
+      role: "flow",
+      at: [4.8, 2.8, 4.4, 3.4],
       when: (s) => !!s.mv,
       view: (s) => (
         <Table title="MV_ORDER_SUMMARY" sub="interactive materialized view" columns={["region", "total_quantity", "total_net_paid"]}
@@ -60,9 +64,16 @@ export default defineScene<S>({
                footer={s.mv!.length ? `${s.mv!.length} rows` : undefined} empty="Computing…" />
       ),
     },
+    app: {
+      role: "consumer",
+      at: [9.8, 2.8, 2.2, 3.4],
+      when: (s) => s.stored,
+      view: () => <Node icon={LayoutDashboard} title="Queries" sub="read stored rows" />,
+    },
   },
   wires: [
     { from: "orders", to: "mv", when: (s) => !!s.mv },
+    { from: "mv", to: "app", when: (s) => s.stored },
   ],
   beats: [
     {

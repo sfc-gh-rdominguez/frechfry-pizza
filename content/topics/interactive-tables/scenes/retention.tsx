@@ -20,14 +20,16 @@ export default defineScene<S>({
   init: () => ({ cells: fresh(), attached: false, runs: 0, archived: 0, expired: 0, caveat: false }),
   actors: {
     policy: {
-      at: [0, 0.2, 3.6, 2.4],
+      role: "aside",
+      at: [0, 3.7, 5.8, 2.2],
       view: (s) => (
         <Node icon={CalendarClock} title="Lifecycle policy" sub="archive rows older than 12 months" t={s.attached ? "mauve" : undefined}
               status={s.attached ? { label: `runs daily · ${s.runs} run${s.runs === 1 ? "" : "s"}`, tone: "mauve" } : { label: "not attached", tone: "overlay" }} />
       ),
     },
     table: {
-      at: [4.4, 0.2, 7.6, 3.2],
+      role: "source",
+      at: [0, 0.2, 7.0, 3.2],
       view: (s) => (
         <Partitions title="ORDERS" sub="static interactive table, rows by age" cols={9} badges={[{ label: "Interactive" }]}
                     cells={s.cells.map(({ id, state, label }) => ({ id, state, label }))}
@@ -35,12 +37,14 @@ export default defineScene<S>({
       ),
     },
     archive: {
-      at: [4.4, 3.9, 3.6, 2.0],
+      role: "flow",
+      at: [7.8, 0.2, 4.2, 2.4],
       when: (s) => s.archived > 0 || s.expired > 0,
       view: (s) => <Node icon={Archive} title="Archive tier" sub="COOL or COLD storage" t="sky" badges={[{ label: `${s.archived} archived`, tone: "sky" }]} />,
     },
     caveat: {
-      at: [0, 3.9, 3.6, 2.0],
+      role: "aside",
+      at: [6.2, 3.7, 5.8, 2.2],
       when: (s) => s.caveat,
       view: () => (
         <Callout icon={ShieldAlert} title="Static tables only" t="yellow">

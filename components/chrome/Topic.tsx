@@ -1,6 +1,7 @@
 import { ArrowRight, BookMarked, FlaskConical, Link2 } from "lucide-react";
 import Link from "next/link";
-import { category, related, topicHref, type Topic } from "@/lib/content/graph";
+import type { ReactNode } from "react";
+import { category, concept, CONCEPT_LINK, conceptHref, related, topicHref, type Topic } from "@/lib/content/graph";
 import { CategoryIcon } from "./CategoryIcon";
 
 // Server-rendered pieces around a topic: chips, cards, and the panels that
@@ -37,7 +38,16 @@ export function Related({ slug }: { slug: string }) {
     <section className="panel">
       <h3><Link2 size={15} /> Related topics</h3>
       {list.length ? (
-        <div className="cards">{list.map(({ topic }) => <TopicCard key={topic.slug} t={topic} />)}</div>
+        <ul className="related">
+          {list.map(({ topic: o }) => (
+            <li key={o.slug}>
+              <Link href={topicHref(o)}>
+                <strong>{o.title}</strong>
+                <span className="dim small">{category(o.category)!.title} · {o.minutes} min</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       ) : (
         <p className="muted small">No other topics share concepts with this one yet.</p>
       )}
@@ -57,4 +67,18 @@ export function Grounded({ t }: { t: Topic }) {
       <p className="dim small">The diagrams are simulations and do not connect to Snowflake. Timings are illustrative.</p>
     </section>
   );
+}
+
+/** A paragraph of prose whose [[concept|label]] tokens become links to concept pages. */
+export function Prose({ text }: { text: string }) {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(CONCEPT_LINK)) {
+    out.push(text.slice(last, m.index));
+    const k = concept(m[1])!;
+    out.push(<Link key={m.index} href={conceptHref(k)} className="concept-link" title={k.blurb}>{m[2] ?? k.title.toLowerCase()}</Link>);
+    last = m.index! + m[0].length;
+  }
+  out.push(text.slice(last));
+  return <p>{out}</p>;
 }

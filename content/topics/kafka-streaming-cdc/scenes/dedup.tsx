@@ -18,9 +18,10 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6 },
   init: () => ({ table: cdcTable(), fullRow: false }),
   actors: {
-    a: { at: [0, 0.3, 2.1, 1.9], view: () => <Node icon={Server} title="Source A" sub="audit service" /> },
-    b: { at: [0, 3.0, 2.1, 1.9], view: () => <Node icon={Server} title="Source B" sub="replica feed" /> },
+    a: { role: "source", at: [0, 0.3, 2.1, 1.9], view: () => <Node icon={Server} title="Source A" sub="audit service" /> },
+    b: { role: "source", at: [0, 3.0, 2.1, 1.9], view: () => <Node icon={Server} title="Source B" sub="replica feed" /> },
     table: {
+      role: "flow",
       at: [3.1, 0.3, 4.6, 5.4],
       view: (s) => (
         <Table title="AUDIT_EVENTS" sub={DDL} badges={[{ label: "Interactive" }, { label: "CDC", tone: "mauve" }]}
@@ -42,6 +43,7 @@ export default defineScene<S>({
       ),
     },
     query: {
+      role: "consumer",
       at: [8.6, 0.3, 3.4, 2.6],
       view: (s) => {
         const winner = read(s.table, "LATEST_DEDUP")[0];
@@ -52,6 +54,7 @@ export default defineScene<S>({
       },
     },
     rule: {
+      role: "aside",
       at: [8.6, 3.4, 3.4, 2.3],
       when: (s) => s.fullRow,
       view: () => (

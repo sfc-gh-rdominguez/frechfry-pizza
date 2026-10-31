@@ -29,19 +29,21 @@ export default defineScene<S>({
   init: () => ({ so: false, phase: "idle", building: 0 }),
   actors: {
     table: {
+      role: "source",
       at: [0, 0.2, 6.6, 5.6],
       view: (s) => <Partitions title="orders" sub="CLUSTER BY (order_date)" cols={6} cells={cells(s)}
                                badges={s.so ? [{ label: "search optimization", tone: "teal" }] : undefined}
                                legend={["scanned", "pruned", "match"]} footer={s.phase === "done" ? `${read(s)} of ${N} partitions read` : `${N} micro-partitions`} />,
     },
     q: {
+      role: "consumer",
       at: [7.2, 1.0, 4.8, 3.4],
       view: (s) => <Query title="Point lookup" sql={"SELECT * FROM orders\nWHERE order_id = '9f3c…'"} count={s.phase === "done" ? 1 : 0} unit="row"
                           cost={s.phase === "done" ? read(s) / N : 0}
                           note={s.phase === "done" ? (s.so ? { label: "1 partition read", tone: "green" } : { label: "all partitions read", tone: "red" }) : undefined} />,
     },
   },
-  wires: [{ from: "q", to: "table" }],
+  wires: [{ from: "table", to: "q" }],
   beats: [
     {
       id: "lookup",
@@ -54,7 +56,7 @@ export default defineScene<S>({
       label: "Without an index",
       caption: "Because the table is clustered by date, the ID could be in any partition, so every partition is read.",
       run: ({ send, step }) => {
-        send("q", "table", "order_id", { arrive: (s) => { s.phase = "scan"; s.focus = []; } });
+        send("q", "table", "order_id", { request: true, arrive: (s) => { s.phase = "scan"; s.focus = []; } });
         step(900, (s) => { s.phase = "done"; s.shakes = ["q"]; });
       },
     },
@@ -74,7 +76,7 @@ export default defineScene<S>({
       caption: "The same lookup now prunes every partition except the one that contains the row.",
       run: ({ send, step }) => {
         step(300, (s) => { s.focus = []; });
-        send("q", "table", "order_id", { arrive: (s) => { s.phase = "scan"; } });
+        send("q", "table", "order_id", { request: true, arrive: (s) => { s.phase = "scan"; } });
         step(900, (s) => { s.phase = "done"; s.nods = ["q"]; });
       },
     },

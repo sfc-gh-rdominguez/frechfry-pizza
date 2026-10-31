@@ -1,4 +1,4 @@
-import { Database, Gauge, Warehouse, Zap } from "lucide-react";
+import { Database, Gauge, Users, Warehouse, Zap } from "lucide-react";
 import { Node, Timeline } from "@/components/actors";
 import { defineScene, type Base, type Tone } from "@/lib/engine/scene";
 
@@ -32,40 +32,47 @@ export default defineScene<S>({
   init: (k) => ({ lag: k.lag, now: 0, ticks: [], pending: [], changes: 0 }),
   actors: {
     src: {
-      at: [0, 1.2, 2.6, 2.2],
+      role: "source",
+      at: [0, 1.2, 2.2, 2.2],
       view: (s) => <Node icon={Database} title="ORDERS" sub="source table" t={s.pending.length ? "blue" : undefined}
                          status={s.pending.length ? { label: `${s.pending.length} pending changes`, tone: "blue" } : { label: "no pending changes", tone: "overlay" }} />,
     },
     init: {
-      at: [3.2, 0, 3.8, 1.9],
+      role: "flow",
+      at: [2.8, 0, 3.2, 1.9],
       view: (s) => <Node icon={Gauge} title="XL_INITIAL_WH" sub="INITIALIZATION_WAREHOUSE" t={s.run === "init" ? "mauve" : undefined}
                          status={s.run === "init" ? { label: "initial refresh", tone: "mauve" } : undefined} />,
     },
     maint: {
-      at: [3.2, 2.5, 3.8, 1.9],
+      role: "flow",
+      at: [2.8, 2.5, 3.2, 1.9],
       view: (s) => <Node icon={Warehouse} title="S_MAINTENANCE_WH" sub="WAREHOUSE (standard)" t={s.run === "maint" ? "green" : undefined}
                          status={s.run === "maint" ? { label: "refreshing", tone: "green" } : undefined} />,
     },
     it: {
-      at: [7.6, 1.2, 4.4, 2.2],
+      role: "flow",
+      at: [6.6, 1.2, 2.6, 2.2],
       view: (s) => (
         <Node icon={Zap} title="ORDERS_IT" sub={`TARGET_LAG = '${s.lag} seconds'`} badges={[{ label: "Interactive" }]}
               status={s.asOf === undefined ? { label: "not yet populated", tone: "overlay" } : s.pending.length ? { label: `as of ${s.asOf} s · behind`, tone: "yellow" } : { label: `as of ${s.asOf} s · current`, tone: "green" }} />
       ),
     },
     tl: {
+      role: "aside",
       at: [0, 4.7, 12, 1.6],
       view: (s) => (
         <Timeline title="Changes (blue) and refreshes (green)" span={SPAN} unit="s" cursor={s.now} ticks={s.ticks}
                   bands={s.band ? [{ from: s.band.from, to: s.band.to, label: "target lag", tone: "yellow" }] : []} />
       ),
     },
+    app: { role: "consumer", at: [9.8, 1.2, 2.2, 2.2], view: () => <Node icon={Users} title="Queries" sub="dashboards, APIs" /> },
   },
   wires: [
     { from: "src", to: "init", dashed: true },
     { from: "src", to: "maint" },
     { from: "init", to: "it", dashed: true },
     { from: "maint", to: "it" },
+    { from: "it", to: "app" },
   ],
   beats: [
     {

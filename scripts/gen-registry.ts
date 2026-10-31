@@ -40,6 +40,19 @@ for (const group of all) {
 }
 `;
 
+// Each topic's sections, read from its <Companion n={…} title="…"> tags, for
+// the sidebar. Parsed from source so the server never renders MDX to find them.
+const outlines = Object.fromEntries(slugs.map((s) => {
+  const mdx = readFileSync(join(root, s, "index.mdx"), "utf8");
+  const sections = [...mdx.matchAll(/<Companion\s+scene="([^"]+)"\s+n=\{(\d+)\}\s+title="([^"]+)"/g)]
+    .map(([, scene, n, title]) => ({ id: scene, n: Number(n), title }));
+  return [s, sections];
+}));
+const outline = `${HEADER}export type Section = { id: string; n: number; title: string };
+
+export const outlines: Record<string, Section[]> = ${JSON.stringify(outlines, null, 2)};
+`;
+
 function write(path: string, content: string) {
   if (existsSync(path) && readFileSync(path, "utf8") === content) return;
   const tmp = `${path}.${process.pid}.tmp`;
@@ -48,3 +61,4 @@ function write(path: string, content: string) {
 }
 write(join(root, "index.ts"), topics);
 write("content/scenes.ts", scenes);
+write("content/outlines.ts", outline);

@@ -21,9 +21,10 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6.4 },
   init: () => ({ cells: Array.from({ length: N }, (_, i) => (NEW.includes(i) ? "idle" : "cold")) as CellState[], attached: false, phase: 0, remote: 0 }),
   actors: {
-    app: { at: [0, 0.2, 3.4, 1.9], view: () => <Node icon={LayoutDashboard} title="Dashboard" sub="WHERE sale_date > …" /> },
+    app: { role: "consumer", at: [9.7, 0.5, 2.3, 2.2], view: () => <Node icon={LayoutDashboard} title="Dashboard" sub="WHERE sale_date > …" /> },
     iwh: {
-      at: [0, 2.6, 3.4, 2.5],
+      role: "flow",
+      at: [6.2, 0.5, 2.9, 3.0],
       view: (s) => (
         <Node icon={Zap} title="Interactive WH" sub={s.attached ? "ADD TABLES (orders)" : "orders not attached"} t={s.attached ? "blue" : undefined}
               badges={s.attached ? [{ label: "attached", tone: "green" }] : [{ label: "not attached", tone: "overlay" }]}
@@ -31,14 +32,16 @@ export default defineScene<S>({
       ),
     },
     parts: {
-      at: [4.2, 0, 7.8, 4.0],
+      role: "source",
+      at: [0, 0, 5.6, 4.0],
       view: (s) => (
         <Partitions title="ORDERS" sub="standard table, micro-partitions" cols={8} legend={["cold", "warm", "scanned", "new"]}
                     cells={s.cells.filter((c) => c !== "idle").map((c, i) => ({ id: `p${i}`, state: c }))} />
       ),
     },
     prio: {
-      at: [4.2, 4.4, 7.8, 1.9],
+      role: "aside",
+      at: [0, 4.4, 12, 1.9],
       when: (s) => s.attached,
       view: (s) => (
         <Checklist title="Warming priority"
@@ -47,8 +50,8 @@ export default defineScene<S>({
     },
   },
   wires: [
-    { from: "app", to: "iwh" },
-    { from: "iwh", to: "parts" },
+    { from: "parts", to: "iwh" },
+    { from: "iwh", to: "app" },
   ],
   beats: [
     {
@@ -56,8 +59,8 @@ export default defineScene<S>({
       label: "Without attaching",
       caption: "A table that is not attached can still be queried, but it is not warmed proactively.",
       run: ({ step, send }) => {
-        send("app", "iwh", "query", { ms: 700 });
-        send("iwh", "parts", "read", { ms: 700, arrive: (s) => { for (const q of QUERIED) s.cells[q] = "scanned"; s.remote = 1; s.focus = ["iwh", "parts"]; } });
+        send("app", "iwh", "query", { ms: 700, request: true });
+        send("iwh", "parts", "read", { ms: 700, request: true, arrive: (s) => { for (const q of QUERIED) s.cells[q] = "scanned"; s.remote = 1; s.focus = ["iwh", "parts"]; } });
         step(800, () => {});
       },
     },
@@ -76,7 +79,7 @@ export default defineScene<S>({
       run: ({ step, send }) => {
         step(300, (s) => { s.focus = ["app", "iwh", "parts", "prio"]; });
         for (const q of QUERIED) step(260, (s) => { s.cells[q] = "warm"; s.remote = Math.max(0, s.remote - 1 / QUERIED.length); });
-        send("app", "iwh", "query", { ms: 700, arrive: (s) => { s.remote = 0; s.nods = ["iwh"]; } });
+        send("app", "iwh", "query", { ms: 700, request: true, arrive: (s) => { s.remote = 0; s.nods = ["iwh"]; } });
       },
     },
     {

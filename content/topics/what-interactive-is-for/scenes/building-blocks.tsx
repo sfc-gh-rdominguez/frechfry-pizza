@@ -17,17 +17,18 @@ const KINDS: Record<Kind, { icon: typeof Database; title: string; sub: string; b
   hybrid: { icon: Split, title: "Hybrid table", sub: "for joins only", badge: { label: "not recommended", tone: "red" } },
 };
 const ORDER: Kind[] = ["standard", "dynamic", "interactive", "iceberg", "hybrid"];
-const POS: Record<Kind, [number, number]> = { standard: [7.4, 0], dynamic: [7.4, 2.05], interactive: [7.4, 4.1], iceberg: [0, 0.3], hybrid: [0, 3.8] };
+const POS: Record<Kind, [number, number]> = { standard: [0, 0], dynamic: [0, 1.55], interactive: [0, 3.1], iceberg: [0, 4.65], hybrid: [0, 6.2] };
 
 export default defineScene<S>({
   id: "wi-building-blocks",
   title: "Interactive warehouses and the tables they read",
   seed: 12,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7.7 },
   init: () => ({ shown: [], wh: false }),
   actors: {
     iwh: {
-      at: [3.6, 1.7, 3.0, 2.6],
+      role: "consumer",
+      at: [7.0, 2.55, 3.6, 2.6],
       view: (s) => (
         <Node icon={Zap} title="Interactive warehouse" sub="low-latency query engine" t={s.wh ? "blue" : undefined}
               status={s.wh ? { label: "running", tone: "green" } : { label: "not created", tone: "overlay" }}
@@ -35,12 +36,13 @@ export default defineScene<S>({
       ),
     },
     ...Object.fromEntries(ORDER.map((k) => [k, {
-      at: [POS[k][0], POS[k][1], POS[k][0] === 0 ? 3.2 : 4.6, 1.85] as [number, number, number, number],
+      role: "source" as const,
+      at: [POS[k][0], POS[k][1], 4.6, 1.5] as [number, number, number, number],
       when: (s: S) => s.shown.includes(k),
       view: () => { const d = KINDS[k]; return <Node icon={d.icon} title={d.title} sub={d.sub} badges={[d.badge]} t={k === "standard" ? "green" : k === "hybrid" ? "red" : undefined} />; },
     }])),
   },
-  wires: ORDER.map((k) => ({ from: "iwh", to: k, dashed: k === "hybrid" || k === "iceberg", when: (s: S) => s.shown.includes(k) })),
+  wires: ORDER.map((k) => ({ from: k, to: "iwh", dashed: k === "hybrid" || k === "iceberg", when: (s: S) => s.shown.includes(k) })),
   beats: [
     {
       id: "warehouse",
@@ -57,7 +59,7 @@ export default defineScene<S>({
       caption: "Existing standard tables can be queried directly and are the recommended default.",
       run: ({ send, step }) => {
         step(300, (s) => { s.shown = ["standard"]; s.focus = ["iwh", "standard"]; });
-        send("iwh", "standard", "SELECT", { ms: 700, tone: "green", arrive: (s) => { s.nods = ["standard"]; } });
+        send("iwh", "standard", "SELECT", { ms: 700, tone: "green", request: true, arrive: (s) => { s.nods = ["standard"]; } });
       },
     },
     {
@@ -66,7 +68,7 @@ export default defineScene<S>({
       caption: "Dynamic tables and interactive tables are also served, with performance similar to standard tables.",
       run: ({ sendAll, step }) => {
         step(300, (s) => { s.shown = ["standard", "dynamic", "interactive"]; s.focus = ["iwh", "dynamic", "interactive"]; });
-        sendAll([{ from: "iwh", to: "dynamic", label: "SELECT" }, { from: "iwh", to: "interactive", label: "SELECT" }], {
+        sendAll([{ from: "iwh", to: "dynamic", label: "SELECT", request: true }, { from: "iwh", to: "interactive", label: "SELECT", request: true }], {
           ms: 700, arrive: (s) => { s.nods = ["dynamic", "interactive"]; },
         });
       },
@@ -77,7 +79,7 @@ export default defineScene<S>({
       caption: "Iceberg tables can be queried in place, with lower performance than the other types.",
       run: ({ send, step }) => {
         step(300, (s) => { s.shown = [...s.shown, "iceberg"]; s.focus = ["iwh", "iceberg"]; });
-        send("iwh", "iceberg", "SELECT", { ms: 1100, tone: "yellow" });
+        send("iwh", "iceberg", "SELECT", { ms: 1100, tone: "yellow", request: true });
       },
     },
     {
@@ -86,7 +88,7 @@ export default defineScene<S>({
       caption: "Hybrid tables can take part in a query, for example a join, but are not recommended for this workload.",
       run: ({ send, step }) => {
         step(300, (s) => { s.shown = [...ORDER]; s.focus = ["iwh", "hybrid"]; });
-        send("iwh", "hybrid", "JOIN", { ms: 1100, tone: "red", arrive: (s) => { s.shakes = ["hybrid"]; } });
+        send("iwh", "hybrid", "JOIN", { ms: 1100, tone: "red", request: true, arrive: (s) => { s.shakes = ["hybrid"]; } });
         step(700, (s) => { s.focus = []; });
       },
     },

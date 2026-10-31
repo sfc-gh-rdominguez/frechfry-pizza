@@ -11,25 +11,31 @@ export default defineScene<S>({
   id: "cd-warehouse",
   title: "Choosing warehouse configuration",
   seed: 24,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7 },
+  // One warehouse's settings; nothing produces or consumes data here.
+  layout: "aside-only",
   init: () => ({ size: "", fallback: false, min: 1, max: 1, running: 1, load: 0.3, sched: false, cost: false }),
   actors: {
     iwh: {
-      at: [0, 0.2, 3.6, 2.2],
+      role: "flow",
+      at: [0, 1.2, 3.4, 2.2],
       view: (s) => <Node icon={Zap} title="FEED_IWH" sub="interactive warehouse" t={s.size ? "blue" : undefined}
                          badges={[...(s.size ? [{ label: `SIZE ${s.size}` }] : []), ...(s.fallback ? [{ label: "fallback set", tone: "peach" as const }] : [])]} />,
     },
     fb: {
-      at: [0, 3.2, 3.6, 2.0],
+      role: "flow",
+      at: [4.2, 2.8, 3.8, 1.9],
       view: (s) => <Node icon={Warehouse} title="Fallback" sub="standard, same size or larger" t={s.fallback ? "peach" : "overlay"}
                          status={s.fallback ? { label: "queries over 5s", tone: "peach" } : undefined} />,
     },
     clusters: {
-      at: [4.4, 0.2, 3.6, 2.6],
+      role: "flow",
+      at: [4.2, 0.1, 3.8, 2.5],
       view: (s) => <Clusters title="Clusters" sub={`MIN ${s.min} · MAX ${s.max}`} min={s.min} max={s.max} running={s.running} load={s.load} />,
     },
     sched: {
-      at: [4.4, 3.1, 7.6, 2.8],
+      role: "aside",
+      at: [0, 5.0, 12, 1.9],
       when: (s) => s.sched,
       view: () => (
         <Timeline title="Scheduled MIN_CLUSTER_COUNT (task, illustrative hours)" span={24} unit="h"
@@ -38,7 +44,8 @@ export default defineScene<S>({
       ),
     },
     cost: {
-      at: [8.6, 0.2, 3.4, 2.6],
+      role: "aside",
+      at: [8.6, 0.6, 3.4, 3.0],
       when: (s) => s.cost,
       view: (s) => <CostMeter title="Billing" used={s.running * 0.7} billed={s.running} unit="cluster-hours"
                               note={{ label: "1-hour minimum per resume", tone: "peach" }} />,

@@ -14,23 +14,27 @@ export default defineScene<S>({
   seed: 102,
   grid: { cols: 12, rows: 6.8 },
   init: () => ({ t: 0, on: false, used: 0, billed: 0, bands: [], ticks: [], guard: false }),
+  layout: "aside-only",
   actors: {
     wh: {
+      role: "flow",
       at: [0, 0.2, 4.0, 2.4],
       view: (s) => <Node icon={Server} title="Interactive WH" sub={s.guard ? "AUTO_SUSPEND = 86400" : "manual suspend and resume"}
                          status={s.on ? { label: "running", tone: "green" } : { label: "suspended", tone: "overlay" }} />,
     },
     cost: {
+      role: "aside",
       at: [4.6, 0.2, 7.4, 2.6],
       view: (s) => <CostMeter title="Compute (illustrative)" used={s.used} billed={s.billed}
                               note={s.billed > 1.5 ? { label: "two minimum periods", tone: "red" } : undefined} />,
     },
     guard: {
+      role: "aside",
       at: [0, 2.9, 4.0, 1.2],
       when: (s) => s.guard,
       view: () => <Callout title="24-hour minimum" t="blue">Prevents frequent suspend/resume cycles.</Callout>,
     },
-    tl: { at: [0, 4.4, 12, 2.3], view: (s) => <Timeline title="Two resumes in one hour" span={120} unit="min" ticks={s.ticks} bands={s.bands} cursor={s.t} /> },
+    tl: { role: "aside", at: [0, 4.4, 12, 2.3], view: (s) => <Timeline title="Two resumes in one hour" span={120} unit="min" ticks={s.ticks} bands={s.bands} cursor={s.t} /> },
   },
   wires: [{ from: "wh", to: "cost" }],
   beats: [

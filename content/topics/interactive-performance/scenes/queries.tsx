@@ -45,18 +45,20 @@ export default defineScene<S>({
   init: () => ({ mode: "narrow", shown: 0 }),
   actors: {
     table: {
+      role: "source",
       at: [0, 0.2, 6.6, 5.6],
       view: (s) => <Partitions title="my_table" sub="columns × row groups" cols={COLS.length} cells={cells(s)} legend={["match", "scanned", "idle"]}
                                footer={s.shown ? `${read(s)} of ${COLS.length * ROWS} blocks read` : "…"} />,
     },
     q: {
+      role: "consumer",
       at: [7.2, 0.8, 4.8, 3.6],
       view: (s) => <Query title={PLAN[s.mode].title} sql={PLAN[s.mode].sql} count={s.shown ? read(s) : 0} unit="blocks"
                           cost={s.shown ? read(s) / (COLS.length * ROWS) : 0}
                           note={s.shown ? (PLAN[s.mode].good ? { label: "selective", tone: "green" } : { label: "limited benefit", tone: "red" }) : undefined} />,
     },
   },
-  wires: [{ from: "q", to: "table" }],
+  wires: [{ from: "table", to: "q" }],
   beats: [
     beat("narrow", "Few columns", "A query that projects three columns reads only those columns."),
     beat("star", "SELECT *", "SELECT * reads every column, which can exceed the cache and displace other queries' data."),

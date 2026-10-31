@@ -44,7 +44,7 @@ describe("compile", () => {
   it("resets momentary state between frames", () => {
     const spec = defineScene<Base>({
       id: "t", title: "t", seed: 1, grid: { cols: 2, rows: 1 }, init: () => ({}),
-      actors: { a: { at: [0, 0, 1, 1], view: () => null }, b: { at: [1, 0, 1, 1], view: () => null } },
+      actors: { a: { role: "source", at: [0, 0, 1, 1], view: () => null }, b: { role: "consumer", at: [1, 0, 1, 1], view: () => null } },
       beats: [{ id: "x", label: "x", caption: "x", run: ({ step, send }) => { step(100, (s) => { s.nods = ["a"]; }); send("a", "b", "p"); } }],
     });
     const f = compile(spec).frames;
@@ -57,7 +57,7 @@ describe("compile", () => {
   it("rejects wires to unknown actors", () => {
     expect(() => defineScene<Base>({
       id: "t", title: "t", seed: 1, grid: { cols: 1, rows: 1 }, init: () => ({}),
-      actors: { a: { at: [0, 0, 1, 1], view: () => null } }, wires: [{ from: "a", to: "nope" }], beats: [],
+      actors: { a: { role: "source", at: [0, 0, 1, 1], view: () => null } }, wires: [{ from: "a", to: "nope" }], beats: [],
     })).toThrow(/unknown actor/);
   });
 

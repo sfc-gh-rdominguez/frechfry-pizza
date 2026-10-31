@@ -1,4 +1,4 @@
-import { CalendarClock, Users } from "lucide-react";
+import { CalendarClock, Database, Users } from "lucide-react";
 import { Clusters, Node, Timeline } from "@/components/actors";
 import { defineScene, type Base } from "@/lib/engine/scene";
 
@@ -18,27 +18,32 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6.5 },
   init: () => ({ hour: 6, min: 2, running: 2, load: 0.2, task: "", spike: false }),
   actors: {
+    table: { role: "source", at: [0, 0.3, 2.6, 2.0], view: () => <Node icon={Database} title="ACTIVITY" sub="interactive table" /> },
     task: {
-      at: [0, 0.3, 3.0, 2.2],
+      role: "aside",
+      at: [0, 2.6, 2.6, 1.8],
       view: (s) => <Node icon={CalendarClock} title="Scaling tasks" sub={s.task === "out" ? "08:11 · MIN = 6" : s.task === "in" ? "20:02 · MIN = 2" : "CRON schedules"}
                          status={s.task ? { label: "ran", tone: "green" } : undefined} />,
     },
     users: {
-      at: [0, 2.9, 3.0, 2.0],
+      role: "consumer",
+      at: [9.4, 0.3, 2.6, 2.2],
       view: (s) => <Node icon={Users} title="Users" sub={s.spike ? "unexpected spike" : s.hour >= 8 && s.hour < 20 ? "business day" : "overnight"}
                          meter={{ value: s.load, tone: s.spike ? "red" : undefined }} />,
     },
     wh: {
-      at: [4.0, 0.3, 8.0, 4.0],
+      role: "flow",
+      at: [3.2, 0.3, 5.6, 4.0],
       view: (s) => <Clusters title="Interactive WH" sub={`MIN_CLUSTER_COUNT = ${s.min} · MAX_CLUSTER_COUNT = ${MAX}`} min={s.min} max={MAX} running={s.running} load={s.load} />,
     },
     tl: {
+      role: "aside",
       at: [0, 4.7, 12, 1.7],
       view: (s) => <Timeline title="Day (UTC)" span={24} unit="h" bands={BANDS} cursor={s.hour}
                              ticks={[{ at: 8.2, label: "scale out", tone: "green" as const }, { at: 20, label: "scale in", tone: "yellow" as const }].filter((k) => k.at <= s.hour)} />,
     },
   },
-  wires: [{ from: "task", to: "wh", dashed: true }, { from: "users", to: "wh" }],
+  wires: [{ from: "task", to: "wh", dashed: true }, { from: "table", to: "wh" }, { from: "wh", to: "users" }],
   beats: [
     {
       id: "night",
@@ -61,7 +66,7 @@ export default defineScene<S>({
       label: "Business hours",
       caption: "When users arrive, the load is spread across clusters that are already running.",
       run: ({ send, step }) => {
-        send("users", "wh", "ramp", { arrive: (s) => { s.hour = 10; s.load = 0.6; s.focus = ["users", "wh"]; } });
+        send("users", "wh", "ramp", { request: true, arrive: (s) => { s.hour = 10; s.load = 0.6; s.focus = ["users", "wh"]; } });
         step(800, (s) => { s.hour = 12; s.load = 0.7; });
       },
     },
@@ -70,7 +75,7 @@ export default defineScene<S>({
       label: "Headroom",
       caption: "An unplanned spike is absorbed by auto-scaling into the clusters between the minimum and MAX_CLUSTER_COUNT.",
       run: ({ send, step }) => {
-        send("users", "wh", "spike", { tone: "red", arrive: (s) => { s.hour = 14; s.spike = true; s.load = 0.9; s.focus = ["users", "wh"]; } });
+        send("users", "wh", "spike", { request: true, tone: "red", arrive: (s) => { s.hour = 14; s.spike = true; s.load = 0.9; s.focus = ["users", "wh"]; } });
         step(500, (s) => { s.running = 7; s.load = 0.8; s.nods = ["wh"]; });
         step(600, (s) => { s.running = 8; s.load = 0.7; s.nods = ["wh"]; });
         step(800, (s) => { s.hour = 17; s.spike = false; s.load = 0.6; s.running = 6; });

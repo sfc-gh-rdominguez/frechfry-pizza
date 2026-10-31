@@ -1,4 +1,4 @@
-import { Database, FileInput, Radio, RefreshCw, Snowflake, Zap } from "lucide-react";
+import { Database, FileInput, LayoutDashboard, Radio, RefreshCw, Snowflake, Zap } from "lucide-react";
 import { Node } from "@/components/actors";
 import { defineScene, type Base } from "@/lib/engine/scene";
 
@@ -17,29 +17,34 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6.2 },
   init: () => ({ lit: [], fresh: { refresh: "", stream: "", zero: "" } }),
   actors: {
-    dml: { at: [0, row(0), 2.6, 1.7], view: (s) => <Node icon={FileInput} title="Batch / DML" sub="loads, updates" t={s.active === "refresh" ? "blue" : undefined} /> },
-    src: { at: [3.2, row(0), 2.6, 1.7], view: (s) => <Node icon={Snowflake} title="Source table" sub="standard" t={s.active === "refresh" ? "blue" : undefined} /> },
+    dml: { role: "source", at: [0, row(0), 2.4, 1.7], view: (s) => <Node icon={FileInput} title="Batch / DML" sub="loads, updates" t={s.active === "refresh" ? "blue" : undefined} /> },
+    src: { role: "source", at: [3.0, row(0), 2.4, 1.7], view: (s) => <Node icon={Snowflake} title="Source table" sub="standard" t={s.active === "refresh" ? "blue" : undefined} /> },
     ait: {
-      at: [6.4, row(0), 3.0, 1.7],
+      role: "flow",
+      at: [6.0, row(0), 2.8, 1.7],
       view: (s) => <Node icon={RefreshCw} title="Interactive table" sub="TARGET_LAG auto-refresh" t={s.lit.includes("refresh") ? "teal" : "overlay"}
                          status={s.fresh.refresh ? { label: s.fresh.refresh, tone: "teal" } : undefined} />,
     },
-    kafka: { at: [0, row(1), 2.6, 1.7], view: (s) => <Node icon={Radio} title="Kafka" sub="event stream" t={s.active === "stream" ? "mauve" : undefined} /> },
+    kafka: { role: "source", at: [0, row(1), 2.4, 1.7], view: (s) => <Node icon={Radio} title="Kafka" sub="event stream" t={s.active === "stream" ? "mauve" : undefined} /> },
     sit: {
-      at: [6.4, row(1), 3.0, 1.7],
+      role: "flow",
+      at: [6.0, row(1), 2.8, 1.7],
       view: (s) => <Node icon={Database} title="Interactive table" sub="Snowpipe Streaming" badges={[{ label: "preview", tone: "mauve" }]} t={s.lit.includes("stream") ? "mauve" : "overlay"}
                          status={s.fresh.stream ? { label: s.fresh.stream, tone: "mauve" } : undefined} />,
     },
     std: {
-      at: [3.2, row(2), 2.6, 1.7],
+      role: "source",
+      at: [3.0, row(2), 2.4, 1.7],
       view: (s) => <Node icon={Snowflake} title="Existing table" sub="standard or Iceberg" t={s.lit.includes("zero") ? "sky" : "overlay"}
                          status={s.fresh.zero ? { label: s.fresh.zero, tone: "sky" } : undefined} />,
     },
     iwh: {
-      at: [10.0, row(0), 2.0, 5.8],
+      role: "flow",
+      at: [9.4, row(1), 2.6, 3.75],
       view: (s) => <Node icon={Zap} title="IWH" sub="interactive warehouse" t={s.lit.length ? "green" : undefined}
                          badges={s.lit.map((p) => ({ label: p === "refresh" ? "refreshed" : p === "stream" ? "streamed" : "zero-copy", tone: "green" as const }))} />,
     },
+    app: { role: "consumer", at: [9.8, row(0), 2.2, 1.7], view: (s) => <Node icon={LayoutDashboard} title="App" sub="queries" t={s.lit.length ? "green" : undefined} /> },
   },
   wires: [
     { from: "dml", to: "src" },
@@ -48,6 +53,7 @@ export default defineScene<S>({
     { from: "kafka", to: "sit", label: "channel" },
     { from: "sit", to: "iwh" },
     { from: "std", to: "iwh", label: "no copy" },
+    { from: "iwh", to: "app" },
   ],
   beats: [
     {

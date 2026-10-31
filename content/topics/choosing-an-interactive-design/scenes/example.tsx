@@ -3,7 +3,7 @@ import { Node, Table } from "@/components/actors";
 import { defineScene, type Base } from "@/lib/engine/scene";
 
 // A synthetic multi-tenant activity feed, taken through each decision.
-// The pipeline on the left lights up as the design record on the right
+// The pipeline along the top lights up as the design record below
 // fills in.
 
 type Row = { id: string; cells: string[] };
@@ -24,22 +24,26 @@ export default defineScene<S>({
   init: () => ({ rows: [], lit: [] }),
   actors: {
     need: {
-      at: [0, 0.2, 5.2, 1.6],
+      role: "consumer",
+      at: [9.2, 0.2, 2.8, 1.9],
       view: () => <Node icon={Activity} title="Activity feed" sub="per tenant · recent first · updates by event_id" t="yellow"
                         badges={[{ label: "seconds fresh", tone: "yellow" }, { label: "consistent latency", tone: "yellow" }]} />,
     },
-    kafka: { at: [0, 2.4, 2.2, 1.7], view: (s) => <Node icon={Radio} title="Kafka" sub="events" t={s.lit.includes("ingest") ? "mauve" : "overlay"} /> },
+    kafka: { role: "source", at: [0, 0.2, 2.4, 1.9], view: (s) => <Node icon={Radio} title="Kafka" sub="events" t={s.lit.includes("ingest") ? "mauve" : "overlay"} /> },
     tbl: {
-      at: [3.0, 2.4, 2.2, 1.7],
+      role: "flow",
+      at: [3.0, 0.2, 2.6, 1.9],
       view: (s) => <Node icon={Database} title="ACTIVITY" sub="PK + VERSION BY" t={s.lit.includes("table") ? "teal" : "overlay"}
                          badges={s.lit.includes("table") ? [{ label: "CDC preview", tone: "mauve" }] : []} />,
     },
     iwh: {
-      at: [3.0, 4.5, 2.2, 1.4],
+      role: "flow",
+      at: [6.2, 0.2, 2.4, 1.9],
       view: (s) => <Node icon={Zap} title="FEED_IWH" t={s.lit.includes("wh") ? "green" : "overlay"} status={s.lit.includes("reads") ? { label: "LATEST_DEDUP", tone: "green" } : undefined} />,
     },
     record: {
-      at: [6.0, 0.2, 6.0, 5.7],
+      role: "aside",
+      at: [0, 2.5, 12, 3.4],
       view: (s) => <Table title="Design record" sub="choices for this workload" columns={["Decision", "Choice"]} rows={s.rows.map((r) => ({ ...r, t: "green" as const }))}
                           empty="No decisions yet" footer={<><b className="mono">{s.rows.length}/4</b> decided</>} />,
     },
@@ -76,7 +80,7 @@ export default defineScene<S>({
       caption: "The feed query sets LATEST_DEDUP so tenants see their newest events.",
       run: ({ step, send }) => {
         step(400, (s) => { s.rows = [...ROWS.slice(0, 3), ROWS[3]]; s.lit = [...s.lit, "reads"]; s.focus = ["tbl", "iwh", "record"]; });
-        send("iwh", "tbl", "LATEST_DEDUP", { ms: 900, tone: "green", arrive: (s) => { s.nods = ["iwh"]; } });
+        send("iwh", "tbl", "LATEST_DEDUP", { ms: 900, tone: "green", request: true, arrive: (s) => { s.nods = ["iwh"]; } });
       },
     },
   ],

@@ -19,17 +19,20 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6.2 },
   knobs: [{ id: "use", label: "Minutes of use", min: 10, max: 120, step: 10, value: 20, format: (v) => `${v} min` }],
   init: () => ({ t: 0, on: false, used: 0, billed: 0, bands: [], ticks: [] }),
+  layout: "aside-only",
   actors: {
     wh: {
+      role: "flow",
       at: [0, 0.2, 4.6, 2.6],
       view: (s) => <Node icon={Server} title="Interactive WH" sub="single cluster" status={s.on ? { label: "running", tone: "green" } : { label: "suspended", tone: "overlay" }} />,
     },
     cost: {
+      role: "aside",
       at: [5.2, 0.2, 6.8, 2.9],
       view: (s) => <CostMeter title="Compute" used={s.used} billed={s.billed}
                               rows={[{ label: "rate (illustrative)", value: `${RATE} credit / hour` }, { label: "unbilled minimum", value: s.billed > s.used ? `${(s.billed - s.used).toFixed(2)}` : "0.00" }]} />,
     },
-    tl: { at: [0, 3.7, 12, 2.3], view: (s) => <Timeline title="Billing timeline" span={SPAN} unit="min" ticks={s.ticks} bands={s.bands} cursor={s.t} /> },
+    tl: { role: "aside", at: [0, 3.7, 12, 2.3], view: (s) => <Timeline title="Billing timeline" span={SPAN} unit="min" ticks={s.ticks} bands={s.bands} cursor={s.t} /> },
   },
   wires: [{ from: "wh", to: "cost" }],
   beats: [

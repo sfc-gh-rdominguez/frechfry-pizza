@@ -15,16 +15,19 @@ export default defineScene<S>({
   title: "The billing cost of an added cluster",
   seed: 84,
   grid: { cols: 12, rows: 6.2 },
+  // Billing for one cluster over time; no data moves in this scene.
+  layout: "aside-only",
   init: () => ({ t: 0, running: 1, load: 0.4, used: 0, billed: 0, bands: [], note: "" }),
   actors: {
-    wh: { at: [0, 0.2, 5.4, 2.9], view: (s) => <Clusters title="Interactive WH" sub="MIN 1 · MAX 2" min={1} max={2} running={s.running} load={s.load} /> },
+    wh: { role: "flow", at: [0, 0.2, 5.4, 2.9], view: (s) => <Clusters title="Interactive WH" sub="MIN 1 · MAX 2" min={1} max={2} running={s.running} load={s.load} /> },
     cost: {
+      role: "aside",
       at: [6.0, 0.2, 6.0, 2.9],
       view: (s) => <CostMeter title="Cluster C2" used={s.used} billed={s.billed}
                               rows={[{ label: "rate (illustrative)", value: `${RATE} credit / cluster-hour` }]}
                               note={s.note ? { label: s.note, tone: "peach" } : undefined} />,
     },
-    tl: { at: [0, 3.7, 12, 2.2], view: (s) => <Timeline title="C2 lifetime" span={90} unit="min" bands={s.bands} cursor={s.t} ticks={[]} /> },
+    tl: { role: "aside", at: [0, 3.7, 12, 2.2], view: (s) => <Timeline title="C2 lifetime" span={90} unit="min" bands={s.bands} cursor={s.t} ticks={[]} /> },
   },
   wires: [],
   beats: [

@@ -46,8 +46,9 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 5 },
   init: () => ({ arrived: false }),
   actors: {
-    source: { at: [0, 1.5, 3, 2], view: () => <Node icon={Radio} title="Source" /> },
-    target: { at: [9, 1.5, 3, 2], view: (s) => <Node icon={Database} title="Target" status={s.arrived ? { label: "arrived", tone: "green" } : undefined} /> },
+    // Left to right: the source on the left, whatever uses the data on the right
+    source: { role: "source", at: [0, 1.5, 3, 2], view: () => <Node icon={Radio} title="Source" /> },
+    target: { role: "consumer", at: [9, 1.5, 3, 2], view: (s) => <Node icon={Database} title="Target" status={s.arrived ? { label: "arrived", tone: "green" } : undefined} /> },
   },
   wires: [{ from: "source", to: "target" }],
   beats: [

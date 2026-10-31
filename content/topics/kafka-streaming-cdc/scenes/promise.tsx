@@ -15,22 +15,24 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6 },
   init: () => ({ budget: budget(60), at: "source", visible: false }),
   actors: {
-    source: { at: [0, 0.4, 2.2, 2.4], view: (s) => <Node icon={Globe} title="Upstream API" sub="tenant activity" t={s.at === "source" ? "blue" : undefined} /> },
-    kafka: { at: [3.2, 0.4, 2.2, 2.4], view: (s) => <Node icon={Radio} title="Kafka" sub="audit-events" t={s.at === "kafka" ? "blue" : undefined} /> },
-    connector: { at: [6.4, 0.4, 2.2, 2.4], view: (s) => <Node icon={Cable} title="Connector" sub="Snowpipe Streaming" t={s.at === "connector" ? "blue" : undefined} /> },
+    source: { role: "source", at: [0, 0.4, 1.9, 2.4], view: (s) => <Node icon={Globe} title="Upstream API" sub="tenant activity" t={s.at === "source" ? "blue" : undefined} /> },
+    kafka: { role: "flow", at: [2.35, 0.4, 1.9, 2.4], view: (s) => <Node icon={Radio} title="Kafka" sub="audit-events" t={s.at === "kafka" ? "blue" : undefined} /> },
+    connector: { role: "flow", at: [4.7, 0.4, 2.1, 2.4], view: (s) => <Node icon={Cable} title="Connector" sub="Snowpipe Streaming" t={s.at === "connector" ? "blue" : undefined} /> },
     table: {
-      at: [9.6, 0.4, 2.4, 2.4],
+      role: "flow",
+      at: [7.25, 0.4, 2.4, 2.4],
       view: (s) => (
         <Node icon={Database} title="Interactive table" sub="AUDIT_EVENTS" t={s.at === "table" || s.at === "query" ? "blue" : undefined}
               status={s.visible ? { label: "queryable", tone: "green" } : undefined} />
       ),
     },
     query: {
-      at: [9.6, 3.1, 2.4, 1.1],
+      role: "consumer",
+      at: [10.1, 0.4, 1.9, 2.4],
       when: (s) => s.at === "query",
       view: () => <Node icon={Search} title="SELECT … WHERE event_id = ?" t="green" />,
     },
-    budget: { at: [0, 4.4, 12, 1.5], view: (s) => <LatencyBudget b={s.budget} /> },
+    budget: { role: "aside", at: [0, 4.4, 12, 1.5], view: (s) => <LatencyBudget b={s.budget} /> },
   },
   wires: [
     { from: "source", to: "kafka" },

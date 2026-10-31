@@ -17,19 +17,22 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6 },
   init: () => ({ lit: [] }),
   actors: {
-    source: { at: [0, 0.3, 2.8, 2.0], view: () => <Node icon={Database} title="Source table" sub="standard table" /> },
+    source: { role: "source", at: [0, 0.6, 2.6, 2.2], view: () => <Node icon={Database} title="Source table" sub="standard table" /> },
     refresh: {
-      at: [0, 3.4, 2.8, 2.2],
+      role: "flow",
+      at: [3.2, 3.8, 2.6, 2.2],
       view: (s) => <Node icon={RefreshCw} title="Refresh WH" sub="standard warehouse" t={on(s, "refresh") ? "mauve" : undefined}
                          status={on(s, "refresh") ? { label: "compute for refreshes", tone: "mauve" } : undefined} />,
     },
     table: {
-      at: [3.8, 1.6, 3.6, 2.6],
+      role: "flow",
+      at: [6.4, 1.6, 2.8, 2.6],
       view: (s) => <Node icon={HardDrive} title="Interactive table" sub="TARGET_LAG = '20 minutes'" t={on(s, "storage") ? "teal" : undefined}
                          badges={on(s, "storage") ? [{ label: "per-TB storage, same as standard", tone: "teal" }] : undefined} />,
     },
     wh: {
-      at: [8.4, 1.6, 3.6, 2.6],
+      role: "consumer",
+      at: [9.8, 1.6, 2.2, 2.6],
       view: (s) => <Node icon={Server} title="Interactive WH" sub="serves queries" t={on(s, "compute") ? "peach" : undefined}
                          status={on(s, "compute") ? { label: "compute while active", tone: "peach" } : undefined} />,
     },

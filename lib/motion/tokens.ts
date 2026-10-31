@@ -14,9 +14,14 @@ export const SPRING: Transition = { type: "spring", stiffness: 340, damping: 26,
 export const BOUNCY: Transition = { type: "spring", stiffness: 520, damping: 17, mass: 0.7 };
 /** Large surfaces: cards, the tour. */
 export const GLIDE: Transition = { type: "spring", stiffness: 220, damping: 28 };
+/** A page assembling: slower and softer than SPRING, so each piece is seen arriving. */
+export const ENTER: Transition = { type: "spring", stiffness: 170, damping: 24, mass: 1 };
+
+/** How long the old page takes to leave (styles/transitions.css matches this). */
+export const LEAVE_MS = 180;
 
 /** A parent that staggers its children in, and out in reverse. */
-export function stage(stagger = 0.07, delay = 0.04): Variants {
+export function stage(stagger = 0.09, delay = LEAVE_MS / 1000): Variants {
   return {
     hidden: {},
     shown: { transition: { staggerChildren: stagger, delayChildren: delay } },
@@ -26,8 +31,8 @@ export function stage(stagger = 0.07, delay = 0.04): Variants {
 
 /** A piece of the page arriving: up, unblurring, settling. */
 export const pop: Variants = {
-  hidden: { opacity: 0, y: 14, scale: 0.97, filter: "blur(6px)" },
-  shown: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: SPRING },
+  hidden: { opacity: 0, y: 18, scale: 0.985, filter: "blur(4px)" },
+  shown: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: ENTER },
   gone: { opacity: 0, y: -6, scale: 0.98, filter: "blur(3px)", transition: FAST },
 };
 

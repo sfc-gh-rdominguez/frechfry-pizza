@@ -1,4 +1,4 @@
-import { FlaskConical } from "lucide-react";
+import { Database, FlaskConical } from "lucide-react";
 import { Callout, Node, Partitions, Timeline, type CellState } from "@/components/actors";
 import { defineScene, type Base } from "@/lib/engine/scene";
 
@@ -17,25 +17,29 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6.2 },
   init: () => ({ warm: 0, t: 0, ticks: [], rules: false, resumed: false }),
   actors: {
+    storage: { role: "source", at: [0, 0.2, 2.4, 3.4], view: () => <Node icon={Database} title="Remote storage" sub="attached tables" /> },
     cache: {
-      at: [0, 0.2, 5.6, 3.4],
+      role: "flow",
+      at: [3.0, 0.2, 4.0, 3.4],
       view: (s) => <Partitions title="Local data cache" sub={s.resumed ? (s.warm >= N ? "warming complete" : "warming attached tables") : "suspended"} cols={8}
                                cells={Array.from({ length: N }, (_, i) => ({ id: `w${i}`, state: (i < s.warm ? "warm" : "cold") as CellState }))} legend={["warm", "cold"]} />,
     },
     bench: {
-      at: [6.2, 0.2, 5.8, 1.9],
+      role: "consumer",
+      at: [7.6, 0.2, 4.4, 1.9],
       view: (s) => <Node icon={FlaskConical} title="Benchmark run" sub={s.t === 0 ? "not started" : `${s.ticks.length} queries sampled`}
                          status={s.ticks.length ? (s.warm >= N ? { label: "steady latency", tone: "green" } : { label: "high tail latency", tone: "red" }) : undefined} />,
     },
     rules: {
-      at: [6.2, 2.4, 5.8, 1.2],
+      role: "aside",
+      at: [7.6, 2.4, 4.4, 1.2],
       when: (s) => s.rules,
       view: () => <Callout title="USE_CACHED_RESULT = FALSE" t="blue">Measure the table cache, not the result cache.</Callout>,
     },
-    tl: { at: [0, 4.1, 12, 1.9], view: (s) => <Timeline title="Query latency after resume" span={30} unit="min" ticks={s.ticks} cursor={s.t}
+    tl: { role: "aside", at: [0, 4.1, 12, 1.9], view: (s) => <Timeline title="Query latency after resume" span={30} unit="min" ticks={s.ticks} cursor={s.t}
                                                        bands={s.resumed ? [{ from: 0, to: 12, label: "warming", tone: "yellow" }] : []} /> },
   },
-  wires: [{ from: "bench", to: "cache" }],
+  wires: [{ from: "storage", to: "cache" }, { from: "cache", to: "bench" }],
   beats: [
     {
       id: "resume",
@@ -52,7 +56,7 @@ export default defineScene<S>({
       caption: "Queries measured during warming read from remote storage, so their latency is high and uneven.",
       run: ({ step, send }) => {
         for (const [t, w] of [[1, 2], [3, 4], [5, 6]] as const) {
-          send("bench", "cache", "q", { tone: "red", arrive: (s) => { s.t = t; s.warm = w; s.ticks.push({ at: t, label: "slow", tone: "red" }); s.shakes = ["bench"]; } });
+          send("bench", "cache", "q", { request: true, tone: "red", arrive: (s) => { s.t = t; s.warm = w; s.ticks.push({ at: t, label: "slow", tone: "red" }); s.shakes = ["bench"]; } });
         }
       },
     },
@@ -63,7 +67,7 @@ export default defineScene<S>({
       run: ({ step, send }) => {
         for (const w of [9, 12, 14, N]) step(350, (s) => { s.warm = w; s.t = Math.min(12, s.t + 2); });
         for (const t of [16, 20, 24]) {
-          send("bench", "cache", "q", { tone: "green", arrive: (s) => { s.t = t; s.ticks.push({ at: t, label: "fast", tone: "green" }); s.nods = ["bench"]; } });
+          send("bench", "cache", "q", { request: true, tone: "green", arrive: (s) => { s.t = t; s.ticks.push({ at: t, label: "fast", tone: "green" }); s.nods = ["bench"]; } });
         }
       },
     },

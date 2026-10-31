@@ -1,4 +1,4 @@
-import { Server } from "lucide-react";
+import { Server, Users } from "lucide-react";
 import { Node, Partitions, type CellState } from "@/components/actors";
 import { defineScene, type Base } from "@/lib/engine/scene";
 
@@ -31,24 +31,28 @@ export default defineScene<S>({
   init: () => ({ size: "XSMALL", cache: 1, working: false, read: false, extra: false }),
   actors: {
     table: {
-      at: [0, 0.2, 7.2, 3.2],
+      role: "source",
+      at: [0, 0.2, 5.4, 3.2],
       view: (s) => <Partitions title="sales (1 year)" sub={s.working ? "recent rows form the working set" : "most queries touch recent data"} cols={13} cells={cells(s)}
                                legend={s.read ? ["warm", "cold"] : ["match", "idle"]} />,
     },
     other: {
-      at: [0, 3.8, 7.2, 2.2],
+      role: "source",
+      at: [0, 3.8, 5.4, 2.2],
       when: (s) => s.extra,
       view: (s) => <Partitions title="attached: events, logs" sub="competing for the same cache" cols={13}
                                cells={Array.from({ length: 13 }, (_, i) => ({ id: `o${i}`, state: (i % 2 ? "cold" : "warm") as CellState }))} />,
     },
     wh: {
-      at: [7.8, 0.2, 4.2, 3.2],
+      role: "flow",
+      at: [6.0, 0.2, 3.2, 3.2],
       view: (s) => <Node icon={Server} title={`Interactive WH · ${s.size}`} sub={`local cache ${SIZES[s.size]}`}
                          meter={{ value: Math.min(1, s.cache / WORK), label: s.cache >= WORK ? "working set fits" : "working set exceeds cache", tone: s.cache >= WORK ? "green" : "red" }}
                          status={s.read ? (s.cache >= WORK && !s.extra ? { label: "local reads", tone: "green" } : { label: "remote reads", tone: "red" }) : undefined} />,
     },
+    app: { role: "consumer", at: [9.8, 0.2, 2.2, 3.2], view: () => <Node icon={Users} title="Queries" sub="recent-data filters" /> },
   },
-  wires: [{ from: "wh", to: "table" }, { from: "wh", to: "other", when: (s) => s.extra }],
+  wires: [{ from: "table", to: "wh" }, { from: "other", to: "wh", when: (s) => s.extra }, { from: "wh", to: "app" }],
   beats: [
     {
       id: "working",

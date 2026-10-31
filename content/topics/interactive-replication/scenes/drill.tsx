@@ -22,10 +22,13 @@ export default defineScene<S>({
   title: "Planning a failover drill",
   seed: 14,
   grid: { cols: 12, rows: 6 },
+  // A drill timeline and checklist; no data moves in this scene.
+  layout: "aside-only",
   knobs: [{ id: "gb", label: "Attached data on an XS warehouse", min: 50, max: 1000, step: 50, value: 200, format: (v) => `${v} GB` }],
   init: (k) => ({ gb: k.gb, shown: 0, done: false }),
   actors: {
     line: {
+      role: "aside",
       at: [0, 0.3, 12, 2.8],
       view: (s) => {
         const w = warmMin(s.gb);
@@ -39,6 +42,7 @@ export default defineScene<S>({
       },
     },
     steps: {
+      role: "aside",
       at: [0, 3.6, 5.6, 2.2],
       view: (s) => (
         <Callout icon={ClipboardCheck} title="Drill checklist" t="blue">
@@ -50,6 +54,7 @@ export default defineScene<S>({
       ),
     },
     result: {
+      role: "aside",
       at: [6.2, 3.6, 5.8, 2.2],
       when: (s) => s.done,
       view: (s) => (

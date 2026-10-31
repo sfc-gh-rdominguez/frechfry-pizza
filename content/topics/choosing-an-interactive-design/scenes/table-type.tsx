@@ -25,18 +25,20 @@ export default defineScene<S>({
   init: () => ({ attrs: [], seen: [] }),
   actors: {
     work: {
-      at: [0, 2.2, 3.4, 2.4],
+      role: "consumer",
+      at: [8.6, 2.2, 3.4, 2.4],
       view: (s) => <Node icon={ClipboardList} title="Workload" sub="what the data needs" t="yellow"
                          badges={s.attrs.length ? s.attrs.map((a) => ({ label: a, tone: "yellow" as const })) : [{ label: "no attributes yet", tone: "overlay" }]} />,
     },
     ...Object.fromEntries(OPTS.map((o, i) => [o.id, {
-      at: [7.2, 0.1 + i * 1.38, 4.8, 1.2] as [number, number, number, number],
+      role: "source" as const,
+      at: [0, 0.1 + i * 1.38, 4.8, 1.2] as [number, number, number, number],
       view: (s: S) => <Node icon={o.icon} title={o.title}
                             sub={s.pick === o.id ? (o.id === "hybrid" ? "not recommended" : `fits · ${o.sub}`) : o.sub}
                             t={s.pick === o.id ? o.tone : s.seen.includes(o.id) ? undefined : "overlay"} />,
     }])),
   },
-  wires: OPTS.map((o) => ({ from: "work", to: o.id, dashed: true, when: (s: S) => s.pick === o.id && o.id !== "hybrid" })),
+  wires: OPTS.map((o) => ({ from: o.id, to: "work", dashed: true, when: (s: S) => s.pick === o.id && o.id !== "hybrid" })),
   beats: [
     {
       id: "default",
@@ -45,7 +47,7 @@ export default defineScene<S>({
       run: ({ step, send }) => {
         step(400, (s) => { s.attrs = ["selective reads"]; s.focus = ["work", ...OPTS.map((o) => o.id)]; });
         step(300, (s) => { s.pick = "standard"; s.seen = ["standard"]; });
-        send("work", "standard", "default", { ms: 800, tone: "blue", arrive: (s) => { s.nods = ["standard"]; } });
+        send("work", "standard", "default", { ms: 800, request: true, tone: "blue", arrive: (s) => { s.nods = ["standard"]; } });
       },
     },
     {
@@ -54,7 +56,7 @@ export default defineScene<S>({
       caption: "A requirement for consistent query latency points to an interactive table.",
       run: ({ step, send }) => {
         step(400, (s) => { s.attrs = [...s.attrs, "consistent latency"]; s.pick = "interactive"; s.seen = [...s.seen, "interactive"]; });
-        send("work", "interactive", "latency", { ms: 800, tone: "teal", arrive: (s) => { s.nods = ["interactive"]; } });
+        send("work", "interactive", "latency", { ms: 800, request: true, tone: "teal", arrive: (s) => { s.nods = ["interactive"]; } });
       },
     },
     {
@@ -63,7 +65,7 @@ export default defineScene<S>({
       caption: "A need for flexibility in table format fits an Iceberg table, at lower query performance.",
       run: ({ step, send }) => {
         step(400, (s) => { s.attrs = [...s.attrs, "flexibility"]; s.pick = "iceberg"; s.seen = [...s.seen, "iceberg"]; });
-        send("work", "iceberg", "flexible", { ms: 800, tone: "sky", arrive: (s) => { s.nods = ["iceberg"]; } });
+        send("work", "iceberg", "flexible", { ms: 800, request: true, tone: "sky", arrive: (s) => { s.nods = ["iceberg"]; } });
       },
     },
     {
@@ -72,7 +74,7 @@ export default defineScene<S>({
       caption: "Streamed changes that need deduplication by key fit a CDC-enabled interactive table.",
       run: ({ step, send }) => {
         step(400, (s) => { s.attrs = [...s.attrs, "streamed upserts"]; s.pick = "cdc"; s.seen = [...s.seen, "cdc"]; });
-        send("work", "cdc", "PK + VERSION BY", { ms: 800, tone: "mauve", arrive: (s) => { s.nods = ["cdc"]; } });
+        send("work", "cdc", "PK + VERSION BY", { ms: 800, request: true, tone: "mauve", arrive: (s) => { s.nods = ["cdc"]; } });
       },
     },
     {

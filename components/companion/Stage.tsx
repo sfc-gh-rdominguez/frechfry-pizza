@@ -65,7 +65,7 @@ export function Stage<S extends Base>({ spec, state, ms, speed, reduced }: {
         if (!from || !to) return null;
         const pts = samples(...anchors(from.at, to.at));
         return (
-          <motion.span key={p.id} className={`packet tone-${p.tone ?? "blue"} ${p.ghost ? "ghosted" : ""}`} aria-hidden
+          <motion.span key={p.id} className={`packet tone-${p.tone ?? "blue"} ${p.ghost ? "ghosted" : ""} ${p.request ? "request" : ""}`} aria-hidden
                        initial={{ left: pct(pts[0].x, cols), top: pct(pts[0].y, rows), scale: 0.4, opacity: 0 }}
                        animate={{ left: pts.map((pt) => pct(pt.x, cols)), top: pts.map((pt) => pct(pt.y, rows)), scale: [0.4, 1, 1, 1], opacity: [0, 1, 1, 0.9] }}
                        transition={{ duration: (ms * 0.92) / 1000 / speed, ease: "easeInOut" }}>

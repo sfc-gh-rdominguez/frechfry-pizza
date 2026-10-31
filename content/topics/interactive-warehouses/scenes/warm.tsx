@@ -31,12 +31,14 @@ export default defineScene<S>({
   init: () => ({ wh: "none", orders: cold(), customers: cold(), attached: [], sql: "" }),
   actors: {
     ddl: {
-      at: [0, 0, 4.4, 2.2],
+      role: "aside",
+      at: [5.2, 3.6, 3.8, 2.4],
       view: (s) => <Query title="DDL" sql={s.sql || "—"} count={s.attached.length} unit="attached" />,
     },
-    app: { at: [0, 4.3, 2.4, 1.9], view: () => <Node icon={LayoutDashboard} title="Dashboard" sub="tenant t4" /> },
+    app: { role: "consumer", at: [9.6, 0.2, 2.4, 1.9], view: () => <Node icon={LayoutDashboard} title="Dashboard" sub="tenant t4" /> },
     iwh: {
-      at: [0.9, 2.5, 3.5, 1.5],
+      role: "flow",
+      at: [5.4, 1.2, 3.4, 1.6],
       view: (s) => {
         const w = warmth(s);
         return (
@@ -47,27 +49,30 @@ export default defineScene<S>({
       },
     },
     orders: {
-      at: [5.2, 0, 6.8, 2.9],
+      role: "source",
+      at: [0, 0, 4.6, 2.9],
       when: (s) => s.wh === "running",
       view: (s) => <Partitions title="ORDERS" sub={s.attached.includes("orders") ? "attached" : "not attached"} cols={8}
                                cells={s.orders.map((state, i) => ({ id: `o${i}`, state }))} legend={["cold", "warm", "match"]} />,
     },
     customers: {
-      at: [5.2, 3.3, 6.8, 2.9],
+      role: "source",
+      at: [0, 3.3, 4.6, 2.9],
       when: (s) => s.attached.includes("customers"),
       view: (s) => <Partitions title="CUSTOMERS" sub="attached with ADD TABLES" cols={8} cells={s.customers.map((state, i) => ({ id: `c${i}`, state }))} />,
     },
     result: {
-      at: [2.9, 4.3, 2.0, 1.9],
+      role: "consumer",
+      at: [9.6, 2.5, 2.4, 1.9],
       when: (s) => !!s.q,
       view: (s) => <Node icon={LayoutDashboard} title={`${s.q!.rows} rows`} sub="result" status={s.q!.note} />,
     },
   },
   wires: [
     { from: "ddl", to: "iwh" },
-    { from: "iwh", to: "orders", when: (s) => s.attached.includes("orders") },
-    { from: "iwh", to: "customers", when: (s) => s.attached.includes("customers") },
-    { from: "app", to: "iwh" },
+    { from: "orders", to: "iwh", when: (s) => s.attached.includes("orders") },
+    { from: "customers", to: "iwh", when: (s) => s.attached.includes("customers") },
+    { from: "iwh", to: "app" },
   ],
   beats: [
     {
@@ -88,8 +93,8 @@ export default defineScene<S>({
       caption: "A query arrives mid-warm; the micro-partitions it needs are fetched and cached ahead of the rest.",
       run: ({ send, step }) => {
         step(300, (s) => { s.focus = ["app", "iwh", "orders"]; });
-        send("app", "iwh", "t4", { ms: 700, tone: "teal" });
-        send("iwh", "orders", "fetch", { ms: 600, tone: "yellow", arrive: (s) => { s.orders = s.orders.map((c, i) => (i === 11 || i === 12 ? "match" : c)); } });
+        send("app", "iwh", "t4", { ms: 700, tone: "teal", request: true });
+        send("iwh", "orders", "fetch", { ms: 600, request: true, tone: "yellow", arrive: (s) => { s.orders = s.orders.map((c, i) => (i === 11 || i === 12 ? "match" : c)); } });
         step(700, (s) => { s.q = { rows: 20, note: { label: "remote reads", tone: "yellow" } }; s.focus = ["app", "iwh", "orders", "result"]; });
         step(500, (s) => { s.orders = s.orders.map((c) => (c === "match" ? "warm" : c)); });
       },
@@ -115,7 +120,7 @@ export default defineScene<S>({
       caption: "With both tables cached, the same query reads locally and returns quickly.",
       run: ({ send, step }) => {
         step(400, (s) => { s.orders = s.orders.map(() => "warm"); s.customers = s.customers.map(() => "warm"); s.focus = ["app", "iwh", "orders", "customers", "result"]; s.nods = ["iwh"]; });
-        send("app", "iwh", "t4", { ms: 600, tone: "teal" });
+        send("app", "iwh", "t4", { ms: 600, tone: "teal", request: true });
         step(700, (s) => { s.orders = s.orders.map((c, i) => (i === 11 || i === 12 ? "match" : c)); s.q = { rows: 20, note: { label: "from cache", tone: "green" } }; s.nods = ["result"]; });
       },
     },

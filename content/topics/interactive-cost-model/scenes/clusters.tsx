@@ -14,15 +14,17 @@ export default defineScene<S>({
   seed: 103,
   grid: { cols: 12, rows: 6.6 },
   init: () => ({ early: false, t: 0, running: 1, max: 3, load: 0.4, billed: 0, used: 0, bands: [{ from: 0, to: 90, label: "C1 (base)", tone: "blue", lane: 0 }] }),
+  layout: "aside-only",
   actors: {
-    wh: { at: [0, 0.1, 5.6, 2.7], view: (s) => <Clusters title="Interactive WH" sub={`MIN 1 · MAX_CLUSTER_COUNT = ${s.max}`} min={1} max={3} running={s.running} load={s.load} /> },
+    wh: { role: "flow", at: [0, 0.1, 5.6, 2.7], view: (s) => <Clusters title="Interactive WH" sub={`MIN 1 · MAX_CLUSTER_COUNT = ${s.max}`} min={1} max={3} running={s.running} load={s.load} /> },
     cost: {
+      role: "aside",
       at: [6.2, 0.1, 5.8, 2.7],
       view: (s) => <CostMeter title="C2 + C3 (illustrative)" used={s.used} billed={s.billed}
                               rows={[{ label: "cluster-hours billed", value: s.billed.toFixed(2) }]}
                               note={s.early ? { label: "early spin-down not modelled", tone: "overlay" } : undefined} />,
     },
-    tl: { at: [0, 3.2, 12, 3.3], view: (s) => <Timeline title="Cluster lifetimes" span={90} unit="min" ticks={[]} bands={s.bands} cursor={s.t} /> },
+    tl: { role: "aside", at: [0, 3.2, 12, 3.3], view: (s) => <Timeline title="Cluster lifetimes" span={90} unit="min" ticks={[]} bands={s.bands} cursor={s.t} /> },
   },
   wires: [],
   beats: [

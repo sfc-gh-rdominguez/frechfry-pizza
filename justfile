@@ -35,6 +35,16 @@ e2e *topics: build
     true
     bun tests/e2e/shots.ts http://localhost:4310 /tmp/vgs-$(date +%s) {{topics}}
 
+# Route transitions, sidebar tracking, mobile contents sheet, reduced motion
+nav: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    bunx serve out -l 4312 >/dev/null 2>&1 & pid=$!
+    trap 'kill $pid' EXIT
+    sleep 2
+    dir=/tmp/vgs-nav-$(date +%s); mkdir -p "$dir"
+    bun tests/e2e/nav.ts http://localhost:4312 "$dir"
+
 # Record every scene (or the ones named) to GIF + MP4 for the Download menu, then rebuild
 downloads *scenes: build
     #!/usr/bin/env bash

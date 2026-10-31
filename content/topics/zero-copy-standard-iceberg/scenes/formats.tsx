@@ -26,13 +26,14 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6.4 },
   init: () => ({ shown: [] }),
   actors: {
-    iwh: { at: [0, 2.0, 3.0, 2.4], view: (s) => <Node icon={Zap} title="Interactive WH" sub="one warehouse" status={{ label: `${s.shown.length} of 5 table types queried`, tone: "blue" }} /> },
+    iwh: { role: "consumer", at: [8.6, 2.0, 3.4, 2.4], view: (s) => <Node icon={Zap} title="Interactive WH" sub="one warehouse" status={{ label: `${s.shown.length} of 5 table types queried`, tone: "blue" }} /> },
     ...Object.fromEntries(KINDS.map((k, i) => [k.id, {
-      at: [4.6, i * (H + GAP), 7.4, H] as [number, number, number, number],
+      role: "source" as const,
+      at: [0, i * (H + GAP), 7.4, H] as [number, number, number, number],
       view: (s: S) => <Row title={k.title} sub={k.sub} t={s.shown.includes(k.id) ? k.tone : undefined} verdict={s.shown.includes(k.id) ? { label: k.verdict, tone: k.tone } : undefined} />,
     }])),
   },
-  wires: KINDS.map((k) => ({ from: "iwh", to: k.id, dashed: k.id === "hybrid" })),
+  wires: KINDS.map((k) => ({ from: k.id, to: "iwh", dashed: k.id === "hybrid" })),
   beats: KINDS.map((k, i) => ({
     id: k.id,
     label: `${k.title} tables`,
@@ -45,7 +46,7 @@ export default defineScene<S>({
     ][i],
     run: ({ step, send }) => {
       step(300, (s) => { s.focus = ["iwh", k.id]; });
-      send("iwh", k.id, "SELECT", { ms: 800, tone: k.tone, arrive: (s) => { s.shown.push(k.id); s[k.tone === "red" ? "shakes" : "nods"] = [k.id]; } });
+      send("iwh", k.id, "SELECT", { ms: 800, request: true, tone: k.tone, arrive: (s) => { s.shown.push(k.id); s[k.tone === "red" ? "shakes" : "nods"] = [k.id]; } });
       if (i === KINDS.length - 1) step(600, (s) => { s.focus = []; });
     },
   })),

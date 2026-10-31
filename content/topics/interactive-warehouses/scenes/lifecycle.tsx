@@ -20,11 +20,12 @@ export default defineScene<S>({
   id: "iw-lifecycle",
   title: "Detaching, suspending and resuming",
   seed: 33,
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 7.4 },
   init: () => ({ state: "running", orders: all("warm"), customers: all("warm"), attached: true, ticks: [], billing: false }),
   actors: {
     iwh: {
-      at: [0, 0.2, 3.6, 2.4],
+      role: "flow",
+      at: [6.2, 1.4, 3.6, 2.4],
       when: (s) => !s.billing,
       view: (s) => {
         const warm = s.orders.filter((c) => c === "warm").length / N;
@@ -36,25 +37,30 @@ export default defineScene<S>({
       },
     },
     orders: {
-      at: [4.4, 0.2, 3.7, 2.7],
+      role: "source",
+      at: [0, 0, 4.0, 2.6],
       view: (s) => <Partitions title="ORDERS" sub="attached" cols={4} cells={s.orders.map((state, i) => ({ id: `o${i}`, state }))} />,
     },
     customers: {
-      at: [8.4, 0.2, 3.6, 2.7],
+      role: "source",
+      at: [0, 2.8, 4.0, 2.6],
       when: (s) => s.attached,
       view: (s) => <Partitions title="CUSTOMERS" sub="attached" cols={4} cells={s.customers.map((state, i) => ({ id: `c${i}`, state }))} />,
     },
     detached: {
-      at: [8.4, 0.2, 3.6, 2.7],
+      role: "source",
+      at: [0, 2.8, 4.0, 2.6],
       when: (s) => !s.attached,
       view: () => <Node icon={Database} title="CUSTOMERS" sub="table still exists" badges={[{ label: "detached", tone: "overlay" }]} />,
     },
     timeline: {
-      at: [0, 3.4, 12, 1.5],
+      role: "aside",
+      at: [0, 5.8, 12, 1.5],
       view: (s) => <Timeline title="Query latency after resume (illustrative)" span={10} unit="queries" ticks={s.ticks} />,
     },
     billing: {
-      at: [0, 0.2, 3.6, 2.4],
+      role: "aside",
+      at: [6.2, 1.4, 3.6, 2.4],
       when: (s) => s.billing,
       view: () => (
         <Callout icon={Receipt} title="Each resume: 1-hour minimum" t="peach">
@@ -64,7 +70,7 @@ export default defineScene<S>({
     },
   },
   wires: [
-    { from: "iwh", to: "orders", when: (s) => !s.billing },
+    { from: "orders", to: "iwh", when: (s) => !s.billing },
   ],
   beats: [
     {

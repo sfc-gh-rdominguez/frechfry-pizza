@@ -7,7 +7,7 @@ import downloads from "@/content/downloads.json";
 import { scenes } from "@/content/scenes";
 import { compile, defaultKnobs, type Base, type Compiled, type Knobs, type SceneSpec } from "@/lib/engine/scene";
 import { useTimeline, type Timeline } from "@/lib/engine/timeline";
-import { bead, presence, swap } from "@/lib/motion/tokens";
+import { bead, ENTER, presence, swap } from "@/lib/motion/tokens";
 import { Stage } from "./Stage";
 
 // A companion pairs narrative with one scene. The prose sits on the left in
@@ -72,12 +72,15 @@ export function Companion({ scene, n, title, children }: { scene: string; n: num
 
   return (
     <CompanionCtx.Provider value={{ beat: tl.beat, ids, enter, replayAt }}>
-      <section className="companion" aria-labelledby={`${spec.id}-title`}>
-        <header className="companion-head">
-          <span className="companion-n mono">{String(n).padStart(2, "0")}</span>
+      <section className="companion" id={spec.id} aria-labelledby={`${spec.id}-title`}>
+        {/* Each section arrives as it's scrolled to, heading first, then the scene */}
+        <motion.header className="companion-head" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}
+                       viewport={{ once: true, margin: "0px 0px -15% 0px" }} transition={ENTER}>
+          <span className="companion-n mono">Part {n}</span>
           <h2 id={`${spec.id}-title`}>{title}</h2>
-        </header>
-        <div className="companion-grid">
+        </motion.header>
+        <motion.div className="companion-grid" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "0px 0px -10% 0px" }} transition={{ ...ENTER, delay: 0.08 }}>
           <div className="companion-prose">{children}</div>
           <div className="companion-stage">
             <figure className="scene" aria-label={spec.title} data-playing={tl.playing || undefined}>
@@ -93,7 +96,7 @@ export function Companion({ scene, n, title, children }: { scene: string; n: num
               <ol className="sr-only">{spec.beats.map((b) => <li key={b.id}>{b.caption}</li>)}</ol>
             </figure>
           </div>
-        </div>
+        </motion.div>
       </section>
     </CompanionCtx.Provider>
   );

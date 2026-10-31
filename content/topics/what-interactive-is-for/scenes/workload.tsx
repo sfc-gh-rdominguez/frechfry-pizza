@@ -20,11 +20,12 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6 },
   init: () => ({ cells: idle(), inflight: 0, served: 0, broad: false }),
   actors: {
-    dash: { at: [0, 0.1, 2.4, 1.8], view: () => <Node icon={LayoutDashboard} title="Dashboards" sub="per-user views" /> },
-    api: { at: [0, 2.1, 2.4, 1.8], view: () => <Node icon={Code2} title="Data API" sub="repeated query shapes" /> },
-    alerts: { at: [0, 4.1, 2.4, 1.8], view: () => <Node icon={Bell} title="Alerting, agents" sub="bursty load" /> },
+    dash: { role: "consumer", at: [9.6, 0.1, 2.4, 1.8], view: () => <Node icon={LayoutDashboard} title="Dashboards" sub="per-user views" /> },
+    api: { role: "consumer", at: [9.6, 2.1, 2.4, 1.8], view: () => <Node icon={Code2} title="Data API" sub="repeated query shapes" /> },
+    alerts: { role: "consumer", at: [9.6, 4.1, 2.4, 1.8], view: () => <Node icon={Bell} title="Alerting, agents" sub="bursty load" /> },
     iwh: {
-      at: [3.4, 1.6, 2.8, 2.6],
+      role: "flow",
+      at: [5.2, 0.4, 2.8, 2.6],
       view: (s) => (
         <Node icon={Zap} title="Interactive warehouse" sub={`${s.served} queries answered`} t={s.broad ? "peach" : "blue"}
               status={s.inflight ? { label: `${s.inflight} in flight`, tone: "yellow" } : { label: "ready", tone: "green" }}
@@ -32,21 +33,23 @@ export default defineScene<S>({
       ),
     },
     table: {
-      at: [7.2, 0.1, 4.8, 3.4],
+      role: "source",
+      at: [0, 0.1, 4.6, 3.4],
       view: (s) => (
         <Partitions title="EVENTS" sub="micro-partitions" cols={8} legend={["match", "pruned", "scanned"]}
                     cells={s.cells.map((state, i) => ({ id: `p${i}`, state }))} />
       ),
     },
     result: {
-      at: [7.2, 3.9, 4.8, 2.0],
+      role: "consumer",
+      at: [5.2, 3.6, 3.8, 2.0],
       when: (s) => !!s.q,
       view: (s) => <Query title={s.q!.title} sql={s.q!.sql} count={s.q!.rows} note={s.q!.note} cost={s.broad ? 0.95 : 0.1} />,
     },
   },
   wires: [
-    ...CLIENTS.map((c) => ({ from: c, to: "iwh" })),
-    { from: "iwh", to: "table" },
+    ...CLIENTS.map((c) => ({ from: "iwh", to: c })),
+    { from: "table", to: "iwh" },
   ],
   beats: [
     {
@@ -56,7 +59,7 @@ export default defineScene<S>({
       run: ({ sendAll, step }) => {
         step(400, (s) => { s.focus = ["dash", "api", "alerts", "iwh"]; });
         for (let round = 0; round < 2; round++) {
-          sendAll(CLIENTS.map((c, i) => ({ from: c, to: "iwh", label: ["user 42", "GET /orders", "check"][i], tone: "blue" as const })), {
+          sendAll(CLIENTS.map((c, i) => ({ from: c, to: "iwh", label: ["user 42", "GET /orders", "check"][i], tone: "blue" as const, request: true })), {
             ms: 700, arrive: (s) => { s.inflight += 3; },
           });
         }
@@ -69,7 +72,7 @@ export default defineScene<S>({
       caption: "Each request filters on a few values, so it reads only a few micro-partitions and the rest are pruned.",
       run: ({ send, step }) => {
         step(400, (s) => { s.focus = ["iwh", "table", "result"]; });
-        send("iwh", "table", "WHERE user_id = 42", { ms: 700, tone: "teal" });
+        send("iwh", "table", "WHERE user_id = 42", { ms: 700, tone: "teal", request: true });
         step(500, (s) => { s.cells = s.cells.map(() => "pruned"); });
         step(700, (s) => {
           s.cells = s.cells.map((_, i) => (i === 9 || i === 10 ? "match" : "pruned"));
@@ -101,7 +104,7 @@ export default defineScene<S>({
       caption: "A report over a year of data reads almost every micro-partition and holds resources far longer.",
       run: ({ send, step }) => {
         step(400, (s) => { s.focus = ["alerts", "iwh", "table", "result"]; s.q = undefined; });
-        send("alerts", "iwh", "SELECT * … 365 days", { ms: 800, tone: "peach", arrive: (s) => { s.broad = true; s.inflight = 1; } });
+        send("alerts", "iwh", "SELECT * … 365 days", { ms: 800, tone: "peach", request: true, arrive: (s) => { s.broad = true; s.inflight = 1; } });
         for (let k = 0; k < 4; k++) step(380, (s) => { s.cells = s.cells.map((c, i) => (i < (k + 1) * 8 ? "scanned" : c)); });
         step(700, (s) => {
           s.q = { title: "Annual report", sql: "SELECT * … event_time >= 365 days ago", rows: 412000, note: { label: "32 of 32 read", tone: "red" } };

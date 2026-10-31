@@ -27,7 +27,7 @@ function run(group: string) {
     step(300, (s) => { s.focus = ["client", "iwh", "log"]; s.rows = []; });
     for (const op of GROUPS[group]) {
       send("client", "iwh", op.sql.split(/[ (]/)[0], {
-        ms: 600, tone: op.ok ? "green" : "red",
+        ms: 600, tone: op.ok ? "green" : "red", request: true,
         arrive: (s) => {
           s.rows = [...s.rows, { id: op.id, cells: [op.sql, op.ok ? "accepted" : "rejected", op.why], t: op.ok ? "green" : "red" }];
           if (op.attach) s.attached = op.attach;
@@ -45,15 +45,16 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6 },
   init: () => ({ rows: [], attached: 98 }),
   actors: {
-    client: { at: [0, 0.3, 2.8, 2.0], view: () => <Node icon={Terminal} title="Session" sub="USE WAREHOUSE interactive_demo" /> },
+    client: { role: "consumer", at: [9.2, 0.3, 2.8, 2.0], view: () => <Node icon={Terminal} title="Session" sub="USE WAREHOUSE interactive_demo" /> },
     iwh: {
-      at: [4.0, 0.3, 4.0, 2.0],
+      role: "flow",
+      at: [3.0, 0.3, 4.0, 2.0],
       view: (s) => <Node icon={Zap} title="interactive_demo" sub="short-running queries" t="blue"
                          meter={{ value: s.attached / 100, label: `${s.attached} / 100 tables attached`, tone: s.attached >= 100 ? "yellow" : "teal" }} />,
     },
-    log: { at: [0, 2.9, 12, 3.0], view: (s) => <Table title="Statements" columns={["Statement", "Result", "Reason"]} rows={s.rows} empty="No statements yet" /> },
+    log: { role: "aside", at: [0, 2.9, 12, 3.0], view: (s) => <Table title="Statements" columns={["Statement", "Result", "Reason"]} rows={s.rows} empty="No statements yet" /> },
   },
-  wires: [{ from: "client", to: "iwh" }],
+  wires: [{ from: "iwh", to: "client" }],
   beats: [
     { id: "procs", label: "Procedures", caption: "CALL and the ->> pipe operator are rejected on an interactive warehouse.", run: run("procs") },
     { id: "attach", label: "Attachment limit", caption: "Up to 100 tables can be attached for proactive warming; the next one is refused.", run: run("attach") },

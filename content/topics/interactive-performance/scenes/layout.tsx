@@ -34,12 +34,14 @@ export default defineScene<S>({
   init: () => ({ clustered: false, phase: "idle", query: "range" }),
   actors: {
     table: {
+      role: "source",
       at: [0, 0.2, 6.8, 5.6],
       view: (s) => <Partitions title="product_sales" sub={s.clustered ? "CLUSTER BY (sale_date)" : "no clustering key"} cols={6} cells={cells(s)}
                                badges={s.clustered ? [{ label: "clustered", tone: "green" }] : [{ label: "unclustered", tone: "yellow" }]}
                                legend={["scanned", "match", "pruned"]} footer={s.phase === "idle" ? "24 micro-partitions" : `${scanned(s)} of ${N} read`} />,
     },
     q: {
+      role: "consumer",
       at: [7.4, 1.0, 4.6, 3.4],
       view: (s) => <Query title={s.query === "range" ? "Date filter" : "Most recent rows"}
                           sql={s.query === "range" ? "SELECT … FROM product_sales\nWHERE sale_date > '2025-10-24'" : "SELECT … FROM product_sales\nORDER BY sale_date DESC\nLIMIT 50"}
@@ -47,14 +49,14 @@ export default defineScene<S>({
                           note={s.phase === "done" ? (s.clustered ? { label: "pruned", tone: "green" } : { label: "full scan", tone: "red" }) : undefined} />,
     },
   },
-  wires: [{ from: "q", to: "table" }],
+  wires: [{ from: "table", to: "q" }],
   beats: [
     {
       id: "unclustered",
       label: "Unclustered",
       caption: "Without clustering, rows for any date are spread across every partition, so the filter reads all 24.",
       run: ({ step, send }) => {
-        send("q", "table", "filter", { arrive: (s) => { s.phase = "scan"; } });
+        send("q", "table", "filter", { request: true, arrive: (s) => { s.phase = "scan"; } });
         step(900, (s) => { s.phase = "done"; s.shakes = ["q"]; });
       },
     },
@@ -73,7 +75,7 @@ export default defineScene<S>({
       caption: "The same filter now skips every partition whose date range falls before the cutoff.",
       run: ({ step, send }) => {
         step(300, (s) => { s.focus = []; });
-        send("q", "table", "filter", { arrive: (s) => { s.phase = "scan"; } });
+        send("q", "table", "filter", { request: true, arrive: (s) => { s.phase = "scan"; } });
         step(900, (s) => { s.phase = "done"; s.nods = ["q"]; });
       },
     },
@@ -83,7 +85,7 @@ export default defineScene<S>({
       caption: "A most-recent-rows query reads one partition because the clustering key matches the ORDER BY column.",
       run: ({ step, send }) => {
         step(400, (s) => { s.query = "recent"; s.phase = "idle"; });
-        send("q", "table", "top 50", { arrive: (s) => { s.phase = "scan"; } });
+        send("q", "table", "top 50", { request: true, arrive: (s) => { s.phase = "scan"; } });
         step(900, (s) => { s.phase = "done"; s.nods = ["q"]; });
       },
     },
