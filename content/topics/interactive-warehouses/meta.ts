@@ -5,7 +5,7 @@ export const meta = {
   title: "Interactive warehouses",
   category: "interactive-analytics",
   order: 3,
-  prereqs: ["interactive-tables"],
+  prereqs: ["interactive-tables", "virtual-warehouses"],
   concepts: ["interactive-warehouses", "cache-warming", "fallback-warehouse"],
   summary:
     "How an interactive warehouse is created and given tables to cache, how the 5-second statement timeout and fallback warehouse work, what suspending and resuming does to the cache, and which statements the warehouse does not accept.",

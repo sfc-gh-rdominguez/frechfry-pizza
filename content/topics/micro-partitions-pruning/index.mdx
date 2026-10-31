@@ -1,0 +1,138 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="mp-anatomy" n={1} title="What a micro-partition is">
+
+<Beat at="load">
+
+All data in a Snowflake table is automatically divided into **micro-partitions**, contiguous units of storage
+that each hold between 50 MB and 500 MB of uncompressed data. They are smaller than that in practice, because
+data is always stored compressed. Nothing has to be declared: the table is partitioned using the order in which
+rows are inserted or loaded.
+
+</Beat>
+
+<Beat at="columnar">
+
+Within a micro-partition, rows are organized by column. Each column is stored and compressed independently, and
+Snowflake chooses a compression algorithm for each column in each micro-partition. Storing columns separately
+is what allows a query to scan only the columns it refers to.
+
+</Beat>
+
+<Beat at="metadata">
+
+Snowflake keeps metadata about the rows in every micro-partition: the range of values for each column, the
+number of distinct values, and additional properties used for optimization and query processing. Ranges may
+overlap between micro-partitions; the next topic, Clustering, looks at what that overlap means.
+
+</Beat>
+
+<Beat at="use">
+
+As in The life of a query, this metadata is consulted while the query is planned. It is also used by DML: some
+operations, such as deleting all rows from a table, are metadata-only.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="mp-pruning" n={2} title="Partition pruning, then column pruning">
+
+<Beat at="ask">
+
+The analyst asks for one month of revenue from `ORDERS`:
+
+```sql
+SELECT SUM(amount) FROM orders WHERE order_month = 'Mar';
+```
+
+</Beat>
+
+<Beat at="partitions">
+
+Snowflake first prunes the micro-partitions that are not needed. Any micro-partition whose range of
+`order_month` values excludes March cannot contain a matching row, so it is skipped without being read.
+
+</Beat>
+
+<Beat at="columns">
+
+It then prunes by column within the micro-partitions that remain. The query refers to `order_month` and
+`amount`, so only those columns are scanned; the other columns in the same micro-partitions are not read.
+
+</Beat>
+
+<Beat at="answer">
+
+The warehouse computes the total from that reduced set of data and returns it.
+
+</Beat>
+
+<Beat at="ratio">
+
+The documentation describes pruning efficiency as a ratio: the closer the share of micro-partitions and columnar
+data scanned is to the share of data actually selected, the more efficient the pruning. A filter that selects
+10% of a range of values should ideally scan only 10% of the micro-partitions.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="mp-predicates" n={3} title="Predicates that can't prune">
+
+<Beat at="constant">
+
+Pruning depends on the predicate. A comparison with a literal value can be checked against each
+micro-partition's range of values before any data is read.
+
+</Beat>
+
+<Beat at="subquery">
+
+Not every predicate expression can be used to prune. Snowflake does not prune micro-partitions based on a
+predicate with a subquery, even if the subquery results in a constant. Here the month comes from
+`REPORT_MONTH`, and every micro-partition of `ORDERS` is scanned.
+
+</Beat>
+
+<Beat at="compare">
+
+The two queries return the same total. They differ in how much data had to be read to compute it, which is why
+the form of a filter matters for large tables.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="mp-load-order" n={4} title="Load order and natural clustering">
+
+<Beat at="ordered">
+
+Because micro-partitions are formed in the order data is loaded, rows loaded in date order end up in
+micro-partitions that each cover a narrow range of dates.
+
+</Beat>
+
+<Beat at="interleaved">
+
+The same rows loaded in a different order produce different micro-partitions. If every load mixes all months,
+every micro-partition's range of months spans the whole table.
+
+</Beat>
+
+<Beat at="query">
+
+A March query can prune the first table to the few micro-partitions that hold March, but none of the ranges in
+the second table exclude March, so it scans them all.
+
+</Beat>
+
+<Beat at="natural">
+
+Data that is sorted along a natural dimension, such as a date or a region, is said to be clustered on it, and
+Snowflake records clustering metadata for each micro-partition as data is loaded. How well a table stays
+clustered as it changes, and what to do when it doesn't, is the subject of Clustering.
+
+</Beat>
+
+</Companion>

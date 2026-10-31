@@ -97,7 +97,8 @@
 .query-cost .meter-track { width: 4.5em; }
 
 .budget { justify-content: center; gap: 0.6em; }
-.budget-head { display: flex; justify-content: space-between; align-items: baseline; }
+.budget-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.2em 0.6em; }
+.budget-total { white-space: nowrap; }
 .budget-total { font-size: 1.25em; font-weight: 700; color: var(--tone); }
 .budget-track { position: relative; display: flex; gap: 2px; height: 1.9em; margin-bottom: 1.1em; background: var(--ctp-mantle); border-radius: 0.5em; overflow: visible; }
 .budget-seg { height: 100%; background: color-mix(in srgb, var(--tone) 70%, transparent); border-radius: 0.4em; overflow: hidden; display: flex; align-items: center; }

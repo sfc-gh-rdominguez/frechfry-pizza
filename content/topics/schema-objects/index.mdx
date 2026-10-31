@@ -1,0 +1,133 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="so-views" n={1} title="Tables and views">
+
+<Beat at="table">
+
+A table stores rows. As described in Storage, compute and cloud services, the rows of a Snowflake table are kept
+as micro-partitions in storage that Snowflake manages. Snowflake supports several kinds of table, such as
+permanent, transient and temporary tables; Table types at a glance compares them.
+
+</Beat>
+
+<Beat at="view">
+
+A **view** allows the result of a query to be accessed as if it were a table. The query is given in the
+`CREATE VIEW` statement. A standard, non-materialized view doesn't store results: they are created by
+executing the query when the view is referenced, although Snowflake can reuse the persisted result of an
+earlier query. Views are often used to give access to a subset of a table.
+
+```sql
+CREATE VIEW orders_eu AS
+  SELECT * FROM orders WHERE region = 'EU';
+```
+
+</Beat>
+
+<Beat at="secure">
+
+A view can be defined as secure. For a standard view, the view definition is visible to other users, and some
+internal optimizations can indirectly expose data from the underlying tables. A **secure view** doesn't use
+those optimizations, and its definition is visible only to users granted the role that owns it. The
+documentation recommends secure views for data privacy, not for views created only for convenience, because of
+their performance impact.
+
+</Beat>
+
+<Beat at="materialized">
+
+A **materialized view** stores its results, almost as though they were a table. Reading stored results can be
+faster than running the view's query, but it requires storage and active maintenance, both of which incur
+costs, and materialized views have restrictions that standard views do not. Materialized views can also be
+defined as secure.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="so-stages" n={2} title="Stages">
+
+<Beat at="put">
+
+A **stage** specifies where data files are stored so that they can be loaded into a table; stages are also used
+when unloading data from tables into files. An internal stage stores the files within Snowflake. Files are
+uploaded to an internal stage with `PUT`.
+
+```sql
+PUT file:///data/orders.csv @load_stg;
+```
+
+</Beat>
+
+<Beat at="kinds">
+
+There are three kinds of internal stage. Each user has a user stage, referenced as `@~`, suited to files that
+only that user will access; it can't be altered or dropped. Each table has a table stage, referenced as
+`@%ORDERS` for a table named `ORDERS`; it is not a separate database object, has no grantable privileges, and
+only the table's owner can use it. A named stage, such as `@LOAD_STG`, is a schema object: privileges on it can
+be granted to roles, and the documentation recommends named stages for regular loads that involve several users
+or tables.
+
+</Beat>
+
+<Beat at="external">
+
+An external stage references data files stored outside Snowflake, in Amazon S3, Google Cloud Storage or
+Microsoft Azure. The files stay in that location. Data held in archival storage classes that require
+restoration before retrieval can't be accessed through a stage. Both internal and external stages can include
+an optional directory table, a catalog of the staged files.
+
+```sql
+CREATE STAGE s3_stg URL = 's3://mybucket/orders/';
+```
+
+</Beat>
+
+<Beat at="copy">
+
+`COPY INTO <table>` loads data from staged files into a table, naming the same stage the files were staged on.
+Once loaded, the rows are part of `ORDERS` like any others. Organizing staged files into paths, for example by
+source and date, lets a single `COPY` statement load just the files under one path.
+
+```sql
+COPY INTO orders FROM @load_stg;
+```
+
+</Beat>
+
+</Companion>
+
+<Companion scene="so-others" n={3} title="Other schema objects">
+
+<Beat at="format">
+
+A **file format** is a named object that describes a set of staged data, such as CSV files, so that it can be
+accessed or loaded into tables.
+
+</Beat>
+
+<Beat at="sequence">
+
+A sequence generates sequential, unique numbers. In this scene, its numbers are used as order ids for
+`ORDERS`.
+
+</Beat>
+
+<Beat at="stream">
+
+A **stream** records the data manipulation language (DML) changes made to a table, such as inserts and updates.
+Streams can also track changes to other objects, including directory tables, dynamic tables and the
+underlying tables of a view.
+
+</Beat>
+
+<Beat at="task">
+
+A task is created in a schema and runs SQL, optionally on a `SCHEDULE` measured in hours, minutes or seconds.
+Here the task reads the changes recorded by the stream. Functions and stored procedures are schema objects
+too, as are pipes, dynamic tables and others listed in the privilege documentation; later topics cover the
+ones they depend on.
+
+</Beat>
+
+</Companion>

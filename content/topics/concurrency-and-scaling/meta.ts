@@ -5,7 +5,7 @@ export const meta = {
   title: "Concurrency and scaling",
   category: "interactive-analytics",
   order: 8,
-  prereqs: ["interactive-warehouses"],
+  prereqs: ["interactive-warehouses", "size-up-or-scale-out"],
   concepts: ["multi-cluster-scaling", "interactive-warehouses"],
   summary:
     "How concurrent queries queue on a single cluster, how MIN_CLUSTER_COUNT and MAX_CLUSTER_COUNT let an interactive warehouse add clusters under load, how scheduled tasks prepare for daily peaks, and what each added cluster costs.",

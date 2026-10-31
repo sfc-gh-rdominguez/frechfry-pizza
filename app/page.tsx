@@ -9,7 +9,9 @@ import { categoriesInDomain, categoryHref, domains, topic, topicHref, topicsInCa
 const HERO = { scene: "it-keys", topic: "interactive-tables", section: "it-keys" };
 
 export default function Home() {
-  const start = topicsInCategory(categoriesInDomain("serving")[0]?.slug ?? "")[0];
+  // The path starts at the first domain's first category, whether or not it has topics yet
+  const firstDomain = domains.find((d) => categoriesInDomain(d.slug).length)!;
+  const start = categoriesInDomain(firstDomain.slug)[0];
   const from = topic(HERO.topic)!;
   return (
     <Stagger>
@@ -19,7 +21,7 @@ export default function Home() {
           <h1>See how Snowflake works, one step at a time.</h1>
           <p className="lede">Short explanations, each paired with a diagram that moves as you read it.</p>
           <div className="hero-actions">
-            {start && <Link href={topicHref(start)} className="button primary">Start with {start.title.toLowerCase()} <ArrowRight size={15} /></Link>}
+            <Link href={categoryHref(start)} className="button primary">Start with {firstDomain.title.toLowerCase()} <ArrowRight size={15} /></Link>
             <a href="#path" className="button">See the path</a>
           </div>
         </Item>

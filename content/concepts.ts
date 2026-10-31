@@ -3,6 +3,101 @@ import type { Concept } from "@/lib/content/schema";
 const D = "https://docs.snowflake.com/en";
 
 export const concepts: Concept[] = [
+  // Architecture
+  {
+    slug: "storage-compute-separation",
+    title: "Separation of storage and compute",
+    category: "architecture",
+    blurb: "Data is stored once, centrally; independent warehouses read it without sharing compute.",
+    definition: "Snowflake keeps persisted data in a central repository that every compute cluster can access, and runs queries on virtual warehouses that are independent of one another. The docs describe this as a hybrid of shared-disk and shared-nothing architectures: shared-disk for data management, massively parallel compute clusters for performance.",
+    doc: { title: "Snowflake key concepts and architecture", url: `${D}/user-guide/intro-key-concepts` },
+  },
+  {
+    slug: "cloud-services",
+    title: "Cloud services",
+    category: "architecture",
+    blurb: "The layer that coordinates Snowflake: authentication, access control, metadata, query parsing and optimization.",
+    definition: "The cloud services layer is a collection of services that tie Snowflake's components together to process user requests, from sign-in to query dispatch. It manages security, authentication and access control, metadata, and query parsing and optimization, and runs on compute instances provisioned by Snowflake.",
+    doc: { title: "Snowflake key concepts and architecture", url: `${D}/user-guide/intro-key-concepts` },
+  },
+  {
+    slug: "persisted-results",
+    title: "Persisted query results",
+    category: "caching",
+    blurb: "A query's result is kept for 24 hours and can be returned again without re-running the query.",
+    definition: "When a query runs, its result is persisted for 24 hours. If the same query is repeated and the conditions for reuse hold (the text matches exactly, the underlying data hasn't changed, the role has the required privileges, among others), Snowflake can return the persisted result instead of executing the query again. Each reuse resets the 24 hours, up to 31 days from the first run.",
+    doc: { title: "Using persisted query results", url: `${D}/user-guide/querying-persisted-results` },
+  },
+  // Objects and namespaces
+  {
+    slug: "object-hierarchy",
+    title: "Object hierarchy",
+    category: "objects",
+    blurb: "Account → database → schema → object: where every Snowflake object lives, and how it is named.",
+    doc: { title: "Database, schema, and share DDL", url: `${D}/sql-reference/ddl-database` },
+  },
+  // Storage
+  {
+    slug: "clustering",
+    title: "Clustering",
+    category: "storage",
+    blurb: "How well a table's rows are grouped by the values queries filter on, and the clustering keys that maintain it.",
+    doc: { title: "Clustering keys & clustered tables", url: `${D}/user-guide/tables-clustering-keys` },
+  },
+  {
+    slug: "time-travel",
+    title: "Time Travel",
+    category: "storage",
+    blurb: "Querying, cloning and restoring data as it was at an earlier point within a retention period.",
+    doc: { title: "Understanding & using Time Travel", url: `${D}/user-guide/data-time-travel` },
+  },
+  {
+    slug: "fail-safe",
+    title: "Fail-safe",
+    category: "storage",
+    blurb: "A period after Time Travel during which Snowflake can still recover historical data.",
+    doc: { title: "Understanding and viewing Fail-safe", url: `${D}/user-guide/data-failsafe` },
+  },
+  {
+    slug: "cloning",
+    title: "Zero-copy cloning",
+    category: "storage",
+    blurb: "Creating a copy of a table, schema or database that shares storage with the original until either changes.",
+    doc: { title: "Cloning considerations", url: `${D}/user-guide/object-clone` },
+  },
+  {
+    slug: "table-types",
+    title: "Table types",
+    category: "storage",
+    blurb: "Permanent, transient and temporary tables, and the other kinds of table Snowflake supports.",
+    doc: { title: "Working with temporary and transient tables", url: `${D}/user-guide/tables-temp-transient` },
+  },
+  // Compute
+  {
+    slug: "virtual-warehouses",
+    title: "Virtual warehouses",
+    category: "compute",
+    blurb: "Clusters of compute resources that run queries; sized, started, suspended and resized on demand.",
+    definition: "A virtual warehouse is a cluster of compute resources that runs SQL statements and Snowpark code. It is defined by its type and size, and can be started, suspended and resized at any time, even while running. Each warehouse is independent and does not share compute resources with others.",
+    doc: { title: "Overview of warehouses", url: `${D}/user-guide/warehouses-overview` },
+  },
+  {
+    slug: "credits",
+    title: "Credits and warehouse billing",
+    category: "compute",
+    blurb: "How a warehouse's running time and size turn into credits consumed.",
+    definition: "A warehouse consumes credits only while it runs, at a rate set by its size: each size up doubles the credits per hour. Billing is per second, with a 60-second minimum each time the warehouse starts or resumes. A multi-cluster warehouse is billed for each running cluster.",
+    doc: { title: "Overview of warehouses", url: `${D}/user-guide/warehouses-overview` },
+  },
+  // Caching
+  {
+    slug: "warehouse-cache",
+    title: "Warehouse cache",
+    category: "caching",
+    blurb: "Table data a running warehouse keeps from earlier queries; dropped when it suspends.",
+    definition: "Each running warehouse keeps a cache of the table data it reads as it processes queries, so later queries can read from the cache instead of from storage. The cache's size grows with the warehouse's compute resources. It is dropped when the warehouse suspends, and the part held by removed resources is dropped when the warehouse is resized down.",
+    doc: { title: "Optimizing the warehouse cache", url: `${D}/user-guide/performance-query-warehouse-cache` },
+  },
   // Ingestion
   {
     slug: "streaming",
@@ -130,10 +225,10 @@ export const concepts: Concept[] = [
   {
     slug: "multi-cluster-scaling",
     title: "Multi-cluster scaling",
-    category: "interactive-analytics",
+    category: "compute",
     blurb: "Adding and removing warehouse clusters to match query concurrency.",
-    definition: "A warehouse with MIN_CLUSTER_COUNT and MAX_CLUSTER_COUNT can run several clusters to serve more concurrent queries. For interactive warehouses the documentation recommends scheduled scaling for predictable load, with MAX_CLUSTER_COUNT as headroom for spikes.",
-    doc: { title: "Interactive tables and warehouses: auto-scaling", url: `${D}/user-guide/interactive` },
+    definition: "A multi-cluster warehouse runs between MIN_CLUSTER_COUNT and MAX_CLUSTER_COUNT clusters of the same size, adding clusters when queries start to queue and removing them as load falls (auto-scale mode), or running the maximum all the time (maximized mode). It addresses concurrency rather than the speed of a single query. Multi-cluster warehouses are an Enterprise Edition feature; interactive warehouses use the same settings.",
+    doc: { title: "Multi-cluster warehouses", url: `${D}/user-guide/warehouses-multicluster` },
   },
   {
     slug: "zero-copy",

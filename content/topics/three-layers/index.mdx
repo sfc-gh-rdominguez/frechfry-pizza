@@ -1,0 +1,133 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="tl-storage" n={1} title="Database storage">
+
+<Beat at="load">
+
+Snowflake's architecture has three layers: database storage, compute, and cloud services. The storage layer
+holds persisted data. When rows are loaded into a Snowflake table, Snowflake stores that data in cloud storage,
+on public cloud infrastructure that Snowflake manages.
+
+</Beat>
+
+<Beat at="organize">
+
+Loaded data is not kept in the shape it arrived in. Snowflake reorganizes it into an internally optimized,
+compressed, columnar format, and divides every table into **micro-partitions**: contiguous units of storage,
+each holding between 50 and 500 MB of data before compression. Snowflake manages all aspects of how this
+data is stored, including its organization, file size, structure and compression.
+
+</Beat>
+
+<Beat at="metadata">
+
+For each micro-partition, Snowflake records metadata about the rows it holds, including the range of values
+for each column and the number of distinct values. This metadata is what later lets a query skip
+micro-partitions that cannot contain the rows it is looking for.
+
+</Beat>
+
+<Beat at="read">
+
+Storage is independent of the compute that reads it. A warehouse that runs a query against the table reads the
+micro-partitions it needs from storage. The same table is the same data for every warehouse that queries it.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="tl-compute" n={2} title="Compute: virtual warehouses">
+
+<Beat at="one">
+
+The compute layer is made of **virtual warehouses**. A virtual warehouse is a cluster of compute resources that
+processes SQL statements and can also run code through Snowpark. Here, a warehouse named `REPORTING_WH` runs the
+queries behind a set of dashboards, reading `ORDERS` from storage.
+
+</Beat>
+
+<Beat at="two">
+
+A second warehouse, `BATCH_WH`, reads the same table for a nightly job. The table is stored once; neither
+warehouse holds its own copy of it. Warehouses are created and sized separately, so each workload can have
+compute that suits it.
+
+</Beat>
+
+<Beat at="isolated">
+
+Each virtual warehouse is an independent compute cluster that does not share compute resources with other
+warehouses. As a result, one warehouse has no effect on the performance of another. A heavy aggregation on
+`BATCH_WH` does not slow the dashboards' queries on `REPORTING_WH`.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="tl-services" n={3} title="Cloud services">
+
+<Beat at="sign-in">
+
+The third layer, **cloud services**, is a collection of services that coordinate activity across Snowflake.
+These services process a user's requests from sign-in onward. Authentication is one of them: signing in from
+Snowsight, a command-line client or a driver is handled here.
+
+</Beat>
+
+<Beat at="submit">
+
+When a query is submitted, cloud services check that the session's role is allowed to run it, then parse and
+optimize the query. The same layer manages metadata, including the per-micro-partition metadata from the
+storage layer, and the infrastructure Snowflake runs on.
+
+</Beat>
+
+<Beat at="dispatch">
+
+Once the query is planned, cloud services dispatch it to a virtual warehouse. Cloud services run on compute
+instances that Snowflake provisions from the cloud provider, separately from the virtual warehouses.
+
+</Beat>
+
+<Beat at="run">
+
+The warehouse carries out the query: it reads the data it needs from storage, processes it, and the results
+are returned to the user. The next topic, *The life of a query*, follows each of these steps in more detail.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="tl-hybrid" n={4} title="Shared-disk and shared-nothing">
+
+<Beat at="shared">
+
+The documentation describes the architecture as a hybrid of two traditional database designs. Like a
+**shared-disk** architecture, Snowflake uses a central data repository for persisted data that is accessible
+from all compute nodes.
+
+</Beat>
+
+<Beat at="parallel">
+
+Like a **shared-nothing** architecture, Snowflake processes queries using massively parallel processing (MPP)
+compute clusters. The nodes of a cluster work on the same query at the same time.
+
+</Beat>
+
+<Beat at="local">
+
+Each node in the cluster stores a portion of the entire data set locally. This is the shared-nothing half of
+the design, which the documentation credits for its performance and scale-out benefits.
+
+</Beat>
+
+<Beat at="answer">
+
+Together, the two halves give the data management simplicity of a shared-disk architecture with the
+performance and scale-out benefits of a shared-nothing architecture. This separation of storage from compute
+is what the rest of the site builds on.
+
+</Beat>
+
+</Companion>

@@ -5,7 +5,7 @@ export const meta = {
   title: "Interactive tables",
   category: "interactive-analytics",
   order: 2,
-  prereqs: ["what-interactive-is-for"],
+  prereqs: ["what-interactive-is-for", "micro-partitions-pruning"],
   concepts: ["interactive-tables", "micro-partitions", "storage-lifecycle-policies"],
   summary:
     "How an interactive table is created with a required clustering key, how that key determines pruning, which operations the table type does not support, and how rows are retained with storage lifecycle policies.",

@@ -1,0 +1,147 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="wb-minimum" n={1} title="Per-second billing and the minimum">
+
+<Beat at="rate">
+
+Warehouses are billed in **credits**, and only while they are running; a suspended warehouse does not use any. As
+*What a virtual warehouse is* showed, each size has an hourly credit rate. Billing itself is per second, so a
+warehouse is charged for the seconds it actually runs at that rate.
+
+</Beat>
+
+<Beat at="short">
+
+Each time a warehouse is started or resumed, it is billed for at least one minute (60 seconds) of usage. A
+warehouse that runs for 30 seconds is billed for 60. There is no benefit to stopping a warehouse before the first
+60 seconds are over, because that period has already been billed.
+
+</Beat>
+
+<Beat at="longer">
+
+After the first 60 seconds, billing is per second for as long as the warehouse runs continuously. A warehouse
+that runs for 61 seconds is billed for 61 seconds.
+
+</Beat>
+
+<Beat at="restart">
+
+The minimum starts over every time the warehouse resumes. A warehouse that runs for 61 seconds, shuts down, then
+restarts and runs for less than 60 seconds is billed for 121 seconds (60 + 1 + 60). Resizing to a larger size
+has a similar rule: it is billed for one minute's worth of the additional compute resources only.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="wb-auto" n={2} title="AUTO_RESUME and AUTO_SUSPEND">
+
+<Beat at="resume">
+
+Two properties automate starting and stopping. With `AUTO_RESUME = TRUE`, the default, Snowflake resumes the
+warehouse when a statement that requires it is submitted and the warehouse is the session's current warehouse.
+With `FALSE`, the warehouse resumes only when it is resumed explicitly.
+
+</Beat>
+
+<Beat at="idle">
+
+`AUTO_SUSPEND` is the number of seconds of inactivity after which the warehouse is suspended. Its default is 600,
+ten minutes. Until that period passes, the warehouse is still running and still consuming credits, even though
+it is processing no queries.
+
+```sql
+CREATE WAREHOUSE report_wh WITH
+  WAREHOUSE_SIZE = XSMALL
+  AUTO_SUSPEND = 600
+  AUTO_RESUME = TRUE;
+```
+
+</Beat>
+
+<Beat at="suspend">
+
+The background process that suspends warehouses runs approximately every 30 seconds, so the setting is not meant
+for precise control, and values below 30 or not a multiple of 30 might not behave as expected. A value of `0` or
+`NULL` means the warehouse never suspends, which the documentation does not recommend unless a workload needs a
+continually running warehouse.
+
+</Beat>
+
+<Beat at="next">
+
+When the next query arrives, auto-resume starts the warehouse again, and the 60-second minimum applies again.
+Resuming can also involve a short delay while compute resources are provisioned.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="wb-gaps" n={3} title="Suspend settings and gaps in the workload">
+
+<Beat at="pattern">
+
+The interaction between auto-suspend and the minimum depends on the gaps between queries. In this illustration,
+one short query arrives every two minutes, and the same workload runs under two settings.
+
+</Beat>
+
+<Beat at="short">
+
+When `AUTO_SUSPEND` is shorter than the gaps, the warehouse is in a continual state of suspending and resuming.
+Each resume is billed for the 60-second minimum, and each one starts with an empty cache. The documentation's
+example is a workload with regular gaps of 2 or 3 minutes, for which a setting of 1 or 2 minutes does not make
+sense.
+
+</Beat>
+
+<Beat at="long">
+
+When the setting is longer than the gaps, the warehouse resumes once and keeps running between queries. It is
+billed for the idle seconds in each gap, and it keeps its cache.
+
+</Beat>
+
+<Beat at="match">
+
+The documentation recommends a low auto-suspend value, for example 5 or 10 minutes or less, matched to the gaps in
+the workload. Disabling auto-suspend can make sense for a heavy, steady workload or one that needs the warehouse
+available without delay, at the cost of running continually, which can be significant for larger warehouses.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="wb-cache" n={4} title="Suspending and the warehouse cache">
+
+<Beat at="warm">
+
+Each running warehouse maintains a cache of the table data it reads while processing queries. Later queries that
+can read from this cache instead of from the tables can perform better. The larger the warehouse, the larger the
+cache.
+
+</Beat>
+
+<Beat at="suspend">
+
+The cache is dropped when the warehouse is suspended.
+
+</Beat>
+
+<Beat at="resume">
+
+After a resume, some queries can be slower at first. As the warehouse processes more queries, the cache is
+rebuilt, and queries that can use it perform better again.
+
+</Beat>
+
+<Beat at="trade">
+
+Deciding whether to suspend a warehouse or leave it running is therefore a trade-off between saving credits and
+keeping the cache of data from earlier queries. The Caching category, starting with *Persisted results and the
+warehouse cache*, looks at this cache alongside the others.
+
+</Beat>
+
+</Companion>

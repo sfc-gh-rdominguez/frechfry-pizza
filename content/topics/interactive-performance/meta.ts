@@ -5,7 +5,7 @@ export const meta = {
   title: "Performance",
   category: "interactive-analytics",
   order: 9,
-  prereqs: ["interactive-tables", "interactive-warehouses"],
+  prereqs: ["interactive-tables", "interactive-warehouses", "clustering"],
   concepts: ["query-design", "micro-partitions", "cache-warming"],
   summary:
     "Query and data layout practices for interactive warehouses: selective projections and filters, clustering for pruning, sizing the cache to the working set, waiting for cache warming in benchmarks, and search optimization for point lookups.",

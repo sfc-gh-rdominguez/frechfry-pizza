@@ -1,0 +1,104 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="ty-lifetime" n={1} title="Permanent, transient and temporary tables">
+
+<Beat at="create">
+
+Snowflake tables come in three types that differ in how long they live and how much historical data they keep.
+**Permanent** is the default. To create a transient or temporary table, the type has to be named when the table
+is created, and it cannot be converted to another type afterwards.
+
+```sql
+CREATE TABLE orders (id NUMBER, order_date DATE);
+CREATE TRANSIENT TABLE stg_orders (id NUMBER, order_date DATE);
+CREATE TEMPORARY TABLE tmp_orders (id NUMBER, order_date DATE);
+```
+
+</Beat>
+
+<Beat at="visible">
+
+Permanent and transient tables persist until they are dropped and are visible to every user with the
+privileges to access them. A temporary table exists only in the session that created it and is not visible to
+other users or sessions. Because it is session-based, a temporary table can share its name with another table
+in the same schema, and within that session it takes precedence over the other table.
+
+</Beat>
+
+<Beat at="ended">
+
+When the session ends, the data in a temporary table is purged and cannot be recovered, by the user or by
+Snowflake. A session ends when the user ends it or after 4 hours of inactivity; disconnecting does not end it,
+so the documentation recommends dropping temporary tables once they are no longer needed. Transient databases
+and schemas also exist: every table created in a transient schema is transient.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ty-protection" n={2} title="Time Travel, Fail-safe and storage">
+
+<Beat at="permanent">
+
+As in Time Travel and Fail-safe, a permanent table keeps changed data in Time Travel for its retention period,
+1 day by default and up to 90 days on Enterprise Edition, and then in Fail-safe for 7 days.
+
+</Beat>
+
+<Beat at="transient">
+
+A transient table has a retention period of 0 or 1 day and no Fail-safe period. Once its Time Travel period
+ends, its historical data cannot be recovered, even by Snowflake. The documentation recommends transient
+tables only for data that can be reproduced independently of Snowflake.
+
+</Beat>
+
+<Beat at="temporary">
+
+A temporary table also has a retention period of 0 or 1 day and no Fail-safe, and its Time Travel period ends
+as soon as the table is dropped or its session ends.
+
+</Beat>
+
+<Beat at="cost">
+
+All three types are charged for the data they store, but transient and temporary tables have no Fail-safe
+costs. The most historical data they can keep is 1 day, against 8 days for a permanent table on Standard
+Edition and 97 on Enterprise. The documentation suggests transient tables for short-lived data such as ETL work
+tables, and permanent tables for long-lived data such as fact tables, which should be protected by Fail-safe.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ty-others" n={3} title="Other kinds of table">
+
+<Beat at="storage">
+
+Beyond these three, Snowflake supports other kinds of table. **Iceberg tables** store data and metadata in the
+Apache Iceberg open table format, either in external cloud storage you manage or in Snowflake storage; permanent
+tables on Snowflake storage are protected by Fail-safe, and tables on external storage are not. External tables
+query files in an external stage as if they were in a table; they are read-only. Iceberg tables appear in
+[Zero-copy with standard and Iceberg tables](/c/interactive-analytics/zero-copy-standard-iceberg/).
+
+</Beat>
+
+<Beat at="serving">
+
+Hybrid tables use a row-based storage engine optimized for low-latency, high-throughput random reads and writes
+through indexes, with row locking and enforced unique and referential integrity constraints. They cannot be
+temporary or transient. Interactive tables are a table type for interactive warehouses and require a
+`CLUSTER BY` clause; [Interactive tables](/c/interactive-analytics/interactive-tables/) covers them.
+
+</Beat>
+
+<Beat at="derived">
+
+A dynamic table materializes the results of a `SELECT` query and keeps them up to date: Snowflake tracks its
+dependencies and refreshes it to meet a target lag. One is used in
+[Kafka streaming for CDC](/c/interactive-analytics/kafka-streaming-cdc/). Hybrid and external tables are not
+yet covered on this site.
+
+</Beat>
+
+</Companion>

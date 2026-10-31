@@ -2,6 +2,23 @@
 export type Section = { id: string; n: number; title: string };
 
 export const outlines: Record<string, Section[]> = {
+  "account-database-schema": [
+    {
+      "id": "ads-hierarchy",
+      "n": 1,
+      "title": "The object hierarchy"
+    },
+    {
+      "id": "ads-resolve",
+      "n": 2,
+      "title": "Name resolution"
+    },
+    {
+      "id": "ads-levels",
+      "n": 3,
+      "title": "Account-level and schema-level objects"
+    }
+  ],
   "auto-refresh-interactive-tables": [
     {
       "id": "ar-modes",
@@ -49,6 +66,28 @@ export const outlines: Record<string, Section[]> = {
       "id": "cd-example",
       "n": 5,
       "title": "A worked example"
+    }
+  ],
+  "clustering": [
+    {
+      "id": "cl-depth",
+      "n": 1,
+      "title": "Overlap and clustering depth"
+    },
+    {
+      "id": "cl-keys",
+      "n": 2,
+      "title": "Choosing a clustering key"
+    },
+    {
+      "id": "cl-auto",
+      "n": 3,
+      "title": "Automatic Clustering"
+    },
+    {
+      "id": "cl-monitor",
+      "n": 4,
+      "title": "Measuring clustering"
     }
   ],
   "concurrency-and-scaling": [
@@ -242,6 +281,233 @@ export const outlines: Record<string, Section[]> = {
       "title": "Serving queries from an interactive warehouse"
     }
   ],
+  "life-of-a-query": [
+    {
+      "id": "lq-access",
+      "n": 1,
+      "title": "Authentication and access control"
+    },
+    {
+      "id": "lq-plan",
+      "n": 2,
+      "title": "Parsing, optimization and pruning"
+    },
+    {
+      "id": "lq-execute",
+      "n": 3,
+      "title": "Execution on a warehouse"
+    },
+    {
+      "id": "lq-result",
+      "n": 4,
+      "title": "Persisted query results"
+    }
+  ],
+  "micro-partitions-pruning": [
+    {
+      "id": "mp-anatomy",
+      "n": 1,
+      "title": "What a micro-partition is"
+    },
+    {
+      "id": "mp-pruning",
+      "n": 2,
+      "title": "Partition pruning, then column pruning"
+    },
+    {
+      "id": "mp-predicates",
+      "n": 3,
+      "title": "Predicates that can't prune"
+    },
+    {
+      "id": "mp-load-order",
+      "n": 4,
+      "title": "Load order and natural clustering"
+    }
+  ],
+  "result-and-warehouse-caches": [
+    {
+      "id": "rc-where",
+      "n": 1,
+      "title": "Where each cache lives"
+    },
+    {
+      "id": "rc-size",
+      "n": 2,
+      "title": "Cache size and warehouse size"
+    },
+    {
+      "id": "rc-scan",
+      "n": 3,
+      "title": "Post-processing with RESULT_SCAN"
+    },
+    {
+      "id": "rc-meta",
+      "n": 4,
+      "title": "Operations that use only metadata"
+    }
+  ],
+  "schema-objects": [
+    {
+      "id": "so-views",
+      "n": 1,
+      "title": "Tables and views"
+    },
+    {
+      "id": "so-stages",
+      "n": 2,
+      "title": "Stages"
+    },
+    {
+      "id": "so-others",
+      "n": 3,
+      "title": "Other schema objects"
+    }
+  ],
+  "size-up-or-scale-out": [
+    {
+      "id": "ss-up",
+      "n": 1,
+      "title": "Scaling up: resizing"
+    },
+    {
+      "id": "ss-out",
+      "n": 2,
+      "title": "Scaling out: multi-cluster warehouses"
+    },
+    {
+      "id": "ss-modes",
+      "n": 3,
+      "title": "Maximized and Auto-scale modes"
+    },
+    {
+      "id": "ss-policy",
+      "n": 4,
+      "title": "Scaling policies"
+    }
+  ],
+  "table-types": [
+    {
+      "id": "ty-lifetime",
+      "n": 1,
+      "title": "Permanent, transient and temporary tables"
+    },
+    {
+      "id": "ty-protection",
+      "n": 2,
+      "title": "Time Travel, Fail-safe and storage"
+    },
+    {
+      "id": "ty-others",
+      "n": 3,
+      "title": "Other kinds of table"
+    }
+  ],
+  "three-layers": [
+    {
+      "id": "tl-storage",
+      "n": 1,
+      "title": "Database storage"
+    },
+    {
+      "id": "tl-compute",
+      "n": 2,
+      "title": "Compute: virtual warehouses"
+    },
+    {
+      "id": "tl-services",
+      "n": 3,
+      "title": "Cloud services"
+    },
+    {
+      "id": "tl-hybrid",
+      "n": 4,
+      "title": "Shared-disk and shared-nothing"
+    }
+  ],
+  "time-travel-fail-safe": [
+    {
+      "id": "tr-query",
+      "n": 1,
+      "title": "Querying historical data"
+    },
+    {
+      "id": "tr-undrop",
+      "n": 2,
+      "title": "Dropping, restoring and cloning"
+    },
+    {
+      "id": "tr-retention",
+      "n": 3,
+      "title": "Retention periods and Fail-safe"
+    }
+  ],
+  "virtual-warehouses": [
+    {
+      "id": "vw-cluster",
+      "n": 1,
+      "title": "A cluster of compute resources"
+    },
+    {
+      "id": "vw-sizes",
+      "n": 2,
+      "title": "Warehouse sizes"
+    },
+    {
+      "id": "vw-types",
+      "n": 3,
+      "title": "Warehouse types"
+    },
+    {
+      "id": "vw-resize",
+      "n": 4,
+      "title": "Resizing a warehouse"
+    }
+  ],
+  "warehouse-billing": [
+    {
+      "id": "wb-minimum",
+      "n": 1,
+      "title": "Per-second billing and the minimum"
+    },
+    {
+      "id": "wb-auto",
+      "n": 2,
+      "title": "AUTO_RESUME and AUTO_SUSPEND"
+    },
+    {
+      "id": "wb-gaps",
+      "n": 3,
+      "title": "Suspend settings and gaps in the workload"
+    },
+    {
+      "id": "wb-cache",
+      "n": 4,
+      "title": "Suspending and the warehouse cache"
+    }
+  ],
+  "what-clears-a-cache": [
+    {
+      "id": "cc-life",
+      "n": 1,
+      "title": "How long a persisted result lasts"
+    },
+    {
+      "id": "cc-reuse",
+      "n": 2,
+      "title": "Conditions that prevent reuse"
+    },
+    {
+      "id": "cc-wh",
+      "n": 3,
+      "title": "What drops the warehouse cache"
+    },
+    {
+      "id": "cc-suspend",
+      "n": 4,
+      "title": "Setting AUTO_SUSPEND"
+    }
+  ],
   "what-interactive-is-for": [
     {
       "id": "wi-workload",
@@ -257,6 +523,23 @@ export const outlines: Record<string, Section[]> = {
       "id": "wi-fit",
       "n": 3,
       "title": "Queries that do not fit"
+    }
+  ],
+  "zero-copy-cloning": [
+    {
+      "id": "cln-share",
+      "n": 1,
+      "title": "Shared micro-partitions"
+    },
+    {
+      "id": "cln-point",
+      "n": 2,
+      "title": "Cloning at a point in time"
+    },
+    {
+      "id": "cln-database",
+      "n": 3,
+      "title": "Cloning a database"
     }
   ],
   "zero-copy-standard-iceberg": [

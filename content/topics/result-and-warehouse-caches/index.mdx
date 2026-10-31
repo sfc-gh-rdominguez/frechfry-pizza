@@ -1,0 +1,139 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="rc-where" n={1} title="Where each cache lives">
+
+<Beat at="warehouse">
+
+The life of a query showed both caches at work. They hold different things and live in different places. The
+**warehouse cache** is table data: each warehouse, while it runs, maintains a cache of the table data it has
+accessed as it processes queries. Here `QUERY_WH` has read `ORDERS` and keeps that data.
+
+</Beat>
+
+<Beat at="another">
+
+The cache can be accessed by queries running on the same warehouse. A query on `BI_WH` that needs the same
+`ORDERS` data does not read it from `QUERY_WH`'s cache; it reads from the table, and `BI_WH` builds a cache of
+its own.
+
+</Beat>
+
+<Beat at="result">
+
+A persisted result is the result of a query, not the table data behind it. When an identical query is repeated
+and the conditions for reuse hold, Snowflake retrieves the result directly instead of running the query, so
+query execution is bypassed.
+
+</Beat>
+
+<Beat at="privileges">
+
+The conditions for reuse include one about the role. For a `SELECT`, the role executing the new query must have
+the necessary access privileges on all the tables used in the cached query. For a `SHOW` query, the role must
+match the role that generated the cached result. The next topic, What clears a cache, goes through the other
+conditions.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="rc-size" n={2} title="Cache size and warehouse size">
+
+<Beat at="first">
+
+The size of the warehouse cache is determined by the compute resources in the warehouse. The capacities in the
+scene are illustrative: the documentation describes this relationship, not how the cache decides which data to
+keep.
+
+</Beat>
+
+<Beat at="again">
+
+Queries benefit when they can read from the cache instead of from the tables they query. The documentation
+names frequent, similar queries as the workload that can benefit, such as a dashboard that repeatedly asks
+about the same recent orders.
+
+</Beat>
+
+<Beat at="size">
+
+The larger the warehouse, the larger the cache. Size is still chosen for the queries rather than for the cache:
+small, simple queries typically don't need a large warehouse because they don't necessarily benefit from the
+additional resources. To see how much data a warehouse scans from its cache, the documentation provides a query
+over `SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY` using the `percentage_scanned_from_cache` column.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="rc-scan" n={3} title="Post-processing with RESULT_SCAN">
+
+<Beat at="show">
+
+Persisted results serve a second purpose besides reuse: post-processing. The output of `SHOW`, `DESCRIBE` and
+`CALL` statements is not easy to reuse inside other SQL, and the result of a stored procedure cannot be used
+the way a function call can. Their results are persisted like those of any query.
+
+</Beat>
+
+<Beat at="scan">
+
+The `RESULT_SCAN` table function returns the result of a previous command as if it were a table, so a new query
+can filter it. It takes a query ID, a query index in the current session, or `LAST_QUERY_ID()`:
+
+```sql
+SHOW TABLES;
+SELECT "name", "rows"
+  FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+  WHERE "rows" = 0;
+```
+
+The pipe operator (`->>`) is an alternative to `RESULT_SCAN` for processing the result of a previous command.
+
+</Beat>
+
+<Beat at="order">
+
+The query over `RESULT_SCAN` can add clauses that weren't in the original query, such as filters and
+`ORDER BY`. Rows are not guaranteed to come back in the original order, so a specific order needs an
+`ORDER BY`. Result sets have no metadata associated with them, so processing a large result can be slower than
+querying an actual table.
+
+</Beat>
+
+<Beat at="scope">
+
+`RESULT_SCAN` works for queries run within the last 24 hours, in the current session or any of the user's
+other sessions; the period isn't adjustable. For a query run manually, access is scoped to the user rather than
+the active role: only that user can scan the result, from any of their roles. For a query run by a task, the
+role that owns the task ran it, and a user or task operating with that role can scan the result.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="rc-meta" n={4} title="Operations that use only metadata">
+
+<Beat at="metadata">
+
+As in The life of a query, Snowflake stores metadata for every micro-partition, including the range of values of
+each column and the number of distinct values. Pruning reads it before a query scans data. Some table
+maintenance uses it too.
+
+</Beat>
+
+<Beat at="drop">
+
+When a column is dropped, the micro-partitions that contain its data are not rewritten when the statement is
+executed. The data in the dropped column remains in storage.
+
+</Beat>
+
+<Beat at="delete">
+
+DML operations such as `DELETE`, `UPDATE` and `MERGE` take advantage of the micro-partition metadata. Some
+operations, such as deleting all rows from a table, are **metadata-only operations**.
+
+</Beat>
+
+</Companion>

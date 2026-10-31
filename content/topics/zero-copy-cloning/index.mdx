@@ -1,0 +1,106 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="cln-share" n={1} title="Shared micro-partitions">
+
+<Beat at="clone">
+
+`CREATE <object> … CLONE` creates a copy of an existing table, schema or database. It is a **zero-copy clone**:
+when it is created, the clone shares all the existing micro-partitions of the source and uses no additional
+data storage. The storage of shared micro-partitions is owned by the oldest table in the group, and the clone
+references it.
+
+```sql
+CREATE TABLE orders_dev CLONE orders;
+```
+
+</Beat>
+
+<Beat at="change-clone">
+
+A clone is writable and independent of its source: changes to one are not reflected in the other. Rows added,
+updated or deleted in the clone produce new micro-partitions owned only by the clone, so only the changed data
+adds storage. Those new micro-partitions are protected by Time Travel and Fail-safe like any other table data.
+
+</Beat>
+
+<Beat at="change-source">
+
+The same holds the other way. DML on `ORDERS` writes micro-partitions owned by `ORDERS`, and the clone keeps
+reading the ones it references. Each table has its own life cycle, and clones can themselves be cloned, so a
+group of related tables can each hold some shared and some independent storage.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cln-point" n={2} title="Cloning at a point in time">
+
+<Beat at="bad">
+
+For databases, schemas and non-temporary tables, `CLONE` accepts the same `AT | BEFORE` clause that queries
+use, as described in Time Travel and Fail-safe. That makes a clone a way to recover data as it was before a
+mistaken change, such as this `UPDATE`.
+
+</Beat>
+
+<Beat at="before">
+
+Here the clone is taken immediately before the statement that made the change. Without an `AT` or `BEFORE`
+clause, the clone uses the time when the statement began.
+
+```sql
+CREATE TABLE orders_fix CLONE orders
+  BEFORE(STATEMENT => '<query_id>');
+```
+
+The clone takes its name and structure from the source at the chosen point. Other metadata, such as comments
+and clustering keys, comes from the source as it is when the statement runs. A clone of a table with a
+clustering key has Automatic Clustering suspended until it is resumed with `ALTER TABLE … RESUME RECLUSTER`.
+
+</Beat>
+
+<Beat at="limits">
+
+Cloning returns an error if the source object didn't exist at the chosen point, or if the point is outside the
+retention period. For a database or schema, the clone fails if the point is beyond the retention period of any
+current child table; `IGNORE TABLES WITH INSUFFICIENT DATA RETENTION` skips those tables instead. Cloning a
+large object takes time, and the documentation recommends avoiding DML on the source while it runs, or
+keeping a retention period of at least 1 day on its tables, so the data the clone needs remains available.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cln-database" n={3} title="Cloning a database">
+
+<Beat at="recursive">
+
+Cloning a database or schema is recursive. A database clone includes its schemas and the objects in them, and
+each table gets a snapshot of its data at the time of the statement or at the chosen point. Only the objects on
+which the cloning role has the required privileges are included.
+
+```sql
+CREATE DATABASE sales_dev CLONE sales_db;
+```
+
+</Beat>
+
+<Beat at="excluded">
+
+Some child objects are treated differently. External tables are not cloned. Internal named stages are cloned
+only with `INCLUDE INTERNAL STAGES`, and the stage of each cloned table is created empty, without the files it
+held. Hybrid tables can be cloned with a database but not with a schema, and only pipes that reference
+external stages are cloned.
+
+</Beat>
+
+<Beat at="grants">
+
+The clone of a database or schema inherits the privileges granted on its child objects, but not the privileges
+granted on the container itself, so `USAGE` on `SALES_DEV` has to be granted again. For a single object, most
+`CLONE` statements don't copy grants; `CREATE TABLE … CLONE` accepts `COPY GRANTS`, which copies all privileges
+except `OWNERSHIP`. Explicitly set parameters, such as a retention period, are kept on the clone.
+
+</Beat>
+
+</Companion>

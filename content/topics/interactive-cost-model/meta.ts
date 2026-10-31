@@ -5,7 +5,7 @@ export const meta = {
   title: "The cost model",
   category: "interactive-analytics",
   order: 10,
-  prereqs: ["interactive-warehouses", "concurrency-and-scaling"],
+  prereqs: ["interactive-warehouses", "concurrency-and-scaling", "warehouse-billing"],
   concepts: ["interactive-billing", "multi-cluster-scaling"],
   summary:
     "How interactive warehouses are billed: a one-hour minimum per resume followed by per-second billing, why repeated resumes are billed twice and AUTO_SUSPEND is at least 24 hours, the one-hour minimum for each auto-scaled cluster, and storage and refresh costs.",

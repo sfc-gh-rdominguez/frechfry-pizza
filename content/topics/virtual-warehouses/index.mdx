@@ -1,0 +1,157 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="vw-cluster" n={1} title="A cluster of compute resources">
+
+<Beat at="current">
+
+*Storage, compute and cloud services* introduced virtual warehouses as the compute layer. A **virtual
+warehouse** is a cluster of compute resources, and a warehouse is required for queries and for all DML
+operations, including loading data into tables. A session does not have a warehouse by default; until it has one,
+queries cannot be submitted. A user's default warehouse or `USE WAREHOUSE` sets the session's current warehouse.
+
+</Beat>
+
+<Beat at="resume">
+
+A warehouse can be started at any time, including when it is created, and once it exists, resuming it is the
+same as starting it. Snowflake provisions the warehouse's compute resources, which typically takes a few
+seconds, and does not begin executing statements until they are provisioned. The warehouse consumes credits
+from that point on.
+
+```sql
+ALTER WAREHOUSE analyst_wh RESUME;
+```
+
+</Beat>
+
+<Beat at="run">
+
+A warehouse must be running and be the session's current warehouse to process the statements submitted in that
+session. As in *The life of a query*, the warehouse reads the data it needs from storage and returns the result.
+
+</Beat>
+
+<Beat at="suspend">
+
+A running warehouse can be suspended at any time, even while it is executing statements. Snowflake shuts down
+idle compute resources immediately and lets resources that are executing statements finish them; resources
+waiting to shut down are in "quiesce" mode. Once they have shut down, the warehouse's status is "Suspended" and
+it stops consuming credits.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="vw-sizes" n={2} title="Warehouse sizes">
+
+<Beat at="xsmall">
+
+A warehouse's **size** specifies the amount of compute resources available per cluster. Sizes run from X-Small
+upward, and X-Small is the default size for warehouses created with `CREATE WAREHOUSE`.
+
+</Beat>
+
+<Beat at="double">
+
+Credit usage doubles with each step to the next larger size, for each full hour the warehouse runs. The figures
+shown are the documentation's table for first-generation (Gen1) standard warehouses; Gen2 warehouses have their
+own consumption figures in the Snowflake Service Consumption Table.
+
+</Beat>
+
+<Beat at="cluster">
+
+Size is a per-cluster amount. A warehouse that runs more than one cluster, covered in *Size up or scale out*, is
+billed by its size and the number of clusters that run.
+
+</Beat>
+
+<Beat at="largest">
+
+The largest sizes, 5X-Large and 6X-Large, are not offered on every cloud platform; the warehouse overview lists
+where they are available. Larger is not necessarily faster: size affects larger, more complex queries most, and
+small, basic queries may not benefit.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="vw-types" n={3} title="Warehouse types">
+
+<Beat at="standard">
+
+Besides its size, a warehouse is defined by its type. `WAREHOUSE_TYPE` defaults to `STANDARD`, the type used for
+ordinary SQL workloads such as dashboards' queries.
+
+</Beat>
+
+<Beat at="snowpark">
+
+A **Snowpark-optimized warehouse** is recommended for Snowpark workloads with large memory requirements or a
+dependency on a specific CPU architecture, such as machine learning training in a stored procedure on a single
+warehouse node. Its default configuration provides 16 times the memory per node of a standard warehouse. The
+hyphenated value must be quoted:
+
+```sql
+CREATE OR REPLACE WAREHOUSE snowpark_opt_wh WITH
+  WAREHOUSE_SIZE = 'MEDIUM'
+  WAREHOUSE_TYPE = 'SNOWPARK-OPTIMIZED';
+```
+
+</Beat>
+
+<Beat at="memory">
+
+The `RESOURCE_CONSTRAINT` property configures more or less memory per node and the CPU architecture, with values
+such as `MEMORY_16X` and `MEMORY_16X_X86`. Each option has a minimum warehouse size, and the largest memory
+options are a preview feature available only on some platforms.
+
+</Beat>
+
+<Beat at="fit">
+
+Snowpark code can run on either type. Workloads that do not use Snowpark might not benefit from a
+Snowpark-optimized warehouse, and creating or resuming one might take longer than a standard warehouse.
+`CREATE WAREHOUSE` also accepts an `ADAPTIVE` type, which this topic does not cover.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="vw-resize" n={4} title="Resizing a warehouse">
+
+<Beat at="busy">
+
+As queries are submitted, a warehouse reserves the compute resources each one needs. When it does not have
+enough remaining resources for a query, the query is queued until running queries complete.
+
+</Beat>
+
+<Beat at="resize">
+
+A warehouse can be resized up or down at any time, including while it is running and processing statements.
+The additional resources do not affect queries that are already running.
+
+```sql
+ALTER WAREHOUSE report_wh SET WAREHOUSE_SIZE = LARGE;
+```
+
+</Beat>
+
+<Beat at="queued">
+
+Once the additional resources are fully provisioned, they become available to queries that are queued or newly
+submitted. Resizing is primarily intended for improving query performance; *Size up or scale out* compares it
+with adding clusters for concurrency.
+
+</Beat>
+
+<Beat at="down">
+
+Decreasing the size of a running warehouse removes compute resources, and the cache associated with those
+resources is dropped. Later queries can be slower until it is rebuilt, the same effect as resuming a suspended
+warehouse, which *Suspend, resume and billing* describes next.
+
+</Beat>
+
+</Companion>

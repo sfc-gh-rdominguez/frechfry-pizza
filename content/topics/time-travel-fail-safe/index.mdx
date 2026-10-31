@@ -1,0 +1,124 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="tr-query" n={1} title="Querying historical data">
+
+<Beat at="update">
+
+When rows in a table are updated or deleted, Snowflake preserves the state of the data before the change.
+**Time Travel** is the ability to access that historical data at any point within a defined period, the data
+retention period. Here an `UPDATE` changes the amount of one order in `ORDERS`; the earlier version of the row
+is still kept.
+
+</Beat>
+
+<Beat at="at">
+
+The `AT | BEFORE` clause, placed immediately after the table name, selects a point in the table's history. The
+point can be a timestamp, an offset in seconds from the present, or the ID of a statement. `AT` reads the data
+as it was at that point; `BEFORE` reads it immediately before, for example up to but not including the changes
+made by a statement.
+
+```sql
+SELECT * FROM orders AT(OFFSET => -60*5);
+SELECT * FROM orders BEFORE(STATEMENT => '<query_id>');
+```
+
+A historical query uses the table's current schema, and it runs on a warehouse like any other query, as in
+The life of a query.
+
+</Beat>
+
+<Beat at="outside">
+
+If the timestamp, offset or statement falls outside the table's data retention period, the query fails and
+returns an error. The retention period for a piece of historical data starts when that data is changed or
+dropped, not when the table was created, so each change has its own end of Time Travel.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="tr-undrop" n={2} title="Dropping, restoring and cloning">
+
+<Beat at="drop">
+
+Dropping a table, schema or database does not remove it immediately. The object is retained for its data
+retention period, and during that time it can be restored. Creating a new object with the same name does not
+restore the dropped one; it creates a new version, and the dropped version remains available.
+
+</Beat>
+
+<Beat at="history">
+
+`SHOW TABLES HISTORY` (and `SHOW SCHEMAS HISTORY`, `SHOW DATABASES HISTORY`) includes dropped objects, with a
+`DROPPED_ON` column giving the time each was dropped. An object dropped more than once appears once per version.
+After its retention period has passed, the object is purged and no longer listed.
+
+</Beat>
+
+<Beat at="undrop">
+
+`UNDROP TABLE` restores the table in place, in its most recent state before the `DROP`. It fails if an object
+with the same name already exists; renaming the existing object first allows the dropped version to be
+restored. Restoring requires the `OWNERSHIP` privilege on the object and the `CREATE` privilege for that object
+type in the schema or database.
+
+</Beat>
+
+<Beat at="clone">
+
+`AT | BEFORE` also works with `CLONE` in `CREATE TABLE`, `CREATE SCHEMA` and `CREATE DATABASE`, creating a new
+object from the source as it was at that point. The documentation lists duplicating and backing up data from key points in
+the past among the uses of Time Travel. Zero-copy cloning, next on the path, covers what a clone is.
+
+```sql
+CREATE TABLE orders_fix CLONE orders AT(OFFSET => -3600);
+```
+
+</Beat>
+
+</Companion>
+
+<Companion scene="tr-retention" n={3} title="Retention periods and Fail-safe">
+
+<Beat at="standard">
+
+The retention period is set by the `DATA_RETENTION_TIME_IN_DAYS` parameter. The standard retention period is
+1 day and is enabled automatically for all accounts. On Standard Edition it can be set to 0 or left at 1 day,
+at the account level and for databases, schemas and tables. A retention period of 0 effectively deactivates
+Time Travel for the object, and a dropped object with no retention period cannot be restored.
+
+</Beat>
+
+<Beat at="enterprise">
+
+On Enterprise Edition and higher, permanent databases, schemas and tables can have any retention period from
+0 to 90 days; the slider sets it for this table. Transient and temporary tables stay limited to 0 or 1 day
+(Table types at a glance compares them). A retention period set on a database or schema is inherited by the
+objects created in it, unless they set their own.
+
+```sql
+ALTER TABLE orders SET DATA_RETENTION_TIME_IN_DAYS = 30;
+```
+
+</Beat>
+
+<Beat at="failsafe">
+
+When the retention period ends, the historical data moves into **Fail-safe**: a 7-day period that cannot be
+configured. Fail-safe is not a way to access historical data. It is a best-effort recovery service for use only
+by Snowflake, after extreme operational failures, when other recovery options have been tried. Recovery is
+requested through Snowflake Support and may take from several hours to several days.
+
+</Beat>
+
+<Beat at="storage">
+
+Storage is charged for data in every state: active, in Time Travel and in Fail-safe. Historical data is kept
+efficiently, holding only what is needed to restore the rows that were updated or deleted, except when a table
+is dropped or truncated, when a full copy is kept. A longer retention period therefore means more storage for
+tables that change often. Transient and temporary tables, which have no Fail-safe, limit this to at most a day.
+
+</Beat>
+
+</Companion>

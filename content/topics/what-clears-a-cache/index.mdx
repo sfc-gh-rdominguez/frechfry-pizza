@@ -1,0 +1,148 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="cc-life" n={1} title="How long a persisted result lasts">
+
+<Beat at="first">
+
+A persisted result does not last indefinitely. For persisted results of all sizes, the result expires after 24
+hours, and at the end of that period it is purged from the system.
+
+</Beat>
+
+<Beat at="reset">
+
+Each time the persisted result is reused, Snowflake resets the 24-hour retention period. A result that an
+identical query reuses at least once a day therefore stays available from one day to the next.
+
+</Beat>
+
+<Beat at="limit">
+
+The resets have a ceiling: 31 days from the date and time the query was first executed. After 31 days the
+result is purged, however often it has been reused.
+
+</Beat>
+
+<Beat at="new">
+
+The next time the query is submitted, it executes, and a new result is generated and persisted. Its own
+24-hour period and 31-day ceiling start from that execution.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cc-reuse" n={2} title="Conditions that prevent reuse">
+
+<Beat at="recluster">
+
+The life of a query covered the two conditions that most often prevent reuse: the query text must match
+exactly, and the table data contributing to the result must be unchanged. A related condition is that the
+table's micro-partitions must not have changed, for example by being reclustered or consolidated, because of
+changes to other data in the table. Any configuration options that affect how the result was produced must
+also be unchanged.
+
+</Beat>
+
+<Beat at="functions">
+
+The query must not include non-reusable functions, which return different results for successive runs of the
+same query; `UUID_STRING`, `RANDOM` and `RANDSTR` are examples. It must not include external functions, and it
+must not select from hybrid tables.
+
+</Beat>
+
+<Beat at="privileges">
+
+The role accessing the cached result must have the required privileges. For a `SELECT`, that means access
+privileges on all the tables used in the cached query; for a `SHOW` query, the role must match the role that
+generated the cached result.
+
+</Beat>
+
+<Beat at="parameter">
+
+Result reuse is enabled by default. The `USE_CACHED_RESULT` session parameter overrides it at the account,
+user, and session level, so setting it to `FALSE` makes an identical query execute again. Even when every
+condition holds, the documentation says reuse is not guaranteed.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cc-wh" n={3} title="What drops the warehouse cache">
+
+<Beat at="warm">
+
+The warehouse cache exists only while the warehouse runs. A running warehouse serving frequent, similar
+queries builds up a cache of the table data they read.
+
+</Beat>
+
+<Beat at="resize">
+
+Decreasing the size of a running warehouse removes compute resources from it. The cache associated with the
+removed resources is dropped, which can affect performance in the same way as suspending. Downsizing is a
+trade-off between saving credits and keeping the cache.
+
+</Beat>
+
+<Beat at="suspend">
+
+Suspending a warehouse drops its cache. A suspended warehouse doesn't consume credits, and it doesn't keep any
+of the table data it had cached.
+
+</Beat>
+
+<Beat at="resume">
+
+After the warehouse resumes, some initial queries may be slower. As the warehouse processes more queries, the
+cache is rebuilt, and queries that can use it perform better again.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cc-suspend" n={4} title="Setting AUTO_SUSPEND">
+
+<Beat at="steady">
+
+`AUTO_SUSPEND` sets how long a warehouse may be inactive before it suspends, and with it when its cache is
+dropped. In SQL it is given in seconds:
+
+```sql
+ALTER WAREHOUSE my_wh SET AUTO_SUSPEND = 600;
+```
+
+If a warehouse runs frequent, similar queries, suspending it between them might not make sense, because the
+cache might be dropped before the next query.
+
+</Beat>
+
+<Beat at="sparse">
+
+A running warehouse consumes credits even when it is not processing queries. The documentation's example is a
+warehouse that executes a query every 30 minutes: an auto-suspend of 10 minutes makes it consume credits while
+idle without the benefit of the cache, which is dropped before the next query.
+
+</Beat>
+
+<Beat at="churn">
+
+Setting it too low has a different cost. With regular gaps of 2 or 3 minutes between queries, an auto-suspend
+of 1 or 2 minutes keeps the warehouse suspending and resuming (if auto-resume is enabled), and each resume is
+billed for the minimum credit usage of 60 seconds. The value should match the gaps, if any, in the workload.
+
+</Beat>
+
+<Beat at="guide">
+
+The documentation gives general guidelines: immediate suspension for tasks; about 5 minutes for DevOps,
+DataOps and data science, where queries are ad hoc and unique and the cache matters less; and at least 10
+minutes for query warehouses serving BI and `SELECT` workloads, to keep the cache for users. Auto-suspend can
+also be disabled (`0` or `NULL` in SQL) for a heavy, steady workload, at the cost of a warehouse that runs even
+when it is not processing queries.
+
+</Beat>
+
+</Companion>

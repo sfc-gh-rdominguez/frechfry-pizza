@@ -1,0 +1,122 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="ads-hierarchy" n={1} title="The object hierarchy">
+
+<Beat at="account">
+
+Every Snowflake object resides in a hierarchy of containers. The top-most container is the organization, and
+below it is the **account**. All the databases for an account are contained in the account object, and each
+database belongs to a single account.
+
+</Beat>
+
+<Beat at="database">
+
+A database is a logical grouping of schemas. Creating a database automatically creates two schemas in it:
+`PUBLIC`, the default schema for the database, and `INFORMATION_SCHEMA`, which contains views and table
+functions for querying metadata about the objects in the database and across the account. `CREATE DATABASE`
+also makes the new database the session's current database.
+
+```sql
+CREATE DATABASE sales_db;
+```
+
+</Beat>
+
+<Beat at="schema">
+
+A schema is a logical grouping of database objects such as tables and views, and each schema belongs to a
+single database. Together, a database and a schema form a **namespace**. `CREATE SCHEMA` creates a schema in the
+current database and makes it the current schema.
+
+```sql
+CREATE SCHEMA raw;
+```
+
+</Beat>
+
+<Beat at="object">
+
+A schema object is named in full as `<database_name>.<schema_name>.<object_name>`, here `SALES_DB.RAW.ORDERS`.
+The names are written in upper case because unquoted identifiers are stored and resolved as upper case:
+`sales_db` and `SALES_DB` refer to the same database. Double-quoted identifiers keep their case. Either kind may
+be up to 255 characters long.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ads-resolve" n={2} title="Name resolution">
+
+<Beat at="full">
+
+Writing every name in full is tedious, so Snowflake allows the qualifiers to be omitted from left to right and
+fills them in from the session. A fully qualified name needs nothing filled in: it identifies the same object in
+any session.
+
+</Beat>
+
+<Beat at="partial">
+
+When only `<schema_name>.<object_name>` is given, the name is completed with the **current database**. A
+session's current database is set to a default value when it starts, depending on the account's settings. It
+changes with `USE DATABASE` or `CREATE DATABASE`, and `CURRENT_DATABASE()` returns it. The documentation also
+describes a double-dot form, `<database_name>..<object_name>`, which always refers to `PUBLIC`; it exists mostly
+for compatibility with other systems and its use in new queries is discouraged.
+
+</Beat>
+
+<Beat at="unqualified">
+
+In DDL and DML statements, a single unqualified name is completed with the current database and the current
+schema. The current schema always belongs to the current database. It changes with `USE SCHEMA` or
+`CREATE SCHEMA`, and when the current database changes, the current schema defaults to an internal property
+that is normally `PUBLIC`.
+
+```sql
+USE SCHEMA raw;
+INSERT INTO orders ...;   -- SALES_DB.RAW.ORDERS
+```
+
+</Beat>
+
+<Beat at="search">
+
+Queries resolve unqualified names differently, through a **search path**: the session parameter `SEARCH_PATH`,
+whose default value is `$current, $public`. Here the current schema, `RAW`, has no `CUSTOMERS` table, so the
+name resolves in `PUBLIC`. `CURRENT_SCHEMAS()` lists the schemas that will be searched. The search path is not
+used inside views or UDFs: unqualified names in their definitions are resolved only in the view's or UDF's own
+schema.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ads-levels" n={3} title="Account-level and schema-level objects">
+
+<Beat at="schema">
+
+Tables, views, functions and stages are securable objects contained in a schema. Other schema-level objects
+include file formats, sequences, procedures, streams and tasks. Because they live in a schema, each has a
+three-part name. Tables, views, stages and the others are covered in Tables, views and stages.
+
+</Beat>
+
+<Beat at="account">
+
+Other objects are not contained in any database. The privilege documentation calls them **account objects**:
+users, warehouses, databases themselves, resource monitors and integrations, among others. Roles are also
+defined at the account level, and a role's name must be unique in the account. These objects are referred to by
+a single identifier, such as `REPORT_WH`.
+
+</Beat>
+
+<Beat at="together">
+
+A single query uses objects from both levels. As in The life of a query, the user's session has an active role,
+the query runs on a warehouse, and it reads a table, `SALES_DB.PUBLIC.ORDERS`. Privileges on all of these are
+granted to roles; Governance covers how.
+
+</Beat>
+
+</Companion>

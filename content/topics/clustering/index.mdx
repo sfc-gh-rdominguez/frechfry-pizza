@@ -1,0 +1,155 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="cl-depth" n={1} title="Overlap and clustering depth">
+
+<Beat at="overlap">
+
+As Micro-partitions and pruning showed, each micro-partition records the range of values in each column, and
+those ranges may overlap. When every micro-partition holds values from A to Z, a filter on any single value
+overlaps all of them, and none can be pruned.
+
+</Beat>
+
+<Beat at="fewer">
+
+Snowflake maintains clustering metadata for a table: the total number of micro-partitions, the number whose
+values overlap with each other in a given set of columns, and the depth of that overlap. The **clustering
+depth** is the average depth of the overlapping micro-partitions; it is `1` or greater for a populated table and
+`0` for an empty one. As overlap decreases, so does depth.
+
+</Beat>
+
+<Beat at="constant">
+
+When no ranges overlap, the micro-partitions are in a constant state: reclustering cannot improve them. In a
+real table with many micro-partitions, reaching a constant state everywhere is neither likely nor required to
+improve query performance.
+
+</Beat>
+
+<Beat at="measure">
+
+The smaller the average depth, the better clustered the table is for those columns. The documentation notes
+that depth is not an absolute or precise measure: query performance is the best indicator. Queries performing as
+expected suggest a well-clustered table; performance that degrades over time suggests it is no longer
+well clustered.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cl-keys" n={2} title="Choosing a clustering key">
+
+<Beat at="candidate">
+
+A **clustering key** is a subset of columns, or expressions on columns, designated to co-locate a table's data
+in the same micro-partitions. A table with one is called clustered. Keys are not meant for every table, because
+clustering and keeping a table clustered cost credits. The documentation recommends them for tables with a large
+number of micro-partitions, typically multiple terabytes, where queries are selective or sort the data, and where
+most queries filter or sort on the same few columns.
+
+</Beat>
+
+<Beat at="columns">
+
+Columns most used in selective filters come first; for date-based fact tables, the date column is often a good
+choice. If there is room, columns used in join predicates come next. Snowflake recommends at most 3 or 4 columns
+or expressions per key, since more tend to add cost faster than benefit.
+
+</Beat>
+
+<Beat at="cardinality">
+
+The number of distinct values matters. Too few, as in a Boolean column, gives little pruning; too many, as in a
+nanosecond timestamp, makes clustering expensive. For a high-cardinality column, the documentation suggests an
+expression that preserves its order with fewer values, such as `TO_DATE` on a timestamp.
+
+</Beat>
+
+<Beat at="define">
+
+A key can be set when the table is created or later, and changed or dropped at any time. In a multi-column key,
+columns are ordered from lowest to highest cardinality.
+
+```sql
+ALTER TABLE events CLUSTER BY (TO_DATE(event_ts), event_type);
+ALTER TABLE events DROP CLUSTERING KEY;
+```
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cl-auto" n={3} title="Automatic Clustering">
+
+<Beat at="dml">
+
+As DML such as `INSERT`, `MERGE` or `COPY` runs on a clustered table, its data can become less clustered, and
+queries that filter on the key have more micro-partitions to scan.
+
+</Beat>
+
+<Beat at="recluster">
+
+**Automatic Clustering** is the Snowflake service that reclusters clustered tables as needed. Reclustering
+deletes the affected rows and re-inserts them grouped by the clustering key, in new micro-partitions. It runs in
+the background without a warehouse to designate, does not block DML on the table, and only happens when
+Snowflake judges the table will benefit, so it does not necessarily start as soon as a key is defined.
+
+</Beat>
+
+<Beat at="credits">
+
+Reclustering consumes credits. Tables clustered before September 1, 2026 use Clustering Classic, billed on
+serverless compute; newly clustered tables use Optima Clustering, billed on the volume of data ingested.
+Defining or changing a key can trigger reclustering and charges. The micro-partitions that reclustering replaces
+are retained for Time Travel and Fail-safe, which can add storage cost. Clustering is most cost-effective for
+tables that are queried often and change rarely.
+
+</Beat>
+
+<Beat at="suspend">
+
+Automatic Clustering can be suspended and resumed per table. While suspended, the table is not reclustered and
+incurs no related charges. Under Optima Clustering, resuming applies a catch-up cost for data ingested in the
+meantime; to stop clustering permanently, drop the key instead.
+
+```sql
+ALTER TABLE events SUSPEND RECLUSTER;
+ALTER TABLE events RESUME RECLUSTER;
+```
+
+</Beat>
+
+</Companion>
+
+<Companion scene="cl-monitor" n={4} title="Measuring clustering">
+
+<Beat at="info">
+
+`SYSTEM$CLUSTERING_INFORMATION` returns a JSON string describing a table's clustering, including the
+clustering version, `total_partition_count`, `average_overlaps` and `average_depth`. For a table with a
+clustering key, the table name is enough.
+
+</Beat>
+
+<Beat at="other">
+
+Columns can be passed in parentheses to report on any columns, whether or not the table has a key; for a table
+without a key, they are required. High overlap and depth for a column that queries filter on is one of the
+indicators that a clustering key might help.
+
+```sql
+SELECT SYSTEM$CLUSTERING_INFORMATION('events', '(region)');
+```
+
+</Beat>
+
+<Beat at="depth">
+
+`SYSTEM$CLUSTERING_DEPTH` returns only the average depth for the given columns. Both are useful for watching a
+large table's clustering over time, alongside the performance of the queries that depend on it.
+
+</Beat>
+
+</Companion>

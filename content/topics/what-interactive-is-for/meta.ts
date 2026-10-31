@@ -5,7 +5,7 @@ export const meta = {
   title: "What interactive analytics is for",
   category: "interactive-analytics",
   order: 1,
-  prereqs: [],
+  prereqs: ["life-of-a-query"],
   concepts: ["interactive-tables", "interactive-warehouses", "query-design"],
   summary:
     "The workload interactive analytics is designed for, the warehouse and table types that make it up, and the kinds of queries that fall outside it.",

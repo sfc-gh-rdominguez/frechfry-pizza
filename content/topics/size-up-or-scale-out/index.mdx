@@ -1,0 +1,152 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="ss-up" n={1} title="Scaling up: resizing">
+
+<Beat at="slow">
+
+Snowflake supports two ways to scale a warehouse: scaling up by resizing it, and scaling out by adding clusters.
+Size affects how long queries take, particularly larger, more complex ones. Here a large query has the Medium
+warehouse's compute to itself and still runs slowly.
+
+</Beat>
+
+<Beat at="resize">
+
+**Scaling up** means resizing the warehouse to a larger size, which provisions more compute resources for each
+cluster. As *What a virtual warehouse is* showed, queries already running keep their resources, and queued and new
+queries use the added ones.
+
+```sql
+ALTER WAREHOUSE analyst_wh SET WAREHOUSE_SIZE = LARGE;
+```
+
+</Beat>
+
+<Beat at="faster">
+
+In general, query performance scales with warehouse size, because larger warehouses have more compute resources.
+The larger size also bills more credits per second. The documentation notes that the two can offset: if a query
+runs twice as fast on the next larger size, its total cost stays the same. It suggests upsizing, rerunning, and
+returning to the original size if the gain does not justify the cost.
+
+</Beat>
+
+<Beat at="small">
+
+Larger is not necessarily faster. Small, basic queries that already run quickly may show no significant
+improvement after a resize. Resizing can also reduce some queuing, but it is not intended for handling
+concurrency.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ss-out" n={2} title="Scaling out: multi-cluster warehouses">
+
+<Beat at="one">
+
+By default a warehouse is a single cluster. A **multi-cluster warehouse** can run additional clusters of the same
+size, giving a larger pool of compute resources. It is defined by `MAX_CLUSTER_COUNT`, greater than 1, and
+`MIN_CLUSTER_COUNT`, equal to or less than the maximum. Multi-cluster warehouses require Enterprise Edition or
+higher.
+
+```sql
+ALTER WAREHOUSE report_wh SET
+  MIN_CLUSTER_COUNT = 1
+  MAX_CLUSTER_COUNT = 3;
+```
+
+</Beat>
+
+<Beat at="queue">
+
+On a single cluster, when there are not enough resources for every submitted query, Snowflake queues the extra
+queries until resources become available. Queuing caused by many concurrent users and queries is the problem
+multi-cluster warehouses are designed for.
+
+</Beat>
+
+<Beat at="scale">
+
+**Scaling out** adds clusters. When concurrent queries start to queue, Snowflake starts additional clusters, up
+to the maximum. The upper limit for `MAX_CLUSTER_COUNT` depends on the size, with lower limits for larger sizes.
+If a multi-cluster warehouse is resized, the new size applies to all of its clusters.
+
+</Beat>
+
+<Beat at="down">
+
+As the load decreases, Snowflake shuts clusters down. Credits are billed by size and by the number of clusters
+that run in each period, so the size multiplied by `MAX_CLUSTER_COUNT` is the most the warehouse can consume per
+hour. Multi-cluster warehouses are not as beneficial for slow-running queries or data loading; for those, resizing
+helps more. *Concurrency and scaling* applies these settings to interactive warehouses.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ss-modes" n={3} title="Maximized and Auto-scale modes">
+
+<Beat at="maximized">
+
+A multi-cluster warehouse runs in one of two modes, set by its cluster counts. In **Maximized** mode, the minimum
+and maximum are the same value, larger than 1, and Snowflake starts all the clusters when the warehouse starts.
+
+</Beat>
+
+<Beat at="auto">
+
+In **Auto-scale** mode, the maximum is greater than the minimum. Snowflake starts and stops clusters as needed:
+when queries start to queue because of insufficient resources, it starts additional clusters, up to the maximum.
+
+</Beat>
+
+<Beat at="quiet">
+
+Maximized mode is effective for statically controlling resources when concurrency is high and does not fluctuate
+much; its capacity changes only when the cluster counts are changed. In Auto-scale mode, Snowflake shuts down
+clusters as the load decreases, reducing the credits used.
+
+</Beat>
+
+<Beat at="choose">
+
+The documentation recommends Auto-scale unless there is a specific requirement for Maximized, and suggests
+starting small, for example a maximum of 2 or 3 and a minimum of 1, then adjusting as load is observed. A minimum
+above 1 helps availability in the unlikely event that a cluster fails.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ss-policy" n={4} title="Scaling policies">
+
+<Beat at="burst">
+
+In Auto-scale mode, `SCALING_POLICY` decides when clusters start and stop; it does not apply in Maximized mode.
+The **Standard** policy, the default, favours starting clusters over conserving credits: Snowflake adds a cluster
+when a query is queued or when it estimates the running clusters cannot handle more queries. The **Economy**
+policy favours keeping running clusters fully loaded, which may leave queries queued for longer.
+
+</Beat>
+
+<Beat at="sustained">
+
+Under Economy, a new cluster starts only if Snowflake estimates there is enough query load to keep it busy for at
+least 6 minutes.
+
+```sql
+ALTER WAREHOUSE mywh SET SCALING_POLICY = 'ECONOMY';
+```
+
+</Beat>
+
+<Beat at="shrink">
+
+Shutting down also differs. Standard shuts down the least-loaded clusters after a sustained period of low load;
+Economy marks the least-loaded cluster for shutdown if it estimates the cluster has less than 6 minutes of work
+left. In both, a cluster shuts down after the queries running on it finish.
+
+</Beat>
+
+</Companion>

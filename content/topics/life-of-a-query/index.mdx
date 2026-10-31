@@ -1,0 +1,145 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="lq-access" n={1} title="Authentication and access control">
+
+<Beat at="sign-in">
+
+A query starts before any SQL is written, when a user signs in. Authentication is handled by the cloud services
+layer. Every session then has a current role, also called the primary role: the role named when the session
+was started, or else the user's default role, or else the system role `PUBLIC`.
+
+</Beat>
+
+<Beat at="allowed">
+
+**Active roles** are the source of authorization for every action in a session. In Snowflake, privileges on
+securable objects such as tables are granted to roles, and roles are granted to users. The analyst's active
+role, `ANALYST`, has been granted `SELECT` on `ORDERS`, so the query is allowed to proceed.
+
+</Beat>
+
+<Beat at="denied">
+
+Access to a securable object is denied unless a grant allows it. A session whose active role has no grant on
+`ORDERS` cannot select from it, however the query is written. Governance, later on the path, covers roles and
+privileges in depth.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="lq-plan" n={2} title="Parsing, optimization and pruning">
+
+<Beat at="parse">
+
+Cloud services parse and optimize the query. The query here sums one month of orders:
+
+```sql
+SELECT SUM(amount) FROM orders WHERE order_month = 'Mar';
+```
+
+</Beat>
+
+<Beat at="metadata">
+
+The storage layer keeps metadata for every micro-partition, including the range of values each column holds in
+it. Because these rows were loaded in date order, each micro-partition covers a narrow range of months.
+
+</Beat>
+
+<Beat at="prune">
+
+The micro-partition metadata enables **pruning**: micro-partitions whose range of `order_month` values excludes
+March cannot contain matching rows, so they don't need to be scanned. Snowflake prunes micro-partitions first,
+then prunes by column within the ones that remain, reading only the columns the query refers to.
+
+</Beat>
+
+<Beat at="plan">
+
+Pruning depends on the filter and on how the data is laid out. Not every predicate can be used to prune; the
+documentation gives the example of a predicate with a subquery, which is not used for pruning even if the
+subquery returns a constant. With the plan ready, the query can run.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="lq-execute" n={3} title="Execution on a warehouse">
+
+<Beat at="resume">
+
+Queries run on a virtual warehouse. A suspended warehouse isn't running, so it isn't consuming credits. By
+default, auto-resume is enabled, so Snowflake resumes the warehouse when a statement that requires a warehouse
+is submitted.
+
+</Beat>
+
+<Beat at="read">
+
+The warehouse reads the micro-partitions the plan needs from storage. While it runs, each warehouse maintains a
+cache of the table data it has accessed as it processes queries. The larger the warehouse, the larger this
+cache.
+
+</Beat>
+
+<Beat at="answer">
+
+The warehouse computes the result and it is returned to the user.
+
+</Beat>
+
+<Beat at="again">
+
+A later query that needs the same table data can read it from the warehouse's cache instead of from the table
+in storage, which can improve its performance. The cache belongs to the warehouse, so it only helps queries that
+run on that warehouse.
+
+</Beat>
+
+<Beat at="suspend">
+
+The cache is dropped when the warehouse is suspended. After the warehouse resumes, the first queries may be
+slower, and the cache is rebuilt as it processes more queries. Choosing when to suspend a warehouse is a
+trade-off between saving credits and keeping this cache.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="lq-result" n={4} title="Persisted query results">
+
+<Beat at="first">
+
+When a query is executed, its result is persisted for a period of time. For results of all sizes, the persisted
+result expires after 24 hours.
+
+</Beat>
+
+<Beat at="repeat">
+
+If the same query is repeated and the data it reads has not changed, the result would be the same, so Snowflake
+can return the **persisted result** instead of running the query again. Query execution is bypassed: the
+warehouse does no work. Each reuse resets the 24-hour period, up to 31 days from when the query was first run.
+
+</Beat>
+
+<Beat at="different">
+
+Reuse depends on several conditions holding at once. The new query must match the earlier one exactly: a
+difference in letter case or the use of a table alias is enough to prevent reuse. Queries that use non-reusable
+functions such as `RANDOM()`, select from hybrid tables, or come from a role without the required privileges
+don't reuse results either.
+
+</Beat>
+
+<Beat at="changed">
+
+The table data that contributed to the result must also be unchanged. Once rows are inserted into `ORDERS`, the
+earlier result no longer applies, and the query executes again. Even when every condition is met, the
+documentation notes that reuse is not guaranteed. Result reuse is enabled by default and can be turned off with
+the `USE_CACHED_RESULT` parameter.
+
+</Beat>
+
+</Companion>
