@@ -1,0 +1,225 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="promise" n={1} title="Measuring end-to-end latency">
+
+<Beat at="egress">
+
+Consider a multi-tenant SaaS application that records audit events and lets each tenant view its own. A tenant
+who performs an action expects to see it in the log shortly afterwards. Here the requirement is that an event
+becomes queryable within 60 seconds.
+
+The interval is measured from the moment the event leaves the upstream source. Time spent before the event
+reaches Kafka counts against the same 60 seconds.
+
+</Beat>
+
+<Beat at="connector">
+
+Each stage of the pipeline consumes part of that interval. The Kafka connector reads records from the topic and
+buffers them before handing them to Snowflake, so its flush settings directly affect latency.
+
+</Beat>
+
+<Beat at="ingest">
+
+The connector writes rows to the table through Snowpipe Streaming. Rows are ingested directly, without first being
+written to files in a stage.
+
+</Beat>
+
+<Beat at="query">
+
+The final stage is the query that reads the row. Because the upstream stages also take time, the portion of the
+interval available to Snowflake, from ingestion to query result, is a matter of seconds.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="dynamic-tables" n={2} title="Latency in a dynamic table pipeline">
+
+<Beat at="land">
+
+A common design lands every delivery in a table, removes duplicates with a dynamic table, and computes aggregates
+with a second dynamic table. Landing the event takes only a few seconds.
+
+</Beat>
+
+<Beat at="wait-dedup">
+
+A dynamic table refreshes according to its target lag, and the minimum target lag is one minute. An event that
+arrives just after a refresh waits until the next one, so this stage alone can exceed the 60-second target.
+
+</Beat>
+
+<Beat at="wait-agg">
+
+The aggregate table has its own target lag, so the event can wait again at the next stage. The delays accumulate
+with each dynamic table in the chain.
+
+</Beat>
+
+<Beat at="verdict">
+
+Dynamic tables are well suited to pipelines that tolerate a minute or more of lag. Meeting a tighter target
+requires removing the refresh steps from the path between ingestion and query.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="streaming" n={3} title="Streaming ingestion into an interactive table">
+
+<Beat at="produce">
+
+Producers assign each audit event a key. Kafka sends all records with the same key to the same partition, which
+preserves their order. Each partition is a separate log with its own sequence of offsets.
+
+</Beat>
+
+<Beat at="channel">
+
+Version 4 of the Kafka connector, with `snowflake.streaming.v2.enabled=true`, uses the high-performance
+architecture of Snowpipe Streaming. It opens a channel against the target table. No pipe needs to be created in
+advance: the first channel opened against the table creates a default pipe named `AUDIT_EVENTS-STREAMING`.
+
+</Beat>
+
+<Beat at="read">
+
+The connector reads from each partition and holds rows in a buffer before flushing them. Larger buffers mean fewer,
+larger writes; smaller buffers reduce the time a row waits before it is sent.
+
+</Beat>
+
+<Beat at="flush">
+
+After a flush, the rows are stored in an interactive table. Interactive tables are designed for low-latency,
+selective queries, and their definition must include a `CLUSTER BY` clause. In this example the table is clustered
+by tenant and then by a time bucket, matching the filters most queries use.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="dedup" n={4} title="Primary keys and VERSION BY">
+
+<Beat at="first">
+
+Because audit events can arrive from more than one source, and Kafka guarantees at-least-once delivery, the same
+event may be delivered more than once. The table therefore declares a deferred primary key and a `VERSION BY`
+expression:
+
+```sql
+CREATE INTERACTIVE TABLE audit_events (
+  event_id VARCHAR, tenant_id VARCHAR, status VARCHAR, updated_at TIMESTAMP_NTZ,
+  CONSTRAINT pk PRIMARY KEY (event_id) INITIALLY DEFERRED
+) VERSION BY updated_at CLUSTER BY (tenant_id, …);
+```
+
+</Beat>
+
+<Beat at="duplicate">
+
+Ingestion only appends, so a second delivery of the same event is stored as another row. A deduplicating query
+still returns a single row for the key. When two rows have the same key and the same `VERSION BY` value, Snowflake
+may return either, since they represent the same data.
+
+</Beat>
+
+<Beat at="update">
+
+When the event changes, a new version arrives with a later `updated_at`. The `VERSION BY` expression determines
+that this version is the current one, without a separate `MERGE` or deduplication step.
+
+</Beat>
+
+<Beat at="full-row">
+
+Each new version replaces the previous one as a whole row, so every event must include values for all columns,
+including those that did not change. CDC-enabled tables also accept data only through streaming ingestion, so a
+backfill has to be replayed through Kafka.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="freshness" n={5} title="DEDUP_OPTION and data freshness">
+
+<Beat at="stream">
+
+Deduplication happens in two places: at query time, and in a background process that merges versions. The
+redelivery rate control below the diagram changes how many events are delivered twice.
+
+</Beat>
+
+<Beat at="read">
+
+A query selects how to read the table with `DEDUP_OPTION`:
+
+- `LATEST_DEDUP` returns the newest row per key, merging recently ingested data at query time. Results are current,
+  but queries do more work as the volume of unmerged data grows.
+- `LAST_DEDUP` returns the deduplicated state as of the last background merge. Queries do the least work, but the
+  results lag behind.
+- `LATEST_ALL` returns every version, including duplicates. Results are current and suit auditing.
+
+</Beat>
+
+<Beat at="default">
+
+`LAST_DEDUP` is the default. The documentation describes it as typically 2–5 minutes behind `LATEST_DEDUP`, and
+notes that this is not a guaranteed upper bound. A query that does not set `DEDUP_OPTION` therefore cannot be
+relied on to meet a 60-second target.
+
+</Beat>
+
+<Beat at="merge">
+
+As the background merge proceeds, `LAST_DEDUP` catches up. Once all versions are merged, the two deduplicating
+options return the same result.
+
+</Beat>
+
+<Beat at="pick">
+
+The option can be chosen per query. A view that shows tenants their own recent activity can use `LATEST_DEDUP`; a
+dashboard that tolerates a few minutes of lag can use the default; an audit report can use `LATEST_ALL`.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="serving" n={6} title="Serving queries from an interactive warehouse">
+
+<Beat at="warm">
+
+Interactive tables are queried through an interactive warehouse. Associating a table with the warehouse, using
+`TABLES (…)` when the warehouse is created or `ADD TABLES` afterwards, starts warming the warehouse's cache for that
+table.
+
+</Beat>
+
+<Beat at="selective">
+
+The workload these warehouses are designed for consists of selective queries: a single tenant, a recent time range,
+and a `LIMIT`. Filters on the `CLUSTER BY` columns allow most of the table to be skipped.
+
+</Beat>
+
+<Beat at="broad">
+
+Queries on an interactive warehouse have a statement timeout of 5 seconds, which cannot be increased. If a
+`FALLBACK_WAREHOUSE` is configured, a query that exceeds the limit is re-run there automatically, and the client
+receives the result without an error.
+
+</Beat>
+
+<Beat at="billing">
+
+Two billing rules affect how the warehouse is operated. Each resume incurs a minimum charge of one hour, and the
+minimum `AUTO_SUSPEND` value is 24 hours, which keeps the cache warm. The warehouse is therefore usually left
+running and suspended explicitly when it is no longer needed.
+
+</Beat>
+
+</Companion>

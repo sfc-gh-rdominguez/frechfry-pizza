@@ -1,0 +1,50 @@
+# Visual guide to Snowflake concepts
+
+default:
+    @just --list
+
+# Install dependencies
+install:
+    bun install
+
+# Dev server with hot reload (http://localhost:3000)
+dev:
+    bun run dev
+
+# Static export into out/
+build:
+    bun run build
+
+# Serve the static export
+serve: build
+    bunx serve out
+
+# Type-check, unit-test, then build
+check:
+    bun run typecheck
+    bun run test
+    bun run build
+
+# Screenshot every scene beat, the tour and mobile; fails on console errors
+e2e: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    bunx serve out -l 4310 >/dev/null 2>&1 & pid=$!
+    trap 'kill $pid' EXIT
+    sleep 2
+    mkdir -p /tmp/visual-guide-shots
+    bun tests/e2e/shots.ts http://localhost:4310 /tmp/visual-guide-shots
+
+# Record every scene (or the ones named) to GIF + MP4 for the Download menu, then rebuild
+downloads *scenes: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    bunx serve out -l 4311 >/dev/null 2>&1 & pid=$!
+    trap 'kill $pid' EXIT
+    sleep 2
+    bun scripts/capture.ts http://localhost:4311 {{scenes}}
+    bun run build
+
+# Scaffold a new topic: just new-topic interactive-analytics my-topic "My Topic"
+new-topic category slug title:
+    bun scripts/new-topic.ts {{category}} {{slug}} "{{title}}"

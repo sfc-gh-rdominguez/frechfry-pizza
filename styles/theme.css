@@ -1,0 +1,37 @@
+:root {
+  /* Catppuccin Mocha (https://catppuccin.com/palette), as in interactive-examples */
+  --ctp-crust: #11111b; --ctp-mantle: #181825; --ctp-base: #1e1e2e;
+  --ctp-surface0: #313244; --ctp-surface1: #45475a; --ctp-surface2: #585b70;
+  --ctp-overlay0: #6c7086; --ctp-overlay1: #7f849c; --ctp-overlay2: #9399b2;
+  --ctp-subtext0: #a6adc8; --ctp-subtext1: #bac2de; --ctp-text: #cdd6f4;
+  --ctp-blue: #89b4fa; --ctp-lavender: #b4befe; --ctp-sapphire: #74c7ec; --ctp-sky: #89dceb;
+  --ctp-teal: #94e2d5; --ctp-green: #a6e3a1; --ctp-yellow: #f9e2af; --ctp-peach: #fab387;
+  --ctp-red: #f38ba8; --ctp-mauve: #cba6f7;
+
+  color-scheme: dark; font-family: ui-sans-serif, system-ui, sans-serif; background: var(--ctp-base); color: var(--ctp-text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.5; }
+a { color: var(--ctp-blue); text-decoration: none; }
+a:hover { color: var(--ctp-lavender); }
+.muted { color: var(--ctp-subtext0); font-weight: 400; }
+.dim { color: var(--ctp-overlay1); }
+.small { font-size: 12.5px; }
+.mono { font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+code { font-family: ui-monospace, monospace; background: var(--ctp-surface0); padding: 1px 6px; border-radius: 4px; font-size: 0.88em; }
+pre { background: var(--ctp-mantle); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--ctp-blue); outline-offset: 2px; border-radius: 6px; }
+
+/* Tones: set --tone, then any element can use it */
+.tone-blue { --tone: var(--ctp-blue); } .tone-green { --tone: var(--ctp-green); } .tone-yellow { --tone: var(--ctp-yellow); }
+.tone-red { --tone: var(--ctp-red); } .tone-mauve { --tone: var(--ctp-mauve); } .tone-peach { --tone: var(--ctp-peach); }
+.tone-teal { --tone: var(--ctp-teal); } .tone-sky { --tone: var(--ctp-sky); } .tone-overlay { --tone: var(--ctp-overlay1); }
+
+.state { display: inline-block; width: fit-content; font-size: 0.85em; font-weight: 600; border-radius: 0.35em; padding: 1px 9px;
+  background: color-mix(in srgb, var(--tone, var(--ctp-overlay1)) 18%, transparent); color: var(--tone, var(--ctp-overlay1)); white-space: nowrap; }
+.badge { display: inline-block; background: var(--tone, var(--ctp-blue)); color: var(--ctp-crust); border-radius: 0.35em; padding: 0 8px; font-size: 0.8em; font-weight: 600; white-space: nowrap; }
+.swap { display: inline-flex; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

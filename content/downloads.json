@@ -1,0 +1,38 @@
+{
+  "serving": {
+    "gif": "/downloads/serving.gif",
+    "mp4": "/downloads/serving.mp4",
+    "gifBytes": 1583710,
+    "mp4Bytes": 333970
+  },
+  "streaming": {
+    "gif": "/downloads/streaming.gif",
+    "mp4": "/downloads/streaming.mp4",
+    "gifBytes": 1377345,
+    "mp4Bytes": 292805
+  },
+  "promise": {
+    "gif": "/downloads/promise.gif",
+    "mp4": "/downloads/promise.mp4",
+    "gifBytes": 894670,
+    "mp4Bytes": 217551
+  },
+  "freshness": {
+    "gif": "/downloads/freshness.gif",
+    "mp4": "/downloads/freshness.mp4",
+    "gifBytes": 2089552,
+    "mp4Bytes": 410247
+  },
+  "dynamic-tables": {
+    "gif": "/downloads/dynamic-tables.gif",
+    "mp4": "/downloads/dynamic-tables.mp4",
+    "gifBytes": 1431925,
+    "mp4Bytes": 306130
+  },
+  "dedup": {
+    "gif": "/downloads/dedup.gif",
+    "mp4": "/downloads/dedup.mp4",
+    "gifBytes": 1273776,
+    "mp4Bytes": 280638
+  }
+}
