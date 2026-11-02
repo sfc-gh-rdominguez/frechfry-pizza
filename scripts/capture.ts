@@ -10,11 +10,18 @@ import { chromium } from "playwright";
 const base = process.argv[2] ?? "http://localhost:4310";
 const only = process.argv.slice(3);
 const ids = readdirSync("out/capture").filter((id) => !only.length || only.includes(id));
-const W = 1100, H = 900;
+// The recording is sized to each figure: tall scenes need a taller frame
+const W = 1100, MIN_H = 900, MARGIN = 60;
+const even = (n: number) => Math.floor(n / 2) * 2;
 const manifest: Record<string, { gif: string; mp4: string; gifBytes: number; mp4Bytes: number }> = {};
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome" });
 for (const id of ids) {
+  const probe = await browser.newPage({ viewport: { width: W, height: MIN_H } });
+  await probe.goto(`${base}/capture/${id}/`);
+  const tall = (await probe.locator("figure.scene").boundingBox())!;
+  await probe.close();
+  const H = Math.max(MIN_H, even(Math.ceil(tall.y + tall.height + MARGIN)));
   const dir = mkdtempSync(join(tmpdir(), `capture-${id}-`));
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, recordVideo: { dir, size: { width: W, height: H } } });
   const page = await ctx.newPage();
@@ -30,7 +37,6 @@ for (const id of ids) {
   const video = join(dir, readdirSync(dir).find((f) => f.endsWith(".webm"))!);
 
   // Even-sized crop to the figure, from the first frame of the first beat
-  const even = (n: number) => Math.floor(n / 2) * 2;
   const crop = `crop=${even(box.width)}:${even(box.height)}:${Math.round(box.x)}:${Math.round(box.y)}`;
   const trim = ["-ss", start.toFixed(2), "-t", length.toFixed(2), "-i", video];
   const mp4 = `public/downloads/${id}.mp4`, gif = `public/downloads/${id}.gif`;

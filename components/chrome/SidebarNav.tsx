@@ -116,7 +116,9 @@ function Tree({ where, title, href, items, current, onPick }: { where: string; t
                     return (
                       <li key={s.id}>
                         <a href={`#${s.id}`} className={on ? "on" : ""} aria-current={on ? "location" : undefined} onClick={onPick}>
-                          {on && <motion.span layoutId={`tree-marker-${where}`} className="tree-marker" transition={SPRING} />}
+                          {/* Scoped to the topic: it glides between this topic's sections, but a new topic's marker
+                              appears in place rather than flying in from wherever the last one was */}
+                          {on && <motion.span layoutId={`tree-marker-${where}-${t.slug}`} className="tree-marker" transition={SPRING} />}
                           {s.title}
                         </a>
                       </li>

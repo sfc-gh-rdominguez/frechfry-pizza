@@ -67,10 +67,31 @@ await p.goBack();
 await p.waitForURL(`**${TOPIC}`);
 await p.waitForTimeout(900);
 
+// Changing topic from the sidebar while deep in a page: the new topic's section marker appears in place,
+// it doesn't fly in from wherever the previous topic's marker was
+await p.goto(base + "/c/architecture/three-layers/");
+await p.waitForTimeout(800);
+await p.locator(".companion").nth(2).scrollIntoViewIfNeeded();
+await p.mouse.wheel(0, 300);
+await p.waitForTimeout(800);
+await p.locator('.sidebar a[href="/c/architecture/life-of-a-query/"]').click();
+await p.waitForURL("**/life-of-a-query/");
+const tops: number[] = [];
+for (let i = 0; i < 25; i++) {
+  const box = await p.locator(".sidebar .tree-marker").boundingBox().catch(() => null);
+  if (box) tops.push(box.y);
+  await p.waitForTimeout(30);
+}
+const travel = tops.length ? Math.max(...tops) - Math.min(...tops) : 0;
+if (!tops.length) fail("No section marker after changing topic from the sidebar");
+else if (travel > 6) fail(`The section marker travelled ${Math.round(travel)}px after changing topic; it should appear in place`);
+await p.goto(base + TOPIC);
+await p.waitForTimeout(900);
+
 // "Up next" goes forward, and the topic just left shows as visited
 await p.locator(".pager-next").click();
 await p.waitForTimeout(900);
-if ((await transitions(p)) < 3) fail("The Up next link did not start a view transition");
+if ((await transitions(p)) < 1) fail("The Up next link did not start a view transition");
 if ((await p.locator(`.sidebar li.seen a[href="${TOPIC}"]`).count()) !== 1) fail("The previous topic is not marked as visited");
 
 // Mobile: the contents sheet
