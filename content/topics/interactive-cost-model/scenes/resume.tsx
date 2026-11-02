@@ -12,7 +12,7 @@ export default defineScene<S>({
   id: "cm-resume",
   title: "Repeated resumes and the 24-hour auto-suspend",
   seed: 102,
-  grid: { cols: 12, rows: 6.8 },
+  grid: { cols: 12, rows: 7.5 },
   init: () => ({ t: 0, on: false, used: 0, billed: 0, bands: [], ticks: [], guard: false }),
   layout: "aside-only",
   actors: {
@@ -30,11 +30,11 @@ export default defineScene<S>({
     },
     guard: {
       role: "aside",
-      at: [0, 2.9, 4.0, 1.2],
+      at: [0, 2.85, 6.0, 1.7],
       when: (s) => s.guard,
       view: () => <Callout title="24-hour minimum" t="blue">Prevents frequent suspend/resume cycles.</Callout>,
     },
-    tl: { role: "aside", at: [0, 4.4, 12, 2.3], view: (s) => <Timeline title="Two resumes in one hour" span={120} unit="min" ticks={s.ticks} bands={s.bands} cursor={s.t} /> },
+    tl: { role: "aside", at: [0, 4.8, 12, 2.7], view: (s) => <Timeline title="Two resumes in one hour" span={120} unit="min" ticks={s.ticks} bands={s.bands} cursor={s.t} /> },
   },
   wires: [{ from: "wh", to: "cost" }],
   beats: [

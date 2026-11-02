@@ -15,14 +15,14 @@ export default defineScene<S>({
   id: "dedup",
   title: "Duplicates and versions in a CDC interactive table",
   seed: 4,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7.5 },
   init: () => ({ table: cdcTable(), fullRow: false }),
   actors: {
-    a: { role: "source", at: [0, 0.3, 2.1, 1.9], view: () => <Node icon={Server} title="Source A" sub="audit service" /> },
-    b: { role: "source", at: [0, 3.0, 2.1, 1.9], view: () => <Node icon={Server} title="Source B" sub="replica feed" /> },
+    a: { role: "source", at: [0, 0.38, 2.1, 2.38], view: () => <Node icon={Server} title="Source A" sub="audit service" /> },
+    b: { role: "source", at: [0, 3.75, 2.1, 2.38], view: () => <Node icon={Server} title="Source B" sub="replica feed" /> },
     table: {
       role: "flow",
-      at: [3.1, 0.3, 4.6, 5.4],
+      at: [3.1, 0.38, 4.6, 6.75],
       view: (s) => (
         <Table title="AUDIT_EVENTS" sub={DDL} badges={[{ label: "Interactive" }, { label: "CDC", tone: "mauve" }]}
                columns={["event_id", "status", "updated_at"]}
@@ -44,7 +44,7 @@ export default defineScene<S>({
     },
     query: {
       role: "consumer",
-      at: [8.6, 0.3, 3.4, 2.6],
+      at: [8.2, 0.38, 3.8, 2.8],
       view: (s) => {
         const winner = read(s.table, "LATEST_DEDUP")[0];
         return (
@@ -55,7 +55,7 @@ export default defineScene<S>({
     },
     rule: {
       role: "aside",
-      at: [8.6, 3.4, 3.4, 2.3],
+      at: [8.2, 3.4, 3.8, 4.0],
       when: (s) => s.fullRow,
       view: () => (
         <Callout icon={FileWarning} title="Events must include the full row">

@@ -20,7 +20,7 @@ export const categories: Category[] = [
     title: "Interactive Analytics",
     blurb: "Low-latency, high-concurrency queries with interactive tables and interactive warehouses, and the ingestion paths that keep them current.",
     icon: "Zap",
-    order: 8,
+    order: 9,
     intro: [
       "Interactive analytics is Snowflake’s answer to queries that need to come back in well under a second while many people run them at once: the dashboards, embedded analytics and APIs that sit in front of an application rather than an analyst. Two objects work together to do it. An [[interactive-tables|interactive table]] stores data laid out by a required clustering key, and an [[interactive-warehouses|interactive warehouse]] serves queries against it from a warm local cache.",
       "The topics here follow that pairing through its life: creating the table and choosing its key, keeping it current with auto-refresh or streaming and [[cdc|change data capture]], shaping [[query-design|selective queries]] and [[cache-warming|warming the cache]], [[multi-cluster-scaling|scaling for concurrency]], and what it all costs under [[interactive-billing|interactive billing]].",
@@ -33,7 +33,7 @@ export const categories: Category[] = [
     title: "Ingestion",
     blurb: "Loading data into Snowflake in batches, as streams, and as change data capture.",
     icon: "ArrowDownToLine",
-    order: 6,
+    order: 7,
     intro: [
       "Ingestion is how data gets into Snowflake in the first place. Data can be loaded in batches from files, or it can arrive continuously as [[streaming]] rows through [[snowpipe-streaming|Snowpipe Streaming]] channels, without being staged as files first. When the source is another system’s changes rather than new facts, [[cdc|change data capture]] records each insert or update as a new version of a row, so the current state can be read by key.",
       "Ingestion sits at the start of every pipeline. What lands here is what transformation features refresh from, what storage policies retain and replicate, and what interactive tables serve. The choice of path sets how fresh everything downstream can be.",
@@ -45,7 +45,7 @@ export const categories: Category[] = [
     title: "Transformation",
     blurb: "Deriving tables from other tables: dynamic tables, materialized views, and refresh schedules.",
     icon: "Workflow",
-    order: 7,
+    order: 8,
     intro: [
       "Transformation covers tables that are derived from other tables and kept up to date by Snowflake rather than by a hand-written job. A [[dynamic-tables|dynamic table]] stores the result of a query and refreshes it to stay within a [[target-lag|target lag]]; a [[materialized-views|materialized view]] stores a precomputed result, typically an aggregation, so queries can read it instead of recomputing it.",
       "It sits between ingestion and serving. Raw data arrives through ingestion; transformation reshapes and pre-aggregates it; the results are queried directly or served through interactive tables, which can use the same target-lag refresh model.",
@@ -85,6 +85,18 @@ export const categories: Category[] = [
     intro: [
       "Snowflake avoids repeating work in more than one place. A query's [[persisted-results|persisted result]] can be returned again without running the query, and a running warehouse keeps a [[warehouse-cache|cache of the table data]] it has read so later queries can skip storage.",
       "Each of these lives at a different layer of the architecture and is cleared by different things: changed data, a different query, a suspended warehouse. This category closes Fundamentals by tying storage and compute together, and it underpins the cache warming that interactive warehouses depend on.",
+    ],
+  },
+  {
+    slug: "access-control",
+    domain: "governance",
+    title: "Access control",
+    blurb: "Roles, privileges and grants: how Snowflake decides whether a statement may run.",
+    icon: "KeyRound",
+    order: 6,
+    intro: [
+      "Every statement in Snowflake is authorized against the session's active roles. Access to a [[securable-objects|securable object]] is denied unless a grant allows it, and [[privileges]] are granted to [[roles]], which are in turn granted to users. Every object also has an owner, a role that holds the OWNERSHIP privilege on it.",
+      "This is the first category in Governance and builds directly on Objects and namespaces: the databases, schemas, tables and warehouses there are the securable objects here, and the [[role-hierarchy|role hierarchy]] decides which roles can reach them. The life of a query showed one query allowed and one denied; these topics explain what that check is made of. Later Governance categories, such as masking and row access policies, build on roles.",
     ],
   },
   {

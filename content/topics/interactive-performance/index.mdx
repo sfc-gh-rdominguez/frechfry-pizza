@@ -51,15 +51,15 @@ expressions such as regular expressions can lower concurrency because they use m
 
 <Beat at="unclustered">
 
-Snowflake stores tables in micro-partitions and keeps metadata about the range of values in each one. A query can
-skip, or **prune**, any micro-partition whose range cannot match its filter. When rows for every date are spread
+A query skips, or prunes, any micro-partition whose value range cannot match its filter (see
+[Micro-partitions and pruning](/c/storage/micro-partitions-pruning/)). When rows for every date are spread
 across all micro-partitions, a date filter cannot prune any of them.
 
 </Beat>
 
 <Beat at="cluster">
 
-A well-clustered table is sorted by the columns that queries filter on. For a workload that filters on
+A well-clustered table is sorted by the columns that queries filter on (see [Clustering](/c/storage/clustering/)). For a workload that filters on
 `sale_date`, that column is a natural clustering key. For interactive tables the key is specified at creation;
 for standard tables it can also be set later with ALTER TABLE ... CLUSTER BY.
 
@@ -91,7 +91,8 @@ might be read in full.
 
 <Beat at="working">
 
-An interactive warehouse uses local storage caching. All of a table remains accessible, but reading data that is
+An interactive warehouse uses local storage caching (see
+[Persisted results and the warehouse cache](/c/caching/result-and-warehouse-caches/)). All of a table remains accessible, but reading data that is
 not in the cache incurs higher latency on the first read. The **working set** is the portion of the data that the
 workload queries regularly, for example the most recent seven days of a year-long table.
 
@@ -158,7 +159,7 @@ queries.
 
 <Beat at="rules">
 
-Other guidance for consistent results: turn off the query result cache with USE_CACHED_RESULT so that queries use
+Other guidance for consistent results: turn off the [query result cache](/c/caching/result-and-warehouse-caches/) with USE_CACHED_RESULT so that queries use
 only the table data cache; do not interleave queries on standard and interactive tables, and run the full
 benchmark on one before the other; and use bind variables so that queries of the same shape share a warm
 compilation cache entry.

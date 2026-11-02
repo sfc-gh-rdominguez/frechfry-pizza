@@ -4,7 +4,8 @@ import { Beat, Companion } from "@/components/companion/Companion";
 
 <Beat at="default">
 
-Interactive warehouses can query every Snowflake table type. The documentation describes standard tables as the
+Interactive warehouses can query every Snowflake table type
+([Table types at a glance](/c/storage/table-types/)). The documentation describes standard tables as the
 best default, with the same performance as interactive tables, so a workload without further requirements can be
 served from a standard table. See [What interactive analytics is for](/c/interactive-analytics/what-interactive-is-for/)
 for the query shapes these warehouses target.
@@ -145,7 +146,8 @@ ALTER WAREHOUSE interactive_demo SET FALLBACK_WAREHOUSE = <fallback_warehouse_na
 <Beat at="clusters">
 
 For high concurrency, `MIN_CLUSTER_COUNT` is set for base concurrency and `MAX_CLUSTER_COUNT` for peak concurrency.
-[Concurrency and scaling](/c/interactive-analytics/concurrency-and-scaling/) describes how clusters are added.
+[Concurrency and scaling](/c/interactive-analytics/concurrency-and-scaling/) describes how clusters are added; multi-cluster warehouses in general are
+covered in [Size up or scale out](/c/compute/size-up-or-scale-out/).
 
 </Beat>
 
@@ -159,7 +161,8 @@ that the added clusters are warm, and lower it afterwards. `MAX_CLUSTER_COUNT` r
 <Beat at="cost">
 
 Each choice has a cost consequence. An interactive warehouse is billed while active, with a one-hour minimum for
-each resume, and each auto-scaled cluster also has a one-hour minimum. The minimum `AUTO_SUSPEND` is 24 hours.
+each resume, and each auto-scaled cluster also has a one-hour minimum. The minimum `AUTO_SUSPEND` is 24 hours. Standard warehouse billing is in
+[Suspend, resume and billing](/c/compute/warehouse-billing/).
 [The cost model](/c/interactive-analytics/interactive-cost-model/) and
 [Replication and failover](/c/interactive-analytics/interactive-replication/) discuss when a warehouse is kept
 running.

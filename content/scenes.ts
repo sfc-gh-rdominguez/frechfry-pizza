@@ -14,8 +14,12 @@ import { scenes as interactiveWarehouses } from "./topics/interactive-warehouses
 import { scenes as kafkaStreamingCdc } from "./topics/kafka-streaming-cdc/scenes";
 import { scenes as lifeOfAQuery } from "./topics/life-of-a-query/scenes";
 import { scenes as microPartitionsPruning } from "./topics/micro-partitions-pruning/scenes";
+import { scenes as ownershipAndGrants } from "./topics/ownership-and-grants/scenes";
 import { scenes as resultAndWarehouseCaches } from "./topics/result-and-warehouse-caches/scenes";
+import { scenes as roleHierarchy } from "./topics/role-hierarchy/scenes";
+import { scenes as rolesAndPrivileges } from "./topics/roles-and-privileges/scenes";
 import { scenes as schemaObjects } from "./topics/schema-objects/scenes";
+import { scenes as secondaryRoles } from "./topics/secondary-roles/scenes";
 import { scenes as sizeUpOrScaleOut } from "./topics/size-up-or-scale-out/scenes";
 import { scenes as tableTypes } from "./topics/table-types/scenes";
 import { scenes as threeLayers } from "./topics/three-layers/scenes";
@@ -29,7 +33,7 @@ import { scenes as zeroCopyStandardIceberg } from "./topics/zero-copy-standard-i
 
 // Every scene by id, for <Companion scene="…">. Scenes hold functions, so
 // they're looked up on the client rather than passed down from MDX.
-const all = [accountDatabaseSchema, autoRefreshInteractiveTables, choosingAnInteractiveDesign, clustering, concurrencyAndScaling, interactiveCostModel, interactiveMaterializedViews, interactivePerformance, interactiveReplication, interactiveTables, interactiveWarehouses, kafkaStreamingCdc, lifeOfAQuery, microPartitionsPruning, resultAndWarehouseCaches, schemaObjects, sizeUpOrScaleOut, tableTypes, threeLayers, timeTravelFailSafe, virtualWarehouses, warehouseBilling, whatClearsACache, whatInteractiveIsFor, zeroCopyCloning, zeroCopyStandardIceberg] as unknown as Record<string, SceneSpec<Base>>[];
+const all = [accountDatabaseSchema, autoRefreshInteractiveTables, choosingAnInteractiveDesign, clustering, concurrencyAndScaling, interactiveCostModel, interactiveMaterializedViews, interactivePerformance, interactiveReplication, interactiveTables, interactiveWarehouses, kafkaStreamingCdc, lifeOfAQuery, microPartitionsPruning, ownershipAndGrants, resultAndWarehouseCaches, roleHierarchy, rolesAndPrivileges, schemaObjects, secondaryRoles, sizeUpOrScaleOut, tableTypes, threeLayers, timeTravelFailSafe, virtualWarehouses, warehouseBilling, whatClearsACache, whatInteractiveIsFor, zeroCopyCloning, zeroCopyStandardIceberg] as unknown as Record<string, SceneSpec<Base>>[];
 
 export const scenes: Record<string, SceneSpec<Base>> = {};
 for (const group of all) {

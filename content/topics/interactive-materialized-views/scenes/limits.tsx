@@ -35,21 +35,21 @@ export default defineScene<S>({
   id: "mv-limits",
   title: "Limits on interactive materialized views",
   seed: 74,
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 7.4 },
   layout: "aside-only",
   init: () => ({ items: [] }),
   actors: {
     stmt: {
       role: "flow",
-      at: [0, 2.0, 3.4, 2.2],
+      at: [0, 2.0, 3.4, 2.8],
       view: (s) => <Node icon={FileCode} title="CREATE …" sub={s.current?.sql ?? "materialized view definition"} t={s.current ? (s.current.ok ? "green" : "red") : undefined} />,
     },
     check: {
       role: "flow",
-      at: [4.2, 2.0, 2.4, 2.2],
+      at: [4.2, 2.0, 2.4, 2.8],
       view: (s) => <Node icon={ShieldCheck} title="Snowflake" sub="validates" status={s.current ? (s.current.ok ? { label: "created", tone: "green" } : { label: "rejected", tone: "red" }) : undefined} />,
     },
-    list: { role: "aside", at: [7.2, 0, 4.8, 6.4], view: (s) => <Checklist title="Interactive MV rules" sub="CREATE MATERIALIZED VIEW reference" items={s.items} /> },
+    list: { role: "aside", at: [7.2, 0, 4.8, 7.4], view: (s) => <Checklist title="Interactive MV rules" sub="CREATE MATERIALIZED VIEW reference" items={s.items} /> },
   },
   wires: [
     { from: "stmt", to: "check" },

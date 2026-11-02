@@ -36,7 +36,7 @@ The next time the query is submitted, it executes, and a new result is generated
 
 <Beat at="recluster">
 
-The life of a query covered the two conditions that most often prevent reuse: the query text must match
+[The life of a query](/c/architecture/life-of-a-query/) covered the two conditions that most often prevent reuse: the query text must match
 exactly, and the table data contributing to the result must be unchanged. A related condition is that the
 table's micro-partitions must not have changed, for example by being reclustered or consolidated, because of
 changes to other data in the table. Any configuration options that affect how the result was produced must

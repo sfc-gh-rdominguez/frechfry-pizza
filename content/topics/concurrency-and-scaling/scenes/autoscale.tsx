@@ -24,7 +24,7 @@ export default defineScene<S>({
     table: { role: "source", at: [0, 0.6, 2.4, 2.2], view: () => <Node icon={Database} title="ACTIVITY" sub="interactive table" /> },
     users: {
       role: "consumer",
-      at: [9.4, 0.6, 2.6, 2.2],
+      at: [9.4, 0.2, 2.6, 3.1],
       view: (s) => <Node icon={Users} title="Dashboard users" sub={`${s.demand} concurrent queries`} meter={{ value: s.demand / 40, label: "demand" }} />,
     },
     wh: {

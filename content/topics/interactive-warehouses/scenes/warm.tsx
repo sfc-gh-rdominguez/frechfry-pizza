@@ -27,18 +27,18 @@ export default defineScene<S>({
   id: "iw-warm",
   title: "Creating a warehouse and warming its cache",
   seed: 31,
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 7.0 },
   init: () => ({ wh: "none", orders: cold(), customers: cold(), attached: [], sql: "" }),
   actors: {
     ddl: {
       role: "aside",
-      at: [5.2, 3.6, 3.8, 2.4],
+      at: [4.9, 3.6, 4.2, 3.2],
       view: (s) => <Query title="DDL" sql={s.sql || "—"} count={s.attached.length} unit="attached" />,
     },
-    app: { role: "consumer", at: [9.6, 0.2, 2.4, 1.9], view: () => <Node icon={LayoutDashboard} title="Dashboard" sub="tenant t4" /> },
+    app: { role: "consumer", at: [9.4, 0.2, 2.6, 2.3], view: () => <Node icon={LayoutDashboard} title="Dashboard" sub="tenant t4" /> },
     iwh: {
       role: "flow",
-      at: [5.4, 1.2, 3.4, 1.6],
+      at: [4.9, 0.2, 4.2, 3.0],
       view: (s) => {
         const w = warmth(s);
         return (
@@ -50,20 +50,20 @@ export default defineScene<S>({
     },
     orders: {
       role: "source",
-      at: [0, 0, 4.6, 2.9],
+      at: [0, 0, 4.5, 2.9],
       when: (s) => s.wh === "running",
       view: (s) => <Partitions title="ORDERS" sub={s.attached.includes("orders") ? "attached" : "not attached"} cols={8}
                                cells={s.orders.map((state, i) => ({ id: `o${i}`, state }))} legend={["cold", "warm", "match"]} />,
     },
     customers: {
       role: "source",
-      at: [0, 3.3, 4.6, 2.9],
+      at: [0, 3.3, 4.5, 2.9],
       when: (s) => s.attached.includes("customers"),
       view: (s) => <Partitions title="CUSTOMERS" sub="attached with ADD TABLES" cols={8} cells={s.customers.map((state, i) => ({ id: `c${i}`, state }))} />,
     },
     result: {
       role: "consumer",
-      at: [9.6, 2.5, 2.4, 1.9],
+      at: [9.4, 2.8, 2.6, 2.8],
       when: (s) => !!s.q,
       view: (s) => <Node icon={LayoutDashboard} title={`${s.q!.rows} rows`} sub="result" status={s.q!.note} />,
     },

@@ -45,7 +45,7 @@ export default defineScene<S>({
     },
     wh: {
       role: "flow",
-      at: [6.0, 0.2, 3.2, 3.2],
+      at: [5.9, 0.2, 3.5, 3.8],
       view: (s) => <Node icon={Server} title={`Interactive WH · ${s.size}`} sub={`local cache ${SIZES[s.size]}`}
                          meter={{ value: Math.min(1, s.cache / WORK), label: s.cache >= WORK ? "working set fits" : "working set exceeds cache", tone: s.cache >= WORK ? "green" : "red" }}
                          status={s.read ? (s.cache >= WORK && !s.extra ? { label: "local reads", tone: "green" } : { label: "remote reads", tone: "red" }) : undefined} />,

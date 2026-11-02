@@ -24,7 +24,7 @@ SELECT * FROM orders BEFORE(STATEMENT => '<query_id>');
 ```
 
 A historical query uses the table's current schema, and it runs on a warehouse like any other query, as in
-The life of a query.
+[The life of a query](/c/architecture/life-of-a-query/).
 
 </Beat>
 
@@ -69,7 +69,7 @@ type in the schema or database.
 
 `AT | BEFORE` also works with `CLONE` in `CREATE TABLE`, `CREATE SCHEMA` and `CREATE DATABASE`, creating a new
 object from the source as it was at that point. The documentation lists duplicating and backing up data from key points in
-the past among the uses of Time Travel. Zero-copy cloning, next on the path, covers what a clone is.
+the past among the uses of Time Travel. [Zero-copy cloning](/c/storage/zero-copy-cloning/), next on the path, covers what a clone is.
 
 ```sql
 CREATE TABLE orders_fix CLONE orders AT(OFFSET => -3600);
@@ -94,7 +94,7 @@ Time Travel for the object, and a dropped object with no retention period cannot
 
 On Enterprise Edition and higher, permanent databases, schemas and tables can have any retention period from
 0 to 90 days; the slider sets it for this table. Transient and temporary tables stay limited to 0 or 1 day
-(Table types at a glance compares them). A retention period set on a database or schema is inherited by the
+([Table types at a glance](/c/storage/table-types/) compares them). A retention period set on a database or schema is inherited by the
 objects created in it, unless they set their own.
 
 ```sql

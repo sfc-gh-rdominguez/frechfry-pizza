@@ -20,17 +20,17 @@ export default defineScene<S>({
   id: "cl-auto",
   title: "Automatic Clustering",
   seed: 403,
-  grid: { cols: 12, rows: 6.8 },
+  grid: { cols: 12, rows: 7.4 },
   init: () => ({ phase: "clustered", credits: 0, suspended: false, queried: 0 }),
   actors: {
     loads: { role: "source", at: [0, 0.6, 2.4, 2.8], view: (s) => <Node icon={Database} title="Loads" sub="INSERT, MERGE" t={s.phase === "degraded" ? "peach" : undefined} /> },
     table: {
       role: "flow",
-      at: [3.0, 0, 4.4, 4.0],
+      at: [3.0, 0, 6.0, 4.3],
       view: (s) => (
         <Partitions title="EVENTS" cols={6} cells={cells(s)}
                     sub={s.phase === "clustered" ? "clustered by event_date" : s.phase === "degraded" ? "new rows overlap old ranges" : "related rows regrouped"}
-                    badges={[{ label: s.suspended ? "reclustering suspended" : "Automatic Clustering on", tone: s.suspended ? "yellow" : "green" }]} />
+                    badges={[{ label: s.suspended ? "suspended" : "auto-clustering on", tone: s.suspended ? "yellow" : "green" }]} />
       ),
     },
     user: {
@@ -40,13 +40,13 @@ export default defineScene<S>({
     },
     service: {
       role: "aside",
-      at: [0, 4.6, 5.4, 2.0],
+      at: [0, 4.8, 5.4, 2.5],
       view: (s) => <Node icon={RefreshCw} title="Automatic Clustering" sub="serverless · no warehouse to choose" t={s.phase === "reclustered" && !s.suspended ? "blue" : undefined} />,
     },
     cost: {
       role: "aside",
-      at: [5.9, 4.6, 6.1, 2.0],
-      view: (s) => <CostMeter title="Reclustering" used={s.credits} billed={s.credits} note={s.suspended ? { label: "suspended: no reclustering charges", tone: "yellow" } : undefined} />,
+      at: [5.9, 4.8, 6.1, 2.5],
+      view: (s) => <CostMeter title="Reclustering" used={s.credits} billed={s.credits} note={s.suspended ? { label: "suspended: no charges", tone: "yellow" } : undefined} />,
     },
   },
   wires: [{ from: "loads", to: "table" }, { from: "table", to: "user" }],

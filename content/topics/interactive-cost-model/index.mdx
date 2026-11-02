@@ -4,8 +4,9 @@ import { Beat, Companion } from "@/components/companion/Companion";
 
 <Beat at="resume">
 
-An interactive warehouse incurs compute charges while it is active. Each time it resumes, a **minimum billable
-period** of one hour begins.
+An interactive warehouse incurs compute charges while it is active, like any warehouse
+([Suspend, resume and billing](/c/compute/warehouse-billing/) covers credits and the 60-second minimum of standard
+warehouses). Each time an interactive warehouse resumes, a **minimum billable period** of one hour begins.
 
 ```sql
 ALTER WAREHOUSE interactive_demo RESUME;
@@ -121,7 +122,8 @@ Snowflake service consumption table.
 
 <Beat at="storage">
 
-Interactive tables incur standard storage costs. The price for storing an interactive table is the same per TB as
+Interactive tables incur standard storage costs
+([Table types at a glance](/c/storage/table-types/)). The price for storing an interactive table is the same per TB as
 for a standard table.
 
 </Beat>

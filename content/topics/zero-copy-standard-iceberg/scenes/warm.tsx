@@ -18,13 +18,13 @@ export default defineScene<S>({
   id: "zc-warm",
   title: "Attaching a table and warming the cache",
   seed: 62,
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 7.2 },
   init: () => ({ cells: Array.from({ length: N }, (_, i) => (NEW.includes(i) ? "idle" : "cold")) as CellState[], attached: false, phase: 0, remote: 0 }),
   actors: {
     app: { role: "consumer", at: [9.7, 0.5, 2.3, 2.2], view: () => <Node icon={LayoutDashboard} title="Dashboard" sub="WHERE sale_date > …" /> },
     iwh: {
       role: "flow",
-      at: [6.2, 0.5, 2.9, 3.0],
+      at: [6.2, 0.2, 2.9, 3.8],
       view: (s) => (
         <Node icon={Zap} title="Interactive WH" sub={s.attached ? "ADD TABLES (orders)" : "orders not attached"} t={s.attached ? "blue" : undefined}
               badges={s.attached ? [{ label: "attached", tone: "green" }] : [{ label: "not attached", tone: "overlay" }]}
@@ -41,7 +41,7 @@ export default defineScene<S>({
     },
     prio: {
       role: "aside",
-      at: [0, 4.4, 12, 1.9],
+      at: [0, 4.4, 12, 2.7],
       when: (s) => s.attached,
       view: (s) => (
         <Checklist title="Warming priority"

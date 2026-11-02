@@ -13,7 +13,8 @@ CREATE INTERACTIVE WAREHOUSE interactive_demo
   WAREHOUSE_SIZE = 'XSMALL';
 ```
 
-Attaching a table tells Snowflake that the table should be maintained in the warehouse's local data cache. Data
+Attaching a table tells Snowflake that the table should be maintained in the warehouse's local data cache (see
+[Persisted results and the warehouse cache](/c/caching/result-and-warehouse-caches/)). Data
 that is not cached remains accessible, but its first read has higher latency because it comes from remote storage.
 
 </Beat>
@@ -115,7 +116,8 @@ continuously, and the documentation advises evaluating whether auto-suspend suit
 
 <Beat at="billing">
 
-Billing also discourages frequent cycles: each resume starts a new minimum billing period of one hour. The topic on
+Billing also discourages frequent cycles: each resume starts a new minimum billing period of one hour, rather than
+the 60 seconds of a standard warehouse (see [Suspend, resume and billing](/c/compute/warehouse-billing/)). The topic on
 the interactive cost model covers billing in detail, and the topic on concurrency and scaling covers multi-cluster
 interactive warehouses.
 

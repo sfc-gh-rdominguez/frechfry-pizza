@@ -15,35 +15,35 @@ export default defineScene<S>({
   id: "ar-paths",
   title: "Auto-refresh and streaming ingestion",
   seed: 44,
-  grid: { cols: 12, rows: 7 },
+  grid: { cols: 12, rows: 10.6 },
   init: () => ({ refresh: { ticks: [] }, stream: { ticks: [] } }),
   actors: {
-    src: { role: "source", at: [0, 0, 2.2, 1.9], view: (s) => <Node icon={Database} title="Source table" sub="batch loads, DML" t={s.hot === "src" ? "blue" : undefined} /> },
-    wh: { role: "flow", at: [2.8, 0, 2.6, 1.9], view: (s) => <Node icon={Warehouse} title="Refresh WH" sub="TARGET_LAG ≥ 60 s" t={s.hot === "wh" ? "green" : undefined} /> },
+    src: { role: "source", at: [0, 0, 2.4, 3.0], view: (s) => <Node icon={Database} title="Source table" sub="batch loads, DML" t={s.hot === "src" ? "blue" : undefined} /> },
+    wh: { role: "flow", at: [2.9, 0, 2.7, 3.0], view: (s) => <Node icon={Warehouse} title="Refresh WH" sub="TARGET_LAG ≥ 60 s" t={s.hot === "wh" ? "green" : undefined} /> },
     it1: {
       role: "flow",
-      at: [6.0, 0, 2.6, 1.9],
+      at: [6.0, 0, 2.8, 3.0],
       view: (s) => <Node icon={Zap} title="Auto-refresh" sub="AS SELECT … GROUP BY" badges={s.refresh.fit ? [{ label: s.refresh.fit, tone: "green" }] : undefined} />,
     },
     tl1: {
       role: "aside",
-      at: [0, 2.05, 8.6, 1.3],
+      at: [0, 3.15, 8.8, 2.1],
       view: (s) => <Timeline title="Change → queryable" span={SPAN} unit="s" ticks={s.refresh.ticks} cursor={s.refresh.now}
                              bands={s.refresh.band ? [{ from: 5, to: 65, label: "lag", tone: "yellow" }] : []} />,
     },
-    kafka: { role: "source", at: [0, 3.55, 2.2, 1.9], view: (s) => <Node icon={Radio} title="Kafka" sub="event stream" t={s.hot === "kafka" ? "blue" : undefined} /> },
-    sps: { role: "flow", at: [2.8, 3.55, 2.6, 1.9], view: (s) => <Node icon={Waves} title="Snowpipe Streaming" sub="row ingestion" t={s.hot === "sps" ? "teal" : undefined} /> },
+    kafka: { role: "source", at: [0, 5.4, 2.4, 3.0], view: (s) => <Node icon={Radio} title="Kafka" sub="event stream" t={s.hot === "kafka" ? "blue" : undefined} /> },
+    sps: { role: "flow", at: [2.9, 5.4, 2.7, 3.0], view: (s) => <Node icon={Waves} title="Snowpipe Streaming" sub="row ingestion" t={s.hot === "sps" ? "teal" : undefined} /> },
     it2: {
       role: "flow",
-      at: [6.0, 3.55, 2.6, 1.9],
+      at: [6.0, 5.4, 2.8, 3.0],
       view: (s) => <Node icon={Zap} title="Streamed table" sub="rows as they arrive" badges={s.stream.fit ? [{ label: s.stream.fit, tone: "teal" }] : undefined} />,
     },
     tl2: {
       role: "aside",
-      at: [0, 5.6, 8.6, 1.3],
+      at: [0, 8.55, 8.8, 2.0],
       view: (s) => <Timeline title="Event → queryable" span={SPAN} unit="s" ticks={s.stream.ticks} cursor={s.stream.now} t="teal" />,
     },
-    app: { role: "consumer", at: [9.2, 0, 2.8, 5.45], view: () => <Node icon={Users} title="Queries" sub="dashboards, APIs" /> },
+    app: { role: "consumer", at: [9.4, 0, 2.6, 8.4], view: () => <Node icon={Users} title="Queries" sub="dashboards, APIs" /> },
   },
   wires: [
     { from: "src", to: "wh" },
@@ -71,7 +71,7 @@ export default defineScene<S>({
       label: "Through streaming",
       caption: "A streamed event is written directly to the table and is queryable seconds after it arrives.",
       run: ({ step, send }) => {
-        step(400, (s) => { s.focus = ["kafka", "sps", "it2", "tl2"]; s.hot = "kafka"; s.stream.now = 5; s.stream.ticks.push({ at: 5, label: "event", tone: "blue" }); });
+        step(400, (s) => { s.focus = ["kafka", "sps", "it2", "tl2"]; s.hot = "kafka"; s.stream.now = 5; s.stream.ticks.push({ at: 5, label: "", tone: "blue" }); });
         send("kafka", "sps", "evt", { ms: 600, arrive: (s) => { s.hot = "sps"; s.stream.now = 7; } });
         send("sps", "it2", "row", { ms: 600, tone: "teal", arrive: (s) => { s.hot = undefined; s.stream.now = 9; s.stream.ticks.push({ at: 9, label: "queryable", tone: "teal" }); s.nods = ["it2"]; } });
       },

@@ -1,0 +1,107 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="sr-primary" n={1} title="The primary role">
+
+<Beat at="start">
+
+Every session has a current role, also called the **primary role**. How it is chosen at sign-in is covered in
+[The life of a query](/c/architecture/life-of-a-query/): here no role was named, so the user's default role,
+`ANALYST`, becomes the primary role. `CURRENT_ROLE()` returns it.
+
+</Beat>
+
+<Beat at="use-role">
+
+`USE ROLE` changes the primary role during the session. A session has exactly one active primary role at a
+time, so `LOADER` replaces `ANALYST`.
+
+```sql
+USE ROLE loader;
+```
+
+</Beat>
+
+<Beat at="not-granted">
+
+To use a role, the role must have been granted to the user. Only account roles can be activated in a session;
+a database role reaches a session only by being granted to an account role, as in
+[Roles, privileges and securable objects](/c/access-control/roles-and-privileges/).
+
+</Beat>
+
+</Companion>
+
+<Companion scene="sr-combine" n={2} title="Combining primary and secondary roles">
+
+<Beat at="primary-only">
+
+A query that joins tables from two databases needs `SELECT` on both. The analyst's primary role, `ANALYST`, has
+it on `ORDERS` but not on `TARGETS`; that grant belongs to `FIN_READ`, another role granted to the same user.
+With only the primary role active, the join is denied.
+
+</Beat>
+
+<Beat at="secondary">
+
+**Secondary roles** are additional roles activated in the session alongside the primary role. A session can
+activate any number of them, and the user can perform SQL actions using the aggregate privileges of the primary
+and secondary roles, each including the roles lower in its hierarchy. The documentation names cross-database
+joins as a typical use, since they would otherwise need a parent role of both.
+
+```sql
+USE SECONDARY ROLES ALL;
+SELECT … FROM sales_db.raw.orders o JOIN finance_db.plan.targets t ON …;
+```
+
+</Beat>
+
+<Beat at="create">
+
+Authorization to execute `CREATE <object>` statements comes from the primary role only, and the new object's
+owner is set to the primary role, as described in [Ownership and grants](/c/access-control/ownership-and-grants/).
+Any other SQL action can be authorized by any active role: if a role in a secondary role hierarchy owns an
+object, the secondary roles authorize DDL on it.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="sr-modes" n={3} title="ALL, a list, or NONE">
+
+<Beat at="all">
+
+`USE SECONDARY ROLES ALL` activates every role granted to the user in addition to the primary role. Privileges
+granted directly to a user, called user-based access control, are considered only when secondary roles are set
+to `ALL`. When a session starts, the user's default secondary roles are activated; a user can be created with
+`DEFAULT_SECONDARY_ROLES=all`.
+
+</Beat>
+
+<Beat at="reeval">
+
+With `ALL`, the set of roles is reevaluated when each SQL statement executes. A role granted to the user after
+the command is active for the next statement, and a revoked role stops being active, without reissuing the
+command.
+
+</Beat>
+
+<Beat at="list">
+
+Naming roles activates only those roles. Each must already be granted to the user; the command checks this
+immediately and fails if any is not. `CURRENT_SECONDARY_ROLES()` shows the active secondary roles.
+
+```sql
+USE SECONDARY ROLES fin_read;
+```
+
+</Beat>
+
+<Beat at="none">
+
+`USE SECONDARY ROLES NONE` disables secondary roles, and all SQL actions are authorized by the primary role. In
+every mode there is no super-user or super-role that bypasses authorization: all access requires the
+appropriate privileges.
+
+</Beat>
+
+</Companion>

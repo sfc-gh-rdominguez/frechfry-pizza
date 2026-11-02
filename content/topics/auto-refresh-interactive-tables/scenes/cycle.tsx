@@ -27,31 +27,31 @@ export default defineScene<S>({
   id: "ar-cycle",
   title: "Refreshes within the target lag",
   seed: 42,
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 8.2 },
   knobs: [{ id: "lag", label: "TARGET_LAG", min: 60, max: 180, step: 30, value: 60, format: (v) => `${v} s` }],
   init: (k) => ({ lag: k.lag, now: 0, ticks: [], pending: [], changes: 0 }),
   actors: {
     src: {
       role: "source",
-      at: [0, 1.2, 2.2, 2.2],
+      at: [0, 1.4, 2.6, 2.9],
       view: (s) => <Node icon={Database} title="ORDERS" sub="source table" t={s.pending.length ? "blue" : undefined}
-                         status={s.pending.length ? { label: `${s.pending.length} pending changes`, tone: "blue" } : { label: "no pending changes", tone: "overlay" }} />,
+                         status={s.pending.length ? { label: `${s.pending.length} pending`, tone: "blue" } : { label: "none pending", tone: "overlay" }} />,
     },
     init: {
       role: "flow",
-      at: [2.8, 0, 3.2, 1.9],
-      view: (s) => <Node icon={Gauge} title="XL_INITIAL_WH" sub="INITIALIZATION_WAREHOUSE" t={s.run === "init" ? "mauve" : undefined}
+      at: [2.8, 0, 3.6, 2.6],
+      view: (s) => <Node icon={Gauge} title="XL_INIT_WH" sub="initialization warehouse" t={s.run === "init" ? "mauve" : undefined}
                          status={s.run === "init" ? { label: "initial refresh", tone: "mauve" } : undefined} />,
     },
     maint: {
       role: "flow",
-      at: [2.8, 2.5, 3.2, 1.9],
-      view: (s) => <Node icon={Warehouse} title="S_MAINTENANCE_WH" sub="WAREHOUSE (standard)" t={s.run === "maint" ? "green" : undefined}
+      at: [2.8, 2.8, 3.6, 2.8],
+      view: (s) => <Node icon={Warehouse} title="MAINT_WH" sub="WAREHOUSE (standard)" t={s.run === "maint" ? "green" : undefined}
                          status={s.run === "maint" ? { label: "refreshing", tone: "green" } : undefined} />,
     },
     it: {
       role: "flow",
-      at: [6.6, 1.2, 2.6, 2.2],
+      at: [6.6, 1.4, 3.2, 3.3],
       view: (s) => (
         <Node icon={Zap} title="ORDERS_IT" sub={`TARGET_LAG = '${s.lag} seconds'`} badges={[{ label: "Interactive" }]}
               status={s.asOf === undefined ? { label: "not yet populated", tone: "overlay" } : s.pending.length ? { label: `as of ${s.asOf} s · behind`, tone: "yellow" } : { label: `as of ${s.asOf} s · current`, tone: "green" }} />
@@ -59,13 +59,13 @@ export default defineScene<S>({
     },
     tl: {
       role: "aside",
-      at: [0, 4.7, 12, 1.6],
+      at: [0, 5.9, 12, 2.2],
       view: (s) => (
         <Timeline title="Changes (blue) and refreshes (green)" span={SPAN} unit="s" cursor={s.now} ticks={s.ticks}
                   bands={s.band ? [{ from: s.band.from, to: s.band.to, label: "target lag", tone: "yellow" }] : []} />
       ),
     },
-    app: { role: "consumer", at: [9.8, 1.2, 2.2, 2.2], view: () => <Node icon={Users} title="Queries" sub="dashboards, APIs" /> },
+    app: { role: "consumer", at: [10.0, 1.4, 2.0, 2.9], view: () => <Node icon={Users} title="Queries" sub="dashboards, APIs" /> },
   },
   wires: [
     { from: "src", to: "init", dashed: true },
@@ -94,7 +94,7 @@ export default defineScene<S>({
         for (const at of [22, 34, 47]) {
           step(550, (s) => {
             s.now = at; s.pending.push(at); s.changes++;
-            s.ticks.push({ at, label: at === 22 ? "dml" : "", tone: "blue" });
+            s.ticks.push({ at, label: "", tone: "blue" });
             s.band = { from: s.pending[0], to: s.pending[0] + s.lag };
             s.nods = ["src"];
           });

@@ -20,12 +20,12 @@ export default defineScene<S>({
   id: "iw-lifecycle",
   title: "Detaching, suspending and resuming",
   seed: 33,
-  grid: { cols: 12, rows: 7.4 },
+  grid: { cols: 12, rows: 7.5 },
   init: () => ({ state: "running", orders: all("warm"), customers: all("warm"), attached: true, ticks: [], billing: false }),
   actors: {
     iwh: {
       role: "flow",
-      at: [6.2, 1.4, 3.6, 2.4],
+      at: [5.6, 1.2, 4.6, 3.0],
       when: (s) => !s.billing,
       view: (s) => {
         const warm = s.orders.filter((c) => c === "warm").length / N;
@@ -55,12 +55,12 @@ export default defineScene<S>({
     },
     timeline: {
       role: "aside",
-      at: [0, 5.8, 12, 1.5],
+      at: [0, 5.6, 12, 1.9],
       view: (s) => <Timeline title="Query latency after resume (illustrative)" span={10} unit="queries" ticks={s.ticks} />,
     },
     billing: {
       role: "aside",
-      at: [6.2, 1.4, 3.6, 2.4],
+      at: [5.6, 1.2, 4.6, 3.0],
       when: (s) => s.billing,
       view: () => (
         <Callout icon={Receipt} title="Each resume: 1-hour minimum" t="peach">

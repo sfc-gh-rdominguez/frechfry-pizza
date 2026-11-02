@@ -31,12 +31,12 @@ export default defineScene<S>({
   id: "mv-create",
   title: "Pre-aggregating an interactive table",
   seed: 71,
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 7.4 },
   init: () => ({ orders: [], tint: false, sql: false, stored: false, folded: [] }),
   actors: {
     orders: {
       role: "source",
-      at: [0, 0, 4.2, 6.4],
+      at: [0, 0, 4.2, 7.4],
       view: (s) => (
         <Table title="ORDERS" sub="interactive table, detail rows" badges={[{ label: "Interactive" }]} columns={["id", "region", "quantity", "net_paid"]}
                rows={s.orders.map((o): TableRow => ({ id: o.id, cells: [o.id, o.region, String(o.qty), String(o.paid)], t: s.tint ? REGIONS[o.region] : undefined, ghost: s.folded.includes(o.region) }))}
@@ -45,7 +45,7 @@ export default defineScene<S>({
     },
     sql: {
       role: "aside",
-      at: [4.8, 0, 7.2, 2.3],
+      at: [4.6, 0, 7.4, 2.5],
       when: (s) => s.sql,
       view: () => (
         <Callout title="CREATE INTERACTIVE MATERIALIZED VIEW" t="blue">
@@ -55,10 +55,10 @@ export default defineScene<S>({
     },
     mv: {
       role: "flow",
-      at: [4.8, 2.8, 4.4, 3.4],
+      at: [4.6, 2.9, 5.2, 4.4],
       when: (s) => !!s.mv,
       view: (s) => (
-        <Table title="MV_ORDER_SUMMARY" sub="interactive materialized view" columns={["region", "total_quantity", "total_net_paid"]}
+        <Table title="MV_ORDER_SUMMARY" sub="interactive MV" columns={["region", "total_quantity", "total_net_paid"]}
                badges={s.stored ? [{ label: "Interactive" }, { label: "stored results", tone: "green" }] : [{ label: "Interactive" }]}
                rows={s.mv!.map((a): TableRow => ({ id: a.region, cells: [a.region, String(a.qty), String(a.paid)], t: REGIONS[a.region] }))}
                footer={s.mv!.length ? `${s.mv!.length} rows` : undefined} empty="Computing…" />
@@ -66,7 +66,7 @@ export default defineScene<S>({
     },
     app: {
       role: "consumer",
-      at: [9.8, 2.8, 2.2, 3.4],
+      at: [10.1, 3.4, 1.9, 3.0],
       when: (s) => s.stored,
       view: () => <Node icon={LayoutDashboard} title="Queries" sub="read stored rows" />,
     },

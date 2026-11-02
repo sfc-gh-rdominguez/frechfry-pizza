@@ -13,16 +13,16 @@ export default defineScene<S>({
   id: "rp-groups",
   title: "Interactive objects in a replication group",
   seed: 11,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7.5 },
   init: () => ({ members: [], tbl: false, wh: false, ro: false }),
   actors: {
-    pr: { role: "aside", at: [0, 0, 4.4, 0.7], view: () => <RegionTag name="us-west-2" role="source account" t="blue" /> },
-    sr: { role: "aside", at: [7.6, 0, 4.4, 0.7], view: () => <RegionTag name="eu-west-1" role="target account" t="mauve" /> },
-    ptable: { role: "source", at: [0, 0.9, 4.4, 1.7], view: () => <Node icon={Database} title="ACTIVITY" sub="interactive table · primary" badges={[{ label: "Interactive" }]} /> },
-    pwh: { role: "source", at: [0, 3.0, 4.4, 1.7], view: () => <Node icon={Zap} title="FEED_IWH" sub="interactive warehouse · primary" status={{ label: "running", tone: "green" }} /> },
+    pr: { role: "aside", at: [0, 0, 4.4, 0.9], view: () => <RegionTag name="us-west-2" role="source account" t="blue" /> },
+    sr: { role: "aside", at: [7.6, 0, 4.4, 0.9], view: () => <RegionTag name="eu-west-1" role="target account" t="mauve" /> },
+    ptable: { role: "source", at: [0, 1.0, 4.4, 2.3], view: () => <Node icon={Database} title="ACTIVITY" sub="interactive table · primary" badges={[{ label: "Interactive" }]} /> },
+    pwh: { role: "source", at: [0, 3.5, 4.4, 2.3], view: () => <Node icon={Zap} title="FEED_IWH" sub="interactive warehouse · primary" status={{ label: "running", tone: "green" }} /> },
     group: {
       role: "flow",
-      at: [4.9, 1.1, 2.2, 3.4],
+      at: [4.9, 1.0, 2.2, 4.8],
       view: (s) => (
         <Node icon={Boxes} title="Group" sub="replicated as a unit" t={s.members.length ? "teal" : undefined}
               badges={s.members.length ? s.members.map((m) => ({ label: m, tone: "teal" as const })) : [{ label: "empty", tone: "overlay" }]} />
@@ -30,18 +30,18 @@ export default defineScene<S>({
     },
     stable: {
       role: "consumer",
-      at: [7.6, 0.9, 4.4, 1.7],
+      at: [7.6, 1.0, 4.4, 2.3],
       view: (s) => <Node icon={Database} title="ACTIVITY" sub={s.tbl ? "secondary replica" : "not yet replicated"} t={s.tbl ? "mauve" : "overlay"}
                          status={s.ro ? { label: "read-only", tone: "yellow" } : undefined} />,
     },
     swh: {
       role: "consumer",
-      at: [7.6, 3.0, 4.4, 1.7],
+      at: [7.6, 3.5, 4.4, 2.3],
       view: (s) => <Node icon={Zap} title="FEED_IWH" sub={s.wh ? "secondary replica" : "not yet replicated"} t={s.wh ? "mauve" : "overlay"} />,
     },
     note: {
       role: "aside",
-      at: [4.9, 4.9, 7.1, 1.1],
+      at: [0, 5.9, 12, 1.6],
       when: (s) => s.ro,
       view: () => <Callout icon={Lock} title="Read-only secondaries" t="yellow">Writable only after a failover group is promoted.</Callout>,
     },

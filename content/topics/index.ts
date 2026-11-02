@@ -28,10 +28,18 @@ import lifeOfAQuery from "./life-of-a-query/index.mdx";
 import { meta as lifeOfAQueryMeta } from "./life-of-a-query/meta";
 import microPartitionsPruning from "./micro-partitions-pruning/index.mdx";
 import { meta as microPartitionsPruningMeta } from "./micro-partitions-pruning/meta";
+import ownershipAndGrants from "./ownership-and-grants/index.mdx";
+import { meta as ownershipAndGrantsMeta } from "./ownership-and-grants/meta";
 import resultAndWarehouseCaches from "./result-and-warehouse-caches/index.mdx";
 import { meta as resultAndWarehouseCachesMeta } from "./result-and-warehouse-caches/meta";
+import roleHierarchy from "./role-hierarchy/index.mdx";
+import { meta as roleHierarchyMeta } from "./role-hierarchy/meta";
+import rolesAndPrivileges from "./roles-and-privileges/index.mdx";
+import { meta as rolesAndPrivilegesMeta } from "./roles-and-privileges/meta";
 import schemaObjects from "./schema-objects/index.mdx";
 import { meta as schemaObjectsMeta } from "./schema-objects/meta";
+import secondaryRoles from "./secondary-roles/index.mdx";
+import { meta as secondaryRolesMeta } from "./secondary-roles/meta";
 import sizeUpOrScaleOut from "./size-up-or-scale-out/index.mdx";
 import { meta as sizeUpOrScaleOutMeta } from "./size-up-or-scale-out/meta";
 import tableTypes from "./table-types/index.mdx";
@@ -70,8 +78,12 @@ export const topics: TopicEntry[] = [
   { meta: kafkaStreamingCdcMeta, Body: kafkaStreamingCdc },
   { meta: lifeOfAQueryMeta, Body: lifeOfAQuery },
   { meta: microPartitionsPruningMeta, Body: microPartitionsPruning },
+  { meta: ownershipAndGrantsMeta, Body: ownershipAndGrants },
   { meta: resultAndWarehouseCachesMeta, Body: resultAndWarehouseCaches },
+  { meta: roleHierarchyMeta, Body: roleHierarchy },
+  { meta: rolesAndPrivilegesMeta, Body: rolesAndPrivileges },
   { meta: schemaObjectsMeta, Body: schemaObjects },
+  { meta: secondaryRolesMeta, Body: secondaryRoles },
   { meta: sizeUpOrScaleOutMeta, Body: sizeUpOrScaleOut },
   { meta: tableTypesMeta, Body: tableTypes },
   { meta: threeLayersMeta, Body: threeLayers },

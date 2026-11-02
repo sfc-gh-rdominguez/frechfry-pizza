@@ -21,13 +21,13 @@ export default defineScene<S>({
   id: "serving",
   title: "Serving from an interactive warehouse",
   seed: 6,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7.5 },
   init: () => ({ cache: 0, iwh: "cold", fallback: false, billing: false }),
   actors: {
-    app: { role: "consumer", at: [7.2, 0.3, 4.8, 1.6], view: () => <Node icon={LayoutDashboard} title="Customer app" sub="per-tenant views" /> },
+    app: { role: "consumer", at: [7.2, 0.2, 4.8, 1.9], view: () => <Node icon={LayoutDashboard} title="Customer app" sub="per-tenant views" /> },
     iwh: {
       role: "flow",
-      at: [3.5, 0.3, 3.0, 2.6],
+      at: [3.5, 0.2, 3.0, 3.9],
       view: (s) => (
         <Node icon={Zap} title="Interactive warehouse" sub="STATEMENT_TIMEOUT 5s (fixed)" t={s.iwh === "busy" ? "red" : s.iwh === "warm" ? "blue" : undefined}
               status={IWH_STATUS[s.iwh]} meter={{ value: s.cache, label: "cache", tone: "teal" }} />
@@ -35,24 +35,24 @@ export default defineScene<S>({
     },
     fallback: {
       role: "flow",
-      at: [3.7, 3.6, 3.0, 2.0],
+      at: [3.5, 4.4, 3.0, 2.8],
       view: (s) => <Node icon={Warehouse} title="Fallback warehouse" sub="standard, for long queries" t={s.fallback ? "peach" : undefined}
                          status={s.fallback ? { label: "re-running", tone: "peach" } : undefined} />,
     },
     table: {
       role: "source",
-      at: [0, 0.3, 2.8, 2.4],
+      at: [0, 0.2, 2.8, 3.8],
       view: () => <Node icon={Database} title="AUDIT_EVENTS" sub="CLUSTER BY (tenant_id, event_hour)" badges={[{ label: "Interactive" }, { label: "CDC", tone: "mauve" }]} />,
     },
     result: {
       role: "consumer",
-      at: [7.2, 2.2, 4.8, 2.0],
+      at: [7.2, 2.3, 4.8, 2.5],
       when: (s) => !!s.q,
       view: (s) => <Query title={s.q!.title} sql={s.q!.sql} count={s.q!.rows} note={s.q!.note} />,
     },
     billing: {
       role: "aside",
-      at: [7.2, 4.5, 4.8, 1.4],
+      at: [7.2, 5.0, 4.8, 2.5],
       when: (s) => s.billing,
       view: () => (
         <Callout icon={Receipt} title="Billing: 1-hour minimum per resume" t="peach">

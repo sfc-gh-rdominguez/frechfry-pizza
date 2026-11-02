@@ -84,7 +84,8 @@ read-write. Clients are then pointed at the target account.
 
 <Beat at="resume">
 
-The interactive warehouse in the target account auto-resumes when it is queried. Because the cache must be warmed
+The interactive warehouse in the target account auto-resumes when it is queried, as in
+[Suspend, resume and billing](/c/compute/warehouse-billing/). Because the cache must be warmed
 after a resume, the documentation states that the warehouse's performance is not guaranteed at that point.
 
 </Beat>
@@ -92,7 +93,7 @@ after a resume, the documentation states that the warehouse's performance is not
 <Beat at="warm">
 
 Warming speed depends on the size of the data and of the warehouse; the documentation gives roughly 300–400 MB/s
-for an XS warehouse, and larger warehouses warm faster. Queries remain slow until the micro-partitions they need
+for an XS warehouse, and larger warehouses warm faster. Queries remain slow until the [micro-partitions](/c/storage/micro-partitions-pruning/) they need
 are in the cache.
 
 </Beat>

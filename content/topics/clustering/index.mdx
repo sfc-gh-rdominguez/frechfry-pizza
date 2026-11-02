@@ -4,7 +4,7 @@ import { Beat, Companion } from "@/components/companion/Companion";
 
 <Beat at="overlap">
 
-As Micro-partitions and pruning showed, each micro-partition records the range of values in each column, and
+As [Micro-partitions and pruning](/c/storage/micro-partitions-pruning/) showed, each micro-partition records the range of values in each column, and
 those ranges may overlap. When every micro-partition holds values from A to Z, a filter on any single value
 overlaps all of them, and none can be pruned.
 

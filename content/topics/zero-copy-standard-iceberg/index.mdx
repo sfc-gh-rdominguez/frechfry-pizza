@@ -19,7 +19,8 @@ One way to serve that data with low latency is to copy it into an interactive ta
 <Beat at="direct">
 
 The copy is not required. Interactive warehouses can query standard tables, dynamic tables, and Iceberg tables
-directly, without copying or transforming the data. The documentation calls this the **zero-copy** approach. A
+directly, without copying or transforming the data. The documentation calls this the **zero-copy** approach, a different idea from
+[zero-copy cloning](/c/storage/zero-copy-cloning/). A
 session only needs to use the interactive warehouse:
 
 ```sql
@@ -88,8 +89,9 @@ percentage in the query profile to see whether the cache is warm; for low-latenc
 
 <Beat at="standard">
 
-Interactive warehouses support every table type in Snowflake, but the documentation characterises them
-differently. Standard tables are described as the best default, with the same performance as interactive tables.
+Interactive warehouses support every table type in Snowflake
+([Table types at a glance](/c/storage/table-types/)), but the documentation characterises them differently for
+interactive workloads. Standard tables are described as the best default, with the same performance as interactive tables.
 
 </Beat>
 
@@ -128,15 +130,16 @@ join, that runs on an interactive warehouse. They are not recommended for intera
 
 <Beat at="unclustered">
 
-Queries on an interactive warehouse perform best when they can skip most of a table. If the rows matching a
-filter are spread across many micro-partitions, the query has to read them all.
+Queries on an interactive warehouse perform best when they can skip most of a table through
+[pruning](/c/storage/micro-partitions-pruning/), which fails when matching rows are spread across many
+micro-partitions.
 
 </Beat>
 
 <Beat at="cluster">
 
-For a standard table, a clustering key is set when the table is created or added later with `ALTER TABLE … CLUSTER
-BY`. Choosing columns that match the queries' `WHERE` clauses lets them skip irrelevant data.
+For a standard table, a [clustering key](/c/storage/clustering/) on the columns in the queries' `WHERE` clauses
+lets them skip irrelevant data.
 
 </Beat>
 

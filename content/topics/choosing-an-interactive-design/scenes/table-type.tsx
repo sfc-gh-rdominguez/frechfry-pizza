@@ -21,18 +21,18 @@ export default defineScene<S>({
   id: "cd-table",
   title: "Choosing a table type",
   seed: 21,
-  grid: { cols: 12, rows: 7 },
+  grid: { cols: 12, rows: 7.7 },
   init: () => ({ attrs: [], seen: [] }),
   actors: {
     work: {
       role: "consumer",
-      at: [8.6, 2.2, 3.4, 2.4],
+      at: [8.6, 1.6, 3.4, 4.4],
       view: (s) => <Node icon={ClipboardList} title="Workload" sub="what the data needs" t="yellow"
                          badges={s.attrs.length ? s.attrs.map((a) => ({ label: a, tone: "yellow" as const })) : [{ label: "no attributes yet", tone: "overlay" }]} />,
     },
     ...Object.fromEntries(OPTS.map((o, i) => [o.id, {
       role: "source" as const,
-      at: [0, 0.1 + i * 1.38, 4.8, 1.2] as [number, number, number, number],
+      at: [0, 0.1 + i * 1.52, 4.8, 1.42] as [number, number, number, number],
       view: (s: S) => <Node icon={o.icon} title={o.title}
                             sub={s.pick === o.id ? (o.id === "hybrid" ? "not recommended" : `fits · ${o.sub}`) : o.sub}
                             t={s.pick === o.id ? o.tone : s.seen.includes(o.id) ? undefined : "overlay"} />,

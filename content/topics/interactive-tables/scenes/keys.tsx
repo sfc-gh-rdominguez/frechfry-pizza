@@ -26,18 +26,18 @@ export default defineScene<S>({
   id: "it-keys",
   title: "Choosing CLUSTER BY columns",
   seed: 22,
-  grid: { cols: 12, rows: 7 },
+  grid: { cols: 12, rows: 7.5 },
   init: () => ({ poor: idle(), good: idle(), key: "tenant", ran: { poor: false, good: false } }),
   actors: {
     query: {
       role: "consumer",
-      at: [8.4, 2.7, 3.6, 1.6],
+      at: [8.4, 2.3, 3.6, 2.8],
       view: (s) => <Node icon={Search} title="Typical query" t="teal"
                          sub={s.key === "both" ? "WHERE tenant_id = 't4' AND event_date = today" : "WHERE tenant_id = 't4'"} />,
     },
     poor: {
       role: "source",
-      at: [0, 0, 7.6, 3.3],
+      at: [0, 0, 7.6, 3.4],
       view: (s) => {
         const read = s.poor.filter((c) => c === "match").length;
         return <Partitions title="CLUSTER BY (event_date)" sub="key does not match the filter" cols={8}
@@ -47,7 +47,7 @@ export default defineScene<S>({
     },
     good: {
       role: "source",
-      at: [0, 3.6, 7.6, 3.3],
+      at: [0, 3.55, 7.6, 3.95],
       view: (s) => {
         const read = s.good.filter((c) => c === "match").length;
         return <Partitions title={s.key === "both" ? "CLUSTER BY (tenant_id, event_date)" : "CLUSTER BY (tenant_id)"} sub="key matches the filter" cols={8}

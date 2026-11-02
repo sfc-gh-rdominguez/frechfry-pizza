@@ -21,7 +21,7 @@ export default defineScene<S>({
   id: "rp-drill",
   title: "Planning a failover drill",
   seed: 14,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7.5 },
   // A drill timeline and checklist; no data moves in this scene.
   layout: "aside-only",
   knobs: [{ id: "gb", label: "Attached data on an XS warehouse", min: 50, max: 1000, step: 50, value: 200, format: (v) => `${v} GB` }],
@@ -43,7 +43,7 @@ export default defineScene<S>({
     },
     steps: {
       role: "aside",
-      at: [0, 3.6, 5.6, 2.2],
+      at: [0, 3.4, 5.8, 4.0],
       view: (s) => (
         <Callout icon={ClipboardCheck} title="Drill checklist" t="blue">
           <ol style={{ margin: 0, paddingLeft: "1.2em" }}>
@@ -55,7 +55,7 @@ export default defineScene<S>({
     },
     result: {
       role: "aside",
-      at: [6.2, 3.6, 5.8, 2.2],
+      at: [6.2, 3.4, 5.8, 3.2],
       when: (s) => s.done,
       view: (s) => (
         <Callout icon={ClipboardCheck} title={`${s.gb} GB → about ${warmMin(s.gb)} min cold`} t="yellow">

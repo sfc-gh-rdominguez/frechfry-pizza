@@ -25,7 +25,7 @@ export default defineScene<S>({
   actors: {
     parts: {
       role: "flow",
-      at: [0, 0, 6.4, 4.4],
+      at: [0, 0, 6.4, 6.1],
       view: (s) => {
         const read = s.cells.filter((c) => c === "scanned" || c === "match").length;
         return (

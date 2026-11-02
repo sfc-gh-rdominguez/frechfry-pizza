@@ -37,8 +37,8 @@ export default defineScene<S>({
       role: "flow",
       at: [3.4, 0.2, 3.8, 2.4],
       view: (s) => (
-        <Node icon={History} title="Time Travel" sub="within the retention period" t={s.status === "dropped" ? "blue" : undefined}
-              badges={s.status === "dropped" ? [{ label: s.listed ? "ORDERS · dropped_on shown" : "ORDERS kept", tone: "blue" }] : [{ label: "no dropped tables" }]} />
+        <Node icon={History} title="Time Travel" sub="retention period" t={s.status === "dropped" ? "blue" : undefined}
+              badges={s.status === "dropped" ? [{ label: s.listed ? "dropped_on shown" : "ORDERS kept", tone: "blue" }] : [{ label: "no dropped tables" }]} />
       ),
     },
     clone: {

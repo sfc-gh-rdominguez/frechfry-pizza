@@ -21,14 +21,14 @@ export default defineScene<S>({
   id: "streaming",
   title: "Kafka to an interactive table through Snowpipe Streaming",
   seed: 3,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7.5 },
   init: () => ({ topic: topic("audit-events", 3), channel: false, pipe: false, buffered: [], rows: [] }),
   actors: {
-    producer: { role: "source", at: [0, 1.6, 1.9, 2.2], view: () => <Node icon={Radio} title="Producers" sub="keyed by event" /> },
-    topic: { role: "flow", at: [2.6, 0.9, 3.2, 3.6], view: (s) => <TopicLog name="audit-events" partitions={s.topic.partitions} highlight={s.last} /> },
+    producer: { role: "source", at: [0, 2.0, 1.9, 2.8], view: () => <Node icon={Radio} title="Producers" sub="keyed by event" /> },
+    topic: { role: "flow", at: [2.3, 1.0, 3.0, 4.6], view: (s) => <TopicLog name="audit-events" partitions={s.topic.partitions} highlight={s.last} /> },
     connector: {
       role: "flow",
-      at: [6.5, 1.3, 2.1, 2.8],
+      at: [5.8, 1.2, 2.8, 3.6],
       view: (s) => (
         <Node icon={Cable} title="Connector v4" sub="streaming v2" t={s.channel ? "blue" : undefined}
               status={s.channel ? { label: "channel open", tone: "green" } : { label: "idle", tone: "overlay" }}
@@ -37,15 +37,15 @@ export default defineScene<S>({
     },
     pipe: {
       role: "flow",
-      at: [6.1, 4.45, 3.0, 1.45],
+      at: [5.6, 5.1, 3.1, 2.4],
       when: (s) => s.pipe,
       view: () => <Node icon={Workflow} title="Default pipe" sub="AUDIT_EVENTS-STREAMING" t="mauve" />,
     },
     table: {
       role: "consumer",
-      at: [9.2, 0.4, 2.8, 5.2],
+      at: [9.1, 0.4, 2.9, 6.8],
       view: (s) => (
-        <Table title="AUDIT_EVENTS" sub="interactive table" badges={[{ label: "Interactive" }, { label: "CLUSTER BY tenant, hour", tone: "overlay" }]}
+        <Table title="AUDIT_EVENTS" sub="interactive table" badges={[{ label: "Interactive" }, { label: "by tenant, hour", tone: "overlay" }]}
                columns={["tenant", "action"]} rows={s.rows.map((r) => ({ id: r.id, cells: [r.tenant, r.action] }))} empty="Waiting for rows" />
       ),
     },

@@ -14,7 +14,7 @@ export default defineScene<S>({
   id: "pf-warm",
   title: "Cache warming and benchmarks",
   seed: 94,
-  grid: { cols: 12, rows: 6.2 },
+  grid: { cols: 12, rows: 7.0 },
   init: () => ({ warm: 0, t: 0, ticks: [], rules: false, resumed: false }),
   actors: {
     storage: { role: "source", at: [0, 0.2, 2.4, 3.4], view: () => <Node icon={Database} title="Remote storage" sub="attached tables" /> },
@@ -32,11 +32,11 @@ export default defineScene<S>({
     },
     rules: {
       role: "aside",
-      at: [7.6, 2.4, 4.4, 1.2],
+      at: [7.6, 2.4, 4.4, 2.1],
       when: (s) => s.rules,
       view: () => <Callout title="USE_CACHED_RESULT = FALSE" t="blue">Measure the table cache, not the result cache.</Callout>,
     },
-    tl: { role: "aside", at: [0, 4.1, 12, 1.9], view: (s) => <Timeline title="Query latency after resume" span={30} unit="min" ticks={s.ticks} cursor={s.t}
+    tl: { role: "aside", at: [0, 4.8, 12, 2.1], view: (s) => <Timeline title="Query latency after resume" span={30} unit="min" ticks={s.ticks} cursor={s.t}
                                                        bands={s.resumed ? [{ from: 0, to: 12, label: "warming", tone: "yellow" }] : []} /> },
   },
   wires: [{ from: "storage", to: "cache" }, { from: "cache", to: "bench" }],

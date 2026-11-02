@@ -29,7 +29,7 @@ export default defineScene<S>({
   id: "tr-query",
   title: "Querying historical data",
   seed: 301,
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 7 },
   init: () => ({ phase: "start", count: 0 }),
   actors: {
     table: {
@@ -48,14 +48,14 @@ export default defineScene<S>({
     },
     axis: {
       role: "aside",
-      at: [0, 4.4, 12, 1.8],
+      at: [0, 4.4, 12, 2.4],
       view: (s) => (
         <Timeline title="ORDERS over the last 3 days" span={72} unit="hours" cursor={72}
                   ticks={[
-                    ...(s.phase === "start" ? [] : [{ at: 71.9, label: "UPDATE", tone: "peach" as const }]),
+                    ...(s.phase === "start" ? [] : [{ at: 66, label: "UPDATE", tone: "peach" as const }]),
                     ...(s.phase === "outside" ? [{ at: 0, label: "AT −3 days", tone: "red" as const }] : []),
                   ]}
-                  bands={[{ from: 48, to: 72, label: "retention period: 1 day", tone: "blue" }]} />
+                  bands={[{ from: 48, to: 72, label: "retention: 1 day", tone: "blue" }]} />
       ),
     },
   },

@@ -14,9 +14,8 @@ workloads that produce unpredictable spikes in load.
 <Beat at="selective">
 
 What these uses have in common is that each query is **selective**: it reads a small part of the table, because it
-filters on a few values and projects only the columns it needs. Snowflake stores table data in micro-partitions
-and keeps metadata about the range of values in each one, so a query with a narrow filter can skip, or prune, the
-micro-partitions that cannot contain matching rows.
+filters on a few values and projects only the columns it needs, so Snowflake can skip most micro-partitions (see
+[Micro-partitions and pruning](/c/storage/micro-partitions-pruning/)).
 
 </Beat>
 

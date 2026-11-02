@@ -10,8 +10,8 @@ type Kind = "standard" | "dynamic" | "interactive" | "iceberg" | "hybrid";
 type S = Base & { shown: Kind[]; wh: boolean };
 
 const KINDS: Record<Kind, { icon: typeof Database; title: string; sub: string; badge: { label: string; tone: Tone } }> = {
-  standard: { icon: Database, title: "Standard table", sub: "same performance as interactive", badge: { label: "best default", tone: "green" } },
-  dynamic: { icon: RefreshCw, title: "Dynamic table", sub: "similar to standard, refreshes", badge: { label: "supported", tone: "teal" } },
+  standard: { icon: Database, title: "Standard table", sub: "same speed as interactive", badge: { label: "best default", tone: "green" } },
+  dynamic: { icon: RefreshCw, title: "Dynamic table", sub: "auto-refreshes", badge: { label: "supported", tone: "teal" } },
   interactive: { icon: Layers, title: "Interactive table", sub: "consistent latency", badge: { label: "supported", tone: "teal" } },
   iceberg: { icon: Snowflake, title: "Iceberg table", sub: "flexible, slower", badge: { label: "lower performance", tone: "yellow" } },
   hybrid: { icon: Split, title: "Hybrid table", sub: "for joins only", badge: { label: "not recommended", tone: "red" } },
@@ -28,7 +28,7 @@ export default defineScene<S>({
   actors: {
     iwh: {
       role: "consumer",
-      at: [7.0, 2.55, 3.6, 2.6],
+      at: [6.4, 2.2, 5.6, 3.2],
       view: (s) => (
         <Node icon={Zap} title="Interactive warehouse" sub="low-latency query engine" t={s.wh ? "blue" : undefined}
               status={s.wh ? { label: "running", tone: "green" } : { label: "not created", tone: "overlay" }}

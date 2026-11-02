@@ -23,13 +23,13 @@ is what allows a query to scan only the columns it refers to.
 
 Snowflake keeps metadata about the rows in every micro-partition: the range of values for each column, the
 number of distinct values, and additional properties used for optimization and query processing. Ranges may
-overlap between micro-partitions; the next topic, Clustering, looks at what that overlap means.
+overlap between micro-partitions; the next topic, [Clustering](/c/storage/clustering/), looks at what that overlap means.
 
 </Beat>
 
 <Beat at="use">
 
-As in The life of a query, this metadata is consulted while the query is planned. It is also used by DML: some
+As in [The life of a query](/c/architecture/life-of-a-query/), this metadata is consulted while the query is planned. It is also used by DML: some
 operations, such as deleting all rows from a table, are metadata-only.
 
 </Beat>
@@ -131,7 +131,7 @@ the second table exclude March, so it scans them all.
 
 Data that is sorted along a natural dimension, such as a date or a region, is said to be clustered on it, and
 Snowflake records clustering metadata for each micro-partition as data is loaded. How well a table stays
-clustered as it changes, and what to do when it doesn't, is the subject of Clustering.
+clustered as it changes, and what to do when it doesn't, is the subject of [Clustering](/c/storage/clustering/).
 
 </Beat>
 

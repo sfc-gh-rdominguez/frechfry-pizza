@@ -202,7 +202,8 @@ table.
 <Beat at="selective">
 
 The workload these warehouses are designed for consists of selective queries: a single tenant, a recent time range,
-and a `LIMIT`. Filters on the `CLUSTER BY` columns allow most of the table to be skipped.
+and a `LIMIT`. Filters on the `CLUSTER BY` columns let most of the table be skipped, as in
+[Micro-partitions and pruning](/c/storage/micro-partitions-pruning/).
 
 </Beat>
 
@@ -218,7 +219,8 @@ receives the result without an error.
 
 Two billing rules affect how the warehouse is operated. Each resume incurs a minimum charge of one hour, and the
 minimum `AUTO_SUSPEND` value is 24 hours, which keeps the cache warm. The warehouse is therefore usually left
-running and suspended explicitly when it is no longer needed.
+running and suspended explicitly when it is no longer needed. Standard warehouse billing is covered in
+[Suspend, resume and billing](/c/compute/warehouse-billing/).
 
 </Beat>
 

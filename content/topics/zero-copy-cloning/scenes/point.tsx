@@ -14,7 +14,7 @@ export default defineScene<S>({
   id: "cln-point",
   title: "Cloning at a point in time",
   seed: 402,
-  grid: { cols: 12, rows: 6.8 },
+  grid: { cols: 12, rows: 7.3 },
   init: () => ({ phase: "start" }),
   actors: {
     orders: {
@@ -31,7 +31,7 @@ export default defineScene<S>({
     analyst: { role: "consumer", at: [9.4, 0.2, 2.6, 2.4], view: () => <Node icon={User} title="Analyst" sub="compares the two" /> },
     axis: {
       role: "aside",
-      at: [0, 3.1, 12, 1.7],
+      at: [0, 3.0, 12, 2.3],
       view: (s) => (
         <Timeline title="ORDERS, last hour" span={60} unit="min" cursor={60}
                   ticks={s.phase === "start" ? [] : [{ at: 40, label: "bad UPDATE", tone: "red" }, ...(s.phase === "bad" ? [] : [{ at: 39.5, label: "BEFORE", tone: "green" as const }])]}
@@ -40,7 +40,7 @@ export default defineScene<S>({
     },
     note: {
       role: "aside",
-      at: [0, 5.1, 12, 1.5],
+      at: [0, 5.6, 12, 1.6],
       when: (s) => s.phase === "limits",
       view: () => <Callout title="The clone fails" t="peach">if the point is outside the retention period · if the table didn't exist at that point</Callout>,
     },

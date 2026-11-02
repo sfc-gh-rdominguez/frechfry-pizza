@@ -4,7 +4,7 @@ import { Beat, Companion } from "@/components/companion/Companion";
 
 <Beat at="current">
 
-*Storage, compute and cloud services* introduced virtual warehouses as the compute layer. A **virtual
+[Storage, compute and cloud services](/c/architecture/three-layers/) introduced virtual warehouses as the compute layer. A **virtual
 warehouse** is a cluster of compute resources, and a warehouse is required for queries and for all DML
 operations, including loading data into tables. A session does not have a warehouse by default; until it has one,
 queries cannot be submitted. A user's default warehouse or `USE WAREHOUSE` sets the session's current warehouse.
@@ -27,7 +27,7 @@ ALTER WAREHOUSE analyst_wh RESUME;
 <Beat at="run">
 
 A warehouse must be running and be the session's current warehouse to process the statements submitted in that
-session. As in *The life of a query*, the warehouse reads the data it needs from storage and returns the result.
+session. As in [The life of a query](/c/architecture/life-of-a-query/), the warehouse reads the data it needs from storage and returns the result.
 
 </Beat>
 
@@ -61,7 +61,7 @@ own consumption figures in the Snowflake Service Consumption Table.
 
 <Beat at="cluster">
 
-Size is a per-cluster amount. A warehouse that runs more than one cluster, covered in *Size up or scale out*, is
+Size is a per-cluster amount. A warehouse that runs more than one cluster, covered in [Size up or scale out](/c/compute/size-up-or-scale-out/), is
 billed by its size and the number of clusters that run.
 
 </Beat>
@@ -141,7 +141,7 @@ ALTER WAREHOUSE report_wh SET WAREHOUSE_SIZE = LARGE;
 <Beat at="queued">
 
 Once the additional resources are fully provisioned, they become available to queries that are queued or newly
-submitted. Resizing is primarily intended for improving query performance; *Size up or scale out* compares it
+submitted. Resizing is primarily intended for improving query performance; [Size up or scale out](/c/compute/size-up-or-scale-out/) compares it
 with adding clusters for concurrency.
 
 </Beat>
@@ -150,7 +150,7 @@ with adding clusters for concurrency.
 
 Decreasing the size of a running warehouse removes compute resources, and the cache associated with those
 resources is dropped. Later queries can be slower until it is rebuilt, the same effect as resuming a suspended
-warehouse, which *Suspend, resume and billing* describes next.
+warehouse, which [Suspend, resume and billing](/c/compute/warehouse-billing/) describes next.
 
 </Beat>
 

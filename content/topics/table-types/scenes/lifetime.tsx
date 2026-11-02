@@ -19,7 +19,7 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 5.8 },
   init: () => ({ phase: "start" }),
   actors: {
-    etl: { role: "source", at: [0, 1.3, 2.4, 3.1], view: (s) => <Node icon={Workflow} title="ETL session" sub="creates three tables" status={s.phase === "ended" ? { label: "session ended", tone: "overlay" } : undefined} /> },
+    etl: { role: "source", at: [0, 1.3, 2.6, 3.1], view: (s) => <Node icon={Workflow} title="ETL session" sub="creates 3 tables" status={s.phase === "ended" ? { label: "session ended", tone: "overlay" } : undefined} /> },
     perm: {
       role: "flow",
       at: [3.0, 0.2, 5.6, 1.5],

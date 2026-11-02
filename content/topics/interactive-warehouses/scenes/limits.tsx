@@ -45,10 +45,10 @@ export default defineScene<S>({
   grid: { cols: 12, rows: 6 },
   init: () => ({ rows: [], attached: 98 }),
   actors: {
-    client: { role: "consumer", at: [9.2, 0.3, 2.8, 2.0], view: () => <Node icon={Terminal} title="Session" sub="USE WAREHOUSE interactive_demo" /> },
+    client: { role: "consumer", at: [9.2, 0.2, 2.8, 2.5], view: () => <Node icon={Terminal} title="Session" sub="USE WAREHOUSE" /> },
     iwh: {
       role: "flow",
-      at: [3.0, 0.3, 4.0, 2.0],
+      at: [3.0, 0.2, 4.0, 2.5],
       view: (s) => <Node icon={Zap} title="interactive_demo" sub="short-running queries" t="blue"
                          meter={{ value: s.attached / 100, label: `${s.attached} / 100 tables attached`, tone: s.attached >= 100 ? "yellow" : "teal" }} />,
     },

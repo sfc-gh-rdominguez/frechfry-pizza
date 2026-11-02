@@ -1,10 +1,12 @@
 // Visual smoke test: scrolls through every beat of every topic (or the topic
 // slugs given), screenshots each scene, checks the Download menu and its files,
-// and fails on console errors or when scrolling doesn't activate the right beat.
+// and fails on console errors, when scrolling doesn't activate the right beat,
+// or when an actor's text doesn't fit its box (see fit.ts).
 // Run against a served static export (`just e2e` does this):
 //   bunx serve out -l 4310 & bun tests/e2e/shots.ts http://localhost:4310 /tmp/shots [slug…]
 import { readdirSync } from "node:fs";
 import { chromium } from "playwright";
+import { misfits } from "./fit";
 
 const [base = "http://localhost:4310", dir = "/tmp/shots", ...only] = process.argv.slice(2);
 const TOPICS = readdirSync("out/c").flatMap((c) =>
@@ -57,6 +59,7 @@ for (let i = 0; i < count; i++) {
     const active = await beats.evaluateAll((els) => els.findIndex((e) => e.classList.contains("on")));
     if (active !== b) errors.push(`${slug} companion ${i + 1}: scrolled to beat ${b + 1} but beat ${active + 1} is active`);
     await c.locator("figure.scene").screenshot({ path: `${dir}/${slug}__scene${i + 1}_beat${b + 1}.png` });
+    for (const m of await misfits(c.locator("figure.scene"))) errors.push(`fit: ${slug} scene ${i + 1} beat ${b + 1}: ${m}`);
   }
 }
 }

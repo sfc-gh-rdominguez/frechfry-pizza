@@ -13,12 +13,12 @@ export default defineScene<S>({
   id: "mv-attach",
   title: "Adding the view and its base table",
   seed: 72,
-  grid: { cols: 12, rows: 6.6 },
+  grid: { cols: 12, rows: 7.5 },
   init: () => ({ mv: false, attached: [], warm: { mv: 0, orders: 0 }, served: false }),
   actors: {
     iwh: {
       role: "consumer",
-      at: [7.2, 1.0, 4.8, 2.8],
+      at: [7.6, 1.0, 4.4, 3.4],
       view: (s) => (
         <Node icon={Zap} title="interactive_demo" sub="interactive warehouse" t={s.served ? "blue" : undefined}
               status={{ label: `${s.attached.length} attached tables`, tone: s.attached.length === 2 ? "green" : "overlay" }}
@@ -27,18 +27,18 @@ export default defineScene<S>({
     },
     mv: {
       role: "flow",
-      at: [3.6, 0, 2.8, 2.0],
+      at: [3.1, 0, 4.3, 2.6],
       when: (s) => s.mv,
       view: (s) => <Node icon={Layers} title="mv_order_summary" sub="interactive MV" t={ok(s, "mv") ? "teal" : undefined} meter={{ value: s.warm.mv, label: "cache", tone: "teal" }} />,
     },
     orders: {
       role: "source",
-      at: [0, 2.4, 2.8, 2.0],
-      view: (s) => <Node icon={Database} title="orders" sub="interactive table (base)" t={ok(s, "orders") ? "teal" : undefined} meter={{ value: s.warm.orders, label: "cache", tone: "teal" }} />,
+      at: [0, 2.6, 2.8, 2.4],
+      view: (s) => <Node icon={Database} title="orders" sub="base table" t={ok(s, "orders") ? "teal" : undefined} meter={{ value: s.warm.orders, label: "cache", tone: "teal" }} />,
     },
     req: {
       role: "aside",
-      at: [0, 4.8, 12, 1.8],
+      at: [0, 5.1, 12, 2.4],
       when: (s) => s.mv,
       view: (s) => (
         <Checklist title="Required" sub="ALTER WAREHOUSE … ADD TABLES"

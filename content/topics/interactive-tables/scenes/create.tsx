@@ -24,41 +24,41 @@ export default defineScene<S>({
   id: "it-create",
   title: "Creating an interactive table with CLUSTER BY",
   seed: 21,
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 7.3 },
   init: () => ({
     src: SRC_LABELS.map((label, i) => ({ id: `s${i}`, state: "idle", label })),
     dst: [], built: false, ran: false, result: false,
   }),
   actors: {
-    src: { role: "source", at: [0, 0, 3.2, 3.6], view: (s) => <Partitions title="ORDERS_RAW" sub="standard table, unclustered" cols={6} cells={s.src} /> },
+    src: { role: "source", at: [0, 0, 3.4, 4.6], view: (s) => <Partitions title="ORDERS_RAW" sub="unclustered" cols={4} cells={s.src} /> },
     wh: {
       role: "flow",
-      at: [3.8, 0.65, 2.2, 2.3],
-      view: (s) => <Node icon={Warehouse} title="Standard warehouse" sub="runs CREATE INTERACTIVE TABLE" t={s.built ? undefined : "blue"}
+      at: [3.6, 0.6, 2.4, 3.3],
+      view: (s) => <Node icon={Warehouse} title="Standard warehouse" sub="runs the CTAS" t={s.built ? undefined : "blue"}
                          status={s.built ? { label: "done", tone: "green" } : s.dst.length ? { label: "writing", tone: "yellow" } : { label: "idle", tone: "overlay" }} />,
     },
     dst: {
       role: "flow",
-      at: [6.6, 0, 2.8, 3.6],
+      at: [6.2, 0, 3.2, 4.6],
       when: (s) => s.dst.length > 0,
-      view: (s) => <Partitions title="ORDERS" sub="CLUSTER BY (tenant_id)" cols={6} cells={s.dst} badges={[{ label: "Interactive" }]}
+      view: (s) => <Partitions title="ORDERS" sub="CLUSTER BY (tenant_id)" cols={4} cells={s.dst} badges={[{ label: "Interactive" }]}
                                legend={s.ran ? ["match", "pruned"] : undefined} />,
     },
     ddl: {
       role: "aside",
-      at: [0, 4.1, 9.4, 2.2],
+      at: [0, 4.8, 9.4, 2.5],
       view: (s) => <Query title="CTAS" sql={"CREATE INTERACTIVE TABLE orders\n  CLUSTER BY (tenant_id)\nAS SELECT * FROM orders_raw;"} count={s.dst.length} unit="partitions"
                           note={s.built ? { label: "static table", tone: "green" } : undefined} />,
     },
     query: {
       role: "consumer",
-      at: [10.0, 0, 2.0, 2.3],
+      at: [9.7, 0, 2.3, 2.5],
       when: (s) => s.ran,
       view: () => <Node icon={Search} title="Query" sub="tenant_id = 't4'" t="teal" />,
     },
     result: {
       role: "consumer",
-      at: [10.0, 2.7, 2.0, 2.0],
+      at: [9.7, 2.9, 2.3, 2.8],
       when: (s) => s.result,
       view: (s) => <Node icon={Database} title="3 of 24" sub="partitions read" t="green" status={{ label: "pruned 21", tone: "green" }} badges={s.result ? [] : undefined} />,
     },

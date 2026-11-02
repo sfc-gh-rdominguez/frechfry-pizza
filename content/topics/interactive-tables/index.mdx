@@ -4,9 +4,9 @@ import { Beat, Companion } from "@/components/companion/Companion";
 
 <Beat at="source">
 
-Snowflake divides every table into micro-partitions and records, for each one, the range of values in each
-column. In a table loaded without regard to a particular column, each micro-partition tends to cover a wide range
-of that column's values. Here every micro-partition of the source table spans several tenants.
+Each micro-partition records the range of values in each column (see
+[Micro-partitions and pruning](/c/storage/micro-partitions-pruning/)), and in a table loaded without regard to a
+column, each micro-partition tends to cover a wide range of its values. Here every micro-partition of the source table spans several tenants.
 
 </Beat>
 
@@ -26,17 +26,16 @@ AS SELECT * FROM orders_raw;
 
 <Beat at="prune">
 
-Because the rows are organized by `tenant_id`, each micro-partition covers a narrow range of tenants. A query
-that filters on one tenant can use the micro-partition metadata to skip every partition whose range excludes that
-tenant, and reads only the few that remain.
+Because the rows are organized by `tenant_id`, each micro-partition covers a narrow range of tenants, so a query
+that filters on one tenant skips every partition whose range excludes it and reads only the few that remain.
 
 </Beat>
 
 <Beat at="compare">
 
 The same filter on the source table finds the tenant inside the range of most micro-partitions, so most of them
-must be read. Clustering is not specific to interactive tables: the performance guidance recommends a clustering
-key that matches common filters for standard tables as well, set at creation or with `ALTER TABLE … CLUSTER BY`.
+must be read. Clustering is not specific to interactive tables; standard tables can set a key at creation or with
+`ALTER TABLE … CLUSTER BY` (see [Clustering](/c/storage/clustering/)).
 
 </Beat>
 
@@ -91,7 +90,8 @@ interactive table, one without a target lag, is updated in this way or with `CRE
 `ALTER TABLE` cannot add or remove columns. It can rename the table, set or unset column comments, attach or
 remove masking, join, aggregation and row access policies, and add or drop a storage lifecycle policy. Other
 limitations listed in the documentation include no Fail-safe (Time Travel is still available, with a retention
-period inherited from the schema, database or account) and no `RESAMPLE` clause in queries.
+period inherited from the schema, database or account; see [Time Travel and Fail-safe](/c/storage/time-travel-fail-safe/))
+and no `RESAMPLE` clause in queries.
 
 </Beat>
 

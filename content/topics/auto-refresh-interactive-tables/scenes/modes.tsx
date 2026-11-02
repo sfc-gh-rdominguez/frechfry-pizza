@@ -29,24 +29,24 @@ export default defineScene<S>({
   id: "ar-modes",
   title: "A static and an auto-refresh interactive table",
   seed: 41,
-  grid: { cols: 12, rows: 6.6 },
+  grid: { cols: 12, rows: 9.2 },
   init: () => ({ src: [...SEED], refreshing: false }),
   actors: {
     src: {
       role: "source",
-      at: [0, 0.6, 2.8, 5.4],
+      at: [0, 0.6, 2.8, 7.6],
       view: (s) => <Table title="ORDERS" sub="standard table (source)" columns={["id", "region", "amount"]} rows={rows(s.src, NEW, 6)} footer={`${s.src.length} rows`} />,
     },
     refresh: {
       role: "flow",
-      at: [3.3, 3.9, 2.5, 2.0],
+      at: [3.0, 5.6, 2.8, 2.8],
       when: (s) => !!s.auto,
-      view: (s) => <Node icon={Warehouse} title="REFRESH_WH" sub="standard warehouse" t={s.refreshing ? "green" : undefined}
+      view: (s) => <Node icon={Warehouse} title="REFRESH_WH" sub="standard" t={s.refreshing ? "green" : undefined}
                          status={s.refreshing ? { label: "refreshing", tone: "green" } : { label: "idle", tone: "overlay" }} />,
     },
     stat: {
       role: "flow",
-      at: [6.3, 0, 3.4, 3.1],
+      at: [6.1, 0, 3.3, 4.4],
       when: (s) => !!s.stat,
       view: (s) => (
         <Table title="ORDERS_STATIC" sub="no TARGET_LAG" columns={["id", "region", "amount"]} rows={rows(s.stat!)}
@@ -55,14 +55,14 @@ export default defineScene<S>({
     },
     auto: {
       role: "flow",
-      at: [6.3, 3.5, 3.4, 3.1],
+      at: [6.1, 4.7, 3.3, 4.4],
       when: (s) => !!s.auto,
       view: (s) => (
         <Table title="ORDERS_AUTO" sub="TARGET_LAG = '1 minute'" columns={["id", "region", "amount"]} rows={rows(s.auto!)}
                badges={[{ label: "Interactive" }, behind(s, s.auto) ? { label: `${behind(s, s.auto)} rows behind`, tone: "yellow" } : { label: "matches source", tone: "green" }]} />
       ),
     },
-    app: { role: "consumer", at: [10.2, 2.2, 1.8, 2.2], view: () => <Node icon={Users} title="Queries" sub="read either table" /> },
+    app: { role: "consumer", at: [9.7, 3.2, 2.3, 2.8], view: () => <Node icon={Users} title="Queries" sub="read either table" /> },
   },
   wires: [
     { from: "src", to: "stat", label: "CTAS" },

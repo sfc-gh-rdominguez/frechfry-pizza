@@ -98,6 +98,49 @@ export const concepts: Concept[] = [
     definition: "Each running warehouse keeps a cache of the table data it reads as it processes queries, so later queries can read from the cache instead of from storage. The cache's size grows with the warehouse's compute resources. It is dropped when the warehouse suspends, and the part held by removed resources is dropped when the warehouse is resized down.",
     doc: { title: "Optimizing the warehouse cache", url: `${D}/user-guide/performance-query-warehouse-cache` },
   },
+  // Access control
+  {
+    slug: "securable-objects",
+    title: "Securable objects",
+    category: "access-control",
+    blurb: "Anything access can be granted on; unless a grant allows access, it is denied.",
+    doc: { title: "Overview of access control", url: `${D}/user-guide/security-access-control-overview` },
+  },
+  {
+    slug: "privileges",
+    title: "Privileges",
+    category: "access-control",
+    blurb: "A defined level of access to an object, such as SELECT on a table or USAGE on a schema.",
+    doc: { title: "Access control privileges", url: `${D}/user-guide/security-access-control-privileges` },
+  },
+  {
+    slug: "roles",
+    title: "Roles",
+    category: "access-control",
+    blurb: "The entities privileges are granted to; roles are granted to users and to other roles.",
+    doc: { title: "Overview of access control", url: `${D}/user-guide/security-access-control-overview` },
+  },
+  {
+    slug: "role-hierarchy",
+    title: "Role hierarchy",
+    category: "access-control",
+    blurb: "Roles granted to other roles, so privileges are inherited upward; topped by the system-defined roles.",
+    doc: { title: "Overview of access control", url: `${D}/user-guide/security-access-control-overview` },
+  },
+  {
+    slug: "ownership",
+    title: "Ownership",
+    category: "access-control",
+    blurb: "The OWNERSHIP privilege: the role that owns an object controls it and can grant access to it.",
+    doc: { title: "Access control considerations", url: `${D}/user-guide/security-access-control-considerations` },
+  },
+  {
+    slug: "secondary-roles",
+    title: "Secondary roles",
+    category: "access-control",
+    blurb: "Additional roles active in a session alongside the primary role, combining their privileges.",
+    doc: { title: "USE SECONDARY ROLES", url: `${D}/sql-reference/sql/use-secondary-roles` },
+  },
   // Ingestion
   {
     slug: "streaming",

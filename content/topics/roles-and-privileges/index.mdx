@@ -1,0 +1,141 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="ac-framework" n={1} title="The access control framework">
+
+<Beat at="dac">
+
+[The life of a query](/c/architecture/life-of-a-query/) showed one query allowed and one denied against the
+session's active role. This topic describes what that check consists of. Snowflake's approach to access control
+combines aspects of three models. The first is **discretionary access control** (DAC): each object has an owner,
+and the owner can grant access to that object. Here the `SALES_ADMIN` role owns `ORDERS`.
+
+</Beat>
+
+<Beat at="rbac">
+
+The second is **role-based access control** (RBAC): privileges are granted to roles, and roles are granted to
+users. A user holding `ANALYST` has access to `ORDERS`, limited by the privileges granted to `ANALYST`. A user
+can be granted several roles and switch between them. RBAC is the usual way to manage access in Snowflake.
+
+</Beat>
+
+<Beat at="ubac">
+
+The third is **user-based access control** (UBAC): privileges are granted directly to a user. Access control
+considers these direct grants only when the session's secondary roles are set to `ALL`, which
+[Primary and secondary roles](/c/access-control/secondary-roles/) explains.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ac-containers" n={2} title="Securable objects and their containers">
+
+<Beat at="nest">
+
+A **securable object** is an entity to which access can be granted; unless a grant allows access, it is denied.
+Every securable object resides in a hierarchy of containers, the one described in
+[Accounts, databases and schemas](/c/objects/account-database-schema/): tables, views, functions and stages are
+contained in a schema, schemas in a database, databases in the account, and the account in the organization.
+
+</Beat>
+
+<Beat at="owner">
+
+To own an object means that a role has the `OWNERSHIP` privilege on it. Each securable object is owned by a
+single role, by default the role used to create it. In a regular schema the owner role has all privileges on
+the object, including the ability to grant and revoke privileges on it to other roles.
+[Ownership and grants](/c/access-control/ownership-and-grants/) covers transferring ownership.
+
+</Beat>
+
+<Beat at="managed">
+
+A schema can instead be created as a **managed access schema**. In it, object owners lose the ability to make
+grant decisions: only the schema owner, or a role with the `MANAGE GRANTS` privilege, can grant privileges on
+objects in the schema. This centralizes privilege management.
+
+```sql
+CREATE SCHEMA sales_db.raw WITH MANAGED ACCESS;
+```
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ac-levels" n={3} title="A privilege at every level">
+
+<Beat at="denied">
+
+A **privilege** is a defined level of access to an object, such as `SELECT` on a table or `USAGE` on a schema.
+Because database objects are contained in a schema in a database, accessing them requires privileges at each
+level: in addition to the privilege on the object, the role needs `USAGE` or another privilege on the
+containing database and schema. `ANALYST` holds `SELECT` on `ORDERS` but nothing on `RAW`, so the query is
+denied.
+
+</Beat>
+
+<Beat at="allowed">
+
+The documented minimum to query `SALES_DB.RAW.ORDERS` is `USAGE` on the database, `USAGE` on the schema and
+`SELECT` on the table. Running the query also needs a warehouse to provide compute, so the role needs `USAGE`
+on a warehouse such as `REPORT_WH`. With all four granted, the query runs.
+
+</Beat>
+
+<Beat at="warehouse">
+
+Each kind of object has its own set of privileges. On a warehouse, `USAGE` allows executing queries on it, and
+resumes it automatically if auto-resume is enabled. `OPERATE` allows changing its state (start, stop, suspend,
+resume) and aborting running queries; `MODIFY` allows changing properties such as its size.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="ac-grants" n={4} title="GRANT and REVOKE">
+
+<Beat at="privilege">
+
+Privileges are granted to a role with `GRANT <privileges> … TO ROLE`. For existing objects, privileges are
+granted on individual objects. In a regular schema this command is restricted to the object's owner and to
+roles with the global `MANAGE GRANTS` privilege, which only `SECURITYADMIN` holds by default.
+
+```sql
+GRANT SELECT ON TABLE sales_db.raw.orders TO ROLE analyst;
+```
+
+</Beat>
+
+<Beat at="role">
+
+A role is granted to a user with `GRANT ROLE … TO USER`. A newly created role is not assigned to any user, so
+this step is what gives the role's privileges to people or services.
+
+```sql
+GRANT ROLE analyst TO USER user_a;
+```
+
+</Beat>
+
+<Beat at="revoke">
+
+`REVOKE <privileges> … FROM ROLE` removes a privilege from a role. Here User A held `SELECT` only through
+`ANALYST`, so it can no longer query `ORDERS`. Roles are removed from users with `REVOKE ROLE`.
+
+```sql
+REVOKE SELECT ON TABLE sales_db.raw.orders FROM ROLE analyst;
+```
+
+</Beat>
+
+<Beat at="option">
+
+`WITH GRANT OPTION` allows the recipient role to grant the privilege to other roles; without it, it cannot.
+If a privilege being revoked has been re-granted this way, `REVOKE` fails by default (`RESTRICT`); with
+`CASCADE` it also revokes the dependent grants. Granting roles to other roles builds a
+[role hierarchy](/c/access-control/role-hierarchy/).
+
+</Beat>
+
+</Companion>

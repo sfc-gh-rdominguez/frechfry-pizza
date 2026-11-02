@@ -1,0 +1,136 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="og-owner" n={1} title="The owner of an object">
+
+<Beat at="create">
+
+To **own** an object means that a role has the `OWNERSHIP` privilege on it. Each securable object is owned by
+a single role, which by default is the role used to create it: here `DATA_ENG`, the engineer's primary role.
+Users granted that role effectively share control over the object.
+
+</Beat>
+
+<Beat at="grant">
+
+In a regular schema the owner can grant and revoke privileges on the object. `DATA_ENG` grants `SELECT` on
+`ORDERS` to `ANALYST`, and users with that role can now read the table, as in
+[The life of a query](/c/architecture/life-of-a-query/).
+
+```sql
+GRANT SELECT ON TABLE sales_db.raw.orders TO ROLE analyst;
+```
+
+Besides the owner, roles with the global `MANAGE GRANTS` privilege can grant privileges on the object; by
+default only `SECURITYADMIN` has it.
+
+</Beat>
+
+<Beat at="control">
+
+In a regular schema the owner role has all privileges on the object by default. By default, however, not even `ACCOUNTADMIN` can modify or drop objects created
+by a custom role. The documentation recommends granting custom roles into a hierarchy under `SYSADMIN`, as
+described in [The role hierarchy and system roles](/c/access-control/role-hierarchy/).
+
+</Beat>
+
+</Companion>
+
+<Companion scene="og-transfer" n={2} title="Transferring ownership">
+
+<Beat at="blocked">
+
+`GRANT OWNERSHIP` transfers ownership of an object from one role to another. Privileges already granted on the
+object, such as the `SELECT` grant to `ANALYST`, are its **outbound privileges**. A `GRANT OWNERSHIP` statement
+fails if outbound privileges exist and are neither revoked nor copied.
+
+</Beat>
+
+<Beat at="copy">
+
+`COPY CURRENT GRANTS` transfers ownership along with a copy of the existing outbound privileges. The new owner
+is then recorded as the grantor of the copied privileges.
+
+```sql
+GRANT OWNERSHIP ON TABLE sales_db.raw.orders TO ROLE platform COPY CURRENT GRANTS;
+```
+
+</Beat>
+
+<Beat at="revoke">
+
+`REVOKE CURRENT GRANTS` removes all outbound privileges before the transfer, which protects the new owner from
+unknowingly inheriting an object with privileges already granted on it. The privileges must then be granted
+again. Transferring ownership affects only existing objects; objects created later are owned by the role that
+creates them.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="og-future" n={3} title="Future grants">
+
+<Beat at="database">
+
+**Future grants** define privileges to grant on new objects of a given type in a database or a schema. As new
+objects are created there, the defined privileges are granted automatically to the specified role.
+
+```sql
+GRANT SELECT ON FUTURE TABLES IN DATABASE sales_db TO ROLE report_viewer;
+```
+
+</Beat>
+
+<Beat at="schema">
+
+When future grants on the same object type are defined both for a database and for a schema in it, the
+schema-level grants take precedence and the database-level grants are ignored, whether they name the same role
+or different ones. New tables in `RAW` get only the schema's grant to `LOADER`; `REPORT_VIEWER` gets nothing on
+them.
+
+```sql
+GRANT INSERT ON FUTURE TABLES IN SCHEMA sales_db.raw TO ROLE loader;
+```
+
+</Beat>
+
+<Beat at="initial">
+
+Future grants only define the initial set of privileges. After an object is created, privileges on it can be
+granted or revoked individually. Revoking a future grant, with `REVOKE … ON FUTURE`, leaves privileges already
+granted on existing objects in place. Future grants are not applied when a table is renamed or swapped.
+`OWNERSHIP` can also be a future grant, at most one per object type.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="og-managed" n={4} title="Managed access schemas">
+
+<Beat at="regular">
+
+In a regular schema, each object owner decides who gets access to its objects, and can grant to any role in
+the account. The documentation calls the resulting spread of access grant proliferation.
+
+</Beat>
+
+<Beat at="managed">
+
+A schema created `WITH MANAGED ACCESS` changes that. In a **managed access schema**, object owners lose the
+ability to make grant decisions, so `DATA_ENG` still owns `ORDERS` but can no longer grant `SELECT` on it.
+
+```sql
+CREATE SCHEMA sales_db.raw WITH MANAGED ACCESS;
+```
+
+</Beat>
+
+<Beat at="schema-owner">
+
+Only the schema owner or a role with `MANAGE GRANTS` can grant privileges on objects in the schema, including
+future grants, which centralizes privilege management. The schema owner manages grants on the contained objects
+but has no other privileges on them, such as `SELECT` or `DROP`. Database-level future grants apply to managed
+access schemas too, except future grants of `OWNERSHIP`.
+
+</Beat>
+
+</Companion>

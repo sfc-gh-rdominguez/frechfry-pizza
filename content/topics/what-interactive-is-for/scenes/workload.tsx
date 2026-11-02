@@ -17,15 +17,15 @@ export default defineScene<S>({
   id: "wi-workload",
   title: "Selective, concurrent, low-latency queries",
   seed: 11,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7.2 },
   init: () => ({ cells: idle(), inflight: 0, served: 0, broad: false }),
   actors: {
-    dash: { role: "consumer", at: [9.6, 0.1, 2.4, 1.8], view: () => <Node icon={LayoutDashboard} title="Dashboards" sub="per-user views" /> },
-    api: { role: "consumer", at: [9.6, 2.1, 2.4, 1.8], view: () => <Node icon={Code2} title="Data API" sub="repeated query shapes" /> },
-    alerts: { role: "consumer", at: [9.6, 4.1, 2.4, 1.8], view: () => <Node icon={Bell} title="Alerting, agents" sub="bursty load" /> },
+    dash: { role: "consumer", at: [9.4, 0.1, 2.6, 2.2], view: () => <Node icon={LayoutDashboard} title="Dashboards" sub="per-user views" /> },
+    api: { role: "consumer", at: [9.4, 2.5, 2.6, 2.2], view: () => <Node icon={Code2} title="Data API" sub="repeated query shapes" /> },
+    alerts: { role: "consumer", at: [9.4, 4.9, 2.6, 2.2], view: () => <Node icon={Bell} title="Alerting, agents" sub="bursty load" /> },
     iwh: {
       role: "flow",
-      at: [5.2, 0.4, 2.8, 2.6],
+      at: [5.0, 0.2, 3.2, 3.4],
       view: (s) => (
         <Node icon={Zap} title="Interactive warehouse" sub={`${s.served} queries answered`} t={s.broad ? "peach" : "blue"}
               status={s.inflight ? { label: `${s.inflight} in flight`, tone: "yellow" } : { label: "ready", tone: "green" }}
@@ -42,7 +42,7 @@ export default defineScene<S>({
     },
     result: {
       role: "consumer",
-      at: [5.2, 3.6, 3.8, 2.0],
+      at: [5.0, 4.0, 3.8, 3.0],
       when: (s) => !!s.q,
       view: (s) => <Query title={s.q!.title} sql={s.q!.sql} count={s.q!.rows} note={s.q!.note} cost={s.broad ? 0.95 : 0.1} />,
     },

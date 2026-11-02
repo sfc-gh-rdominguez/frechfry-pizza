@@ -18,31 +18,31 @@ export default defineScene<S>({
   title: "Time Travel and Fail-safe by table type",
   seed: 502,
   layout: "aside-only",
-  grid: { cols: 12, rows: 6.6 },
+  grid: { cols: 12, rows: 7.8 },
   init: () => ({ phase: "permanent" }),
   actors: {
     perm: {
       role: "aside",
-      at: [0, 0, 12, 1.5],
+      at: [0, 0, 12, 2.05],
       view: () => <Timeline title="Permanent · 1 day here, up to 90 on Enterprise" span={10} unit="days" ticks={ticks}
                             bands={[{ from: 0, to: 1, label: "TT", tone: "blue" }, { from: 1, to: 8, label: "Fail-safe 7 days", tone: "mauve" }]} />,
     },
     trans: {
       role: "aside",
-      at: [0, 1.65, 12, 1.5],
+      at: [0, 2.1, 12, 2.05],
       when: (s) => shown(s, "transient"),
       view: () => <Timeline title="Transient · 0 or 1 day, no Fail-safe" span={10} unit="days" ticks={ticks} bands={[{ from: 0, to: 1, label: "TT", tone: "blue" }]} />,
     },
     temp: {
       role: "aside",
-      at: [0, 3.3, 12, 1.5],
+      at: [0, 4.2, 12, 2.05],
       when: (s) => shown(s, "temporary"),
       view: () => <Timeline title="Temporary · 0 or 1 day, ends with the session" span={10} unit="days" ticks={[...ticks, { at: 0.6, label: "session ends", tone: "red" }]}
                             bands={[{ from: 0, to: 0.6, label: "TT", tone: "blue" }]} />,
     },
     cost: {
       role: "aside",
-      at: [0, 4.95, 12, 1.5],
+      at: [0, 6.3, 12, 1.5],
       when: (s) => s.phase === "cost",
       view: () => <Callout title="Most days of historical data kept" t="peach">permanent: 8 on Standard, 97 on Enterprise · transient: 1 · temporary: 1</Callout>,
     },

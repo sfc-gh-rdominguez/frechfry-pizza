@@ -25,7 +25,7 @@ check:
     bun run test
     bun run build
 
-# Screenshot every scene beat, the tour and mobile; fails on console errors
+# Screenshot every scene beat and mobile; fails on console errors, wrong beats, or text that doesn't fit its box
 e2e *topics: build
     #!/usr/bin/env bash
     set -euo pipefail
@@ -34,6 +34,14 @@ e2e *topics: build
     sleep 2
     true
     bun tests/e2e/shots.ts http://localhost:4310 /tmp/vgs-$(date +%s) {{topics}}
+
+# Text-fit check against the dev server while editing scenes: just fit <slug>…  (run `just dev` first)
+fit +topics:
+    bun tests/e2e/fit-check.ts http://localhost:3000 {{topics}}
+
+# Contact sheets of the last beat of every scene from the latest `just e2e` run (or the slugs given)
+sheets *topics:
+    bun tests/e2e/sheets.ts $(ls -dt /tmp/vgs-[0-9]* | head -1) {{topics}}
 
 # Route transitions, sidebar tracking, mobile contents sheet, reduced motion
 nav: build

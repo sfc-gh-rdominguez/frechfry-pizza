@@ -4,7 +4,7 @@ import { Beat, Companion } from "@/components/companion/Companion";
 
 <Beat at="warehouse">
 
-The life of a query showed both caches at work. They hold different things and live in different places. The
+[The life of a query](/c/architecture/life-of-a-query/) showed both caches at work. They hold different things and live in different places. The
 **warehouse cache** is table data: each warehouse, while it runs, maintains a cache of the table data it has
 accessed as it processes queries. Here `QUERY_WH` has read `ORDERS` and keeps that data.
 
@@ -30,7 +30,7 @@ query execution is bypassed.
 
 The conditions for reuse include one about the role. For a `SELECT`, the role executing the new query must have
 the necessary access privileges on all the tables used in the cached query. For a `SHOW` query, the role must
-match the role that generated the cached result. The next topic, What clears a cache, goes through the other
+match the role that generated the cached result. The next topic, [What clears a cache](/c/caching/what-clears-a-cache/), goes through the other
 conditions.
 
 </Beat>
@@ -116,7 +116,7 @@ role that owns the task ran it, and a user or task operating with that role can 
 
 <Beat at="metadata">
 
-As in The life of a query, Snowflake stores metadata for every micro-partition, including the range of values of
+As in [The life of a query](/c/architecture/life-of-a-query/), Snowflake stores metadata for every micro-partition, including the range of values of
 each column and the number of distinct values. Pruning reads it before a query scans data. Some table
 maintenance uses it too.
 

@@ -20,30 +20,30 @@ export default defineScene<S>({
   id: "cd-example",
   title: "A worked example",
   seed: 25,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 8.3 },
   init: () => ({ rows: [], lit: [] }),
   actors: {
     need: {
       role: "consumer",
-      at: [9.2, 0.2, 2.8, 1.9],
+      at: [9.2, 0.2, 2.8, 3.3],
       view: () => <Node icon={Activity} title="Activity feed" sub="per tenant · recent first · updates by event_id" t="yellow"
                         badges={[{ label: "seconds fresh", tone: "yellow" }, { label: "consistent latency", tone: "yellow" }]} />,
     },
-    kafka: { role: "source", at: [0, 0.2, 2.4, 1.9], view: (s) => <Node icon={Radio} title="Kafka" sub="events" t={s.lit.includes("ingest") ? "mauve" : "overlay"} /> },
+    kafka: { role: "source", at: [0, 0.2, 2.3, 3.3], view: (s) => <Node icon={Radio} title="Kafka" sub="events" t={s.lit.includes("ingest") ? "mauve" : "overlay"} /> },
     tbl: {
       role: "flow",
-      at: [3.0, 0.2, 2.6, 1.9],
+      at: [2.8, 0.2, 2.9, 3.3],
       view: (s) => <Node icon={Database} title="ACTIVITY" sub="PK + VERSION BY" t={s.lit.includes("table") ? "teal" : "overlay"}
                          badges={s.lit.includes("table") ? [{ label: "CDC preview", tone: "mauve" }] : []} />,
     },
     iwh: {
       role: "flow",
-      at: [6.2, 0.2, 2.4, 1.9],
+      at: [6.1, 0.2, 2.7, 3.3],
       view: (s) => <Node icon={Zap} title="FEED_IWH" t={s.lit.includes("wh") ? "green" : "overlay"} status={s.lit.includes("reads") ? { label: "LATEST_DEDUP", tone: "green" } : undefined} />,
     },
     record: {
       role: "aside",
-      at: [0, 2.5, 12, 3.4],
+      at: [0, 3.75, 12, 4.5],
       view: (s) => <Table title="Design record" sub="choices for this workload" columns={["Decision", "Choice"]} rows={s.rows.map((r) => ({ ...r, t: "green" as const }))}
                           empty="No decisions yet" footer={<><b className="mono">{s.rows.length}/4</b> decided</>} />,
     },

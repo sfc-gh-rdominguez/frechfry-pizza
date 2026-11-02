@@ -11,28 +11,28 @@ export default defineScene<S>({
   id: "zc-direct",
   title: "Querying an existing table without copying it",
   seed: 61,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7 },
   init: () => ({ copy: "none", iwh: false, copies: 1, served: 0 }),
   actors: {
-    load: { role: "source", at: [0, 1.8, 2.4, 2.4], view: () => <Node icon={Layers} title="Pipelines" sub="existing loads" /> },
+    load: { role: "source", at: [0, 2.2, 2.4, 2.4], view: () => <Node icon={Layers} title="Pipelines" sub="existing loads" /> },
     orders: {
       role: "flow",
-      at: [3.0, 1.8, 2.8, 2.4],
+      at: [3.0, 2.0, 3.0, 2.8],
       view: (s) => <Node icon={Database} title="ORDERS" sub="standard table" badges={[{ label: `${s.copies} ${s.copies === 1 ? "copy" : "copies"} of the data`, tone: s.copies === 1 ? "green" : "yellow" }]} />,
     },
-    wh: { role: "consumer", at: [9.6, 0.2, 2.4, 2.2], view: () => <Node icon={Warehouse} title="Standard WH" sub="existing reports" /> },
+    wh: { role: "consumer", at: [9.4, 0.2, 2.6, 2.8], view: () => <Node icon={Warehouse} title="Standard WH" sub="existing reports" /> },
     copy: {
       role: "flow",
-      at: [6.4, 0, 2.6, 2.2],
+      at: [6.4, 0, 2.6, 3.0],
       when: (s) => s.copy === "offered",
       view: () => <Node icon={Copy} title="ORDERS_IT" sub="optional CTAS copy" t="yellow" badges={[{ label: "Interactive" }, { label: "not required", tone: "yellow" }]} />,
     },
     iwh: {
       role: "consumer",
-      at: [9.6, 3.4, 2.4, 2.4],
+      at: [9.4, 3.6, 2.6, 3.2],
       when: (s) => s.iwh,
       view: (s) => <Node icon={Zap} title="Interactive WH" sub="low-latency serving" t="blue"
-                         status={s.served ? { label: `${s.served} queries served`, tone: "green" } : { label: "ready", tone: "overlay" }} />,
+                         status={s.served ? { label: `${s.served} served`, tone: "green" } : { label: "ready", tone: "overlay" }} />,
     },
   },
   wires: [

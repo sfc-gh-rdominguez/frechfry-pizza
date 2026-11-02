@@ -17,30 +17,30 @@ const ROWS: Row[] = [
 ];
 
 const view = (rs: Row[]): TableRow[] =>
-  rs.map((r) => ({ id: r.id, cells: [r.id, r.status], t: r.gone ? "red" : r.changed ? "blue" : undefined, ghost: r.gone, note: r.gone ? "deleted" : r.changed ? "updated" : undefined }));
+  rs.map((r) => ({ id: r.id, cells: [r.id, r.status], t: r.gone ? "red" : r.changed ? "blue" : undefined, ghost: r.gone, note: r.gone ? "deleted" : undefined }));
 
 export default defineScene<S>({
   id: "ar-dml",
   title: "Applying DML to the source table",
   seed: 43,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7.5 },
   init: () => ({ src: ROWS.map((r) => ({ ...r })), it: ROWS.map((r) => ({ ...r })), refreshing: false, rejected: false, workflow: false }),
   actors: {
-    job: { role: "source", at: [0, 1.6, 2.2, 2.0], view: (s) => <Node icon={Code} title="ETL job" sub="UPDATE / DELETE" t={s.workflow ? "green" : undefined} /> },
-    src: { role: "source", at: [2.8, 0, 2.9, 3.4], view: (s) => <Table title="ORDERS" sub="standard table (source)" columns={["id", "status"]} rows={view(s.src)} /> },
+    job: { role: "source", at: [0, 1.4, 2.3, 2.6], view: (s) => <Node icon={Code} title="ETL job" sub="UPDATE / DELETE" t={s.workflow ? "green" : undefined} /> },
+    src: { role: "source", at: [2.8, 0, 2.9, 4.6], view: (s) => <Table title="ORDERS" sub="standard table (source)" columns={["id", "status"]} rows={view(s.src)} /> },
     maint: {
       role: "flow",
-      at: [3.3, 4.1, 2.4, 1.8],
+      at: [2.9, 4.8, 2.8, 2.6],
       view: (s) => <Node icon={Warehouse} title="REFRESH_WH" sub="standard" t={s.refreshing ? "green" : undefined} status={s.refreshing ? { label: "refreshing", tone: "green" } : undefined} />,
     },
     it: {
       role: "flow",
-      at: [6.3, 0, 2.9, 3.4],
+      at: [6.3, 0, 2.9, 4.6],
       view: (s) => <Table title="ORDERS_IT" sub="TARGET_LAG = '1 minute'" badges={[{ label: "Interactive" }]} columns={["id", "status"]} rows={view(s.it)} t={s.rejected ? "red" : undefined} />,
     },
     reject: {
       role: "aside",
-      at: [6.3, 3.9, 5.7, 2.0],
+      at: [6.3, 4.9, 5.7, 2.5],
       when: (s) => s.rejected,
       view: () => <Callout icon={Ban} title="UPDATE is not supported" t="red">INSERT OVERWRITE is the only DML allowed on an interactive table.</Callout>,
     },

@@ -18,7 +18,7 @@ export default defineScene<S>({
     account: { role: "source", at: [0, 2.2, 2.3, 2.6], view: () => <Node icon={Building2} title="Account" sub="top-level container" /> },
     db: { role: "flow", at: [2.8, 2.2, 2.3, 2.6], when: (s) => s.level >= 1, view: () => <Node icon={Database} title="SALES_DB" sub="database" /> },
     pub: { role: "flow", at: [5.4, 0, 2.4, 2.2], when: (s) => s.level >= 1, view: () => <Node icon={FolderOpen} title="PUBLIC" sub="default schema" /> },
-    info: { role: "flow", at: [5.5, 2.4, 2.4, 2.2], when: (s) => s.level >= 1, view: () => <Node icon={Info} title="Info schema" sub="metadata views" /> },
+    info: { role: "flow", at: [5.5, 2.35, 2.6, 2.3], when: (s) => s.level >= 1, view: () => <Node icon={Info} title="Info schema" sub="metadata" /> },
     raw: { role: "flow", at: [5.6, 4.8, 2.4, 2.2], when: (s) => s.level >= 2, view: () => <Node icon={FolderOpen} title="RAW" sub="created schema" /> },
     orders: {
       role: "flow",

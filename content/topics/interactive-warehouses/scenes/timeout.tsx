@@ -17,32 +17,32 @@ export default defineScene<S>({
   id: "iw-timeout",
   title: "The statement timeout and the fallback warehouse",
   seed: 32,
-  grid: { cols: 12, rows: 7.2 },
+  grid: { cols: 12, rows: 7.5 },
   init: () => ({ iwh: "idle", fb: "none", client: undefined, ticks: [], retryBand: false, rbac: false }),
   actors: {
     client: {
       role: "consumer",
-      at: [9.4, 1.5, 2.6, 2.2],
+      at: [9.4, 1.0, 2.6, 2.8],
       view: (s) => <Node icon={Terminal} title="Client" sub="90-day report" status={s.client} t={s.client?.tone === "red" ? "red" : undefined} />,
     },
     iwh: {
       role: "flow",
-      at: [0, 0.2, 3.4, 2.2],
+      at: [0, 0.2, 4.6, 2.6],
       view: (s) => (
-        <Node icon={Zap} title="interactive_demo" sub="timeout 5 s, not adjustable upward" t={s.iwh === "timeout" ? "red" : "blue"}
+        <Node icon={Zap} title="interactive_demo" sub="timeout max 5 s" t={s.iwh === "timeout" ? "red" : "blue"}
               status={s.iwh === "timeout" ? { label: "timed out", tone: "red" } : s.iwh === "running" ? { label: "running", tone: "yellow" } : { label: "ready", tone: "green" }} />
       ),
     },
     fallback: {
       role: "flow",
-      at: [4.0, 2.8, 3.8, 2.2],
+      at: [4.9, 2.75, 4.0, 2.7],
       when: (s) => s.fb !== "none" && !s.rbac,
       view: (s) => <Node icon={Warehouse} title="fallback_wh" sub="standard, same size or larger" t={s.fb === "running" ? "peach" : undefined}
                          status={s.fb === "running" ? { label: "running retry", tone: "peach" } : { label: "auto-resume", tone: "overlay" }} />,
     },
     rbac: {
       role: "aside",
-      at: [4.0, 2.8, 3.8, 2.2],
+      at: [4.9, 2.75, 4.0, 2.7],
       when: (s) => s.rbac,
       view: () => (
         <Callout icon={KeyRound} title="USAGE on both warehouses" t="mauve">
@@ -52,7 +52,7 @@ export default defineScene<S>({
     },
     timeline: {
       role: "aside",
-      at: [0, 5.4, 12, 1.6],
+      at: [0, 5.5, 12, 2.0],
       view: (s) => (
         <Timeline title="Elapsed time for the client" span={12} unit="s" cursor={s.cursor} ticks={s.ticks}
                   bands={[{ from: 0, to: 5, label: "interactive", tone: s.iwh === "timeout" ? "red" : "blue" },

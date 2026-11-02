@@ -19,7 +19,7 @@ export default defineScene<S>({
   actors: {
     iwh: {
       role: "flow",
-      at: [0, 0.2, 3.4, 2.3],
+      at: [0, 0.2, 3.6, 2.9],
       view: (s) => (
         <Node icon={Zap} title="Interactive warehouse" sub="statement timeout 5 s" t={s.iwh === "timeout" ? "red" : "blue"}
               status={s.iwh === "timeout" ? { label: "limit reached", tone: "red" } : s.iwh === "running" ? { label: "running", tone: "yellow" } : { label: "ready", tone: "green" }} />
@@ -27,13 +27,13 @@ export default defineScene<S>({
     },
     fallback: {
       role: "flow",
-      at: [8.4, 0.2, 3.6, 2.3],
+      at: [8.4, 0.2, 3.6, 2.9],
       view: (s) => <Node icon={Warehouse} title="Fallback warehouse" sub="standard warehouse" t={s.fallback ? "peach" : undefined}
                          status={s.fallback ? { label: "re-running", tone: "peach" } : { label: "idle", tone: "overlay" }} />,
     },
     timeline: {
       role: "aside",
-      at: [0, 3.0, 12, 1.5],
+      at: [0, 3.4, 12, 2.4],
       view: (s) => (
         <Timeline title="Query runtime on the interactive warehouse" span={8} unit="s" cursor={s.cursor} ticks={s.ticks}
                   bands={[{ from: 0, to: 5, label: "within limit", tone: "green" }, { from: 5, to: 8, label: "past 5 s", tone: "red" }]} />
@@ -41,7 +41,7 @@ export default defineScene<S>({
     },
     call: {
       role: "aside",
-      at: [3.9, 0.2, 4.0, 2.3],
+      at: [4.0, 0.2, 4.0, 2.9],
       when: (s) => s.call,
       view: () => (
         <Callout icon={Ban} title="CALL is not supported" t="red">

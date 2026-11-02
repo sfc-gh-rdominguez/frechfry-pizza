@@ -39,9 +39,9 @@ performance guide recommends scaling out to more clusters rather than relying on
 
 <Beat at="base">
 
-A multi-cluster interactive warehouse is configured with MIN_CLUSTER_COUNT and MAX_CLUSTER_COUNT. When the two
-values differ, the warehouse runs in **Auto-scale mode**: Snowflake starts and stops clusters within that range
-as the load changes. The minimum is sized for base concurrency.
+A multi-cluster interactive warehouse runs in **Auto-scale mode** when MIN_CLUSTER_COUNT and MAX_CLUSTER_COUNT
+differ, starting and stopping clusters within that range ([Size up or scale out](/c/compute/size-up-or-scale-out/)
+explains multi-cluster warehouses in general). The minimum is sized for base concurrency.
 
 ```sql
 ALTER WAREHOUSE my_wh SET
@@ -62,8 +62,8 @@ queuing.
 
 <Beat at="more">
 
-For warehouses with a MAX_CLUSTER_COUNT of 10 or less, Snowflake starts one additional cluster at a time. For
-interactive warehouses, MAX_CLUSTER_COUNT accepts values from 1 to 10, depending on warehouse size.
+For interactive warehouses, MAX_CLUSTER_COUNT accepts values from 1 to 10, depending on warehouse size, so
+Snowflake starts one additional cluster at a time.
 
 </Beat>
 
@@ -76,8 +76,8 @@ clusters can run, the additional queries queue.
 
 <Beat at="quiet">
 
-After a sustained period of low load, Snowflake shuts down the least-loaded clusters once their running queries
-finish. With 10 or fewer clusters, idle clusters are shut down one at a time, until MIN_CLUSTER_COUNT remain.
+After a sustained period of low load, idle clusters are shut down one at a time, as on any multi-cluster
+warehouse, until MIN_CLUSTER_COUNT remain.
 
 </Beat>
 
@@ -135,8 +135,9 @@ required, returning the warehouse to its overnight configuration.
 
 <Beat at="spike">
 
-Every cluster that runs consumes credits. When auto-scaling starts a cluster, that cluster has a minimum billing
-period of one hour, with per-second billing after the first hour.
+Every running cluster consumes credits ([Suspend, resume and billing](/c/compute/warehouse-billing/)). On an
+interactive warehouse, a cluster started by auto-scaling has a minimum billing period of one hour, with
+per-second billing after the first hour.
 
 </Beat>
 
@@ -157,7 +158,7 @@ therefore bills at least one cluster-hour for each cluster it adds.
 <Beat at="early">
 
 A cluster is spun down before its hour ends only when the warehouse is suspended or MAX_CLUSTER_COUNT is changed.
-The cost model topic covers these rules, and how they differ from the minimum charged when a warehouse resumes.
+The [cost model](/c/interactive-analytics/interactive-cost-model/) topic covers these rules, and how they differ from the minimum charged when a warehouse resumes.
 
 </Beat>
 

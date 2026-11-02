@@ -50,13 +50,13 @@ export default defineScene<S>({
   id: "it-limits",
   title: "What an interactive table accepts",
   seed: 23,
-  grid: { cols: 12, rows: 6 },
+  grid: { cols: 12, rows: 7.4 },
   init: () => ({ rows: [], mode: "static" }),
   actors: {
-    client: { role: "consumer", at: [9.6, 0.4, 2.4, 2.0], view: () => <Node icon={Terminal} title="Session" sub="standard warehouse" /> },
+    client: { role: "consumer", at: [9.4, 0.2, 2.6, 2.6], view: () => <Node icon={Terminal} title="Session" sub="standard warehouse" /> },
     table: {
       role: "flow",
-      at: [4.4, 0.4, 3.2, 2.0],
+      at: [4.2, 0.2, 4.0, 2.6],
       view: (s) => (
         <Node icon={Layers} title="ORDERS" sub="CLUSTER BY (tenant_id)" badges={[{ label: "Interactive" }]}
               status={s.mode === "auto" ? { label: "TARGET_LAG 20 min", tone: "teal" } : { label: "static", tone: "overlay" }} />
@@ -64,12 +64,12 @@ export default defineScene<S>({
     },
     log: {
       role: "aside",
-      at: [0, 2.9, 12, 3.0],
+      at: [0, 3.2, 12, 4.2],
       view: (s) => <Table title="Statements" columns={["Statement", "Result", "Reason"]} rows={s.rows} empty="No statements yet" />,
     },
     src: {
       role: "source",
-      at: [0, 0.4, 3.6, 2.0],
+      at: [0, 0.2, 3.6, 2.6],
       when: (s) => s.mode === "auto",
       view: () => <Node icon={Terminal} title="Source table" sub="DML applied here" t="teal" />,
     },

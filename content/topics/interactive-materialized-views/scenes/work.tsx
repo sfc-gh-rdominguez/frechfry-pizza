@@ -28,7 +28,7 @@ export default defineScene<S>({
   id: "mv-work",
   title: "Aggregating per request and reading the view",
   seed: 73,
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 6.6 },
   init: () => ({ base: idle(BASE_CELLS), mv: idle(1) }),
   // Left to right: the table, the read that runs against it, the dashboard that asked
   actors: {
@@ -39,24 +39,24 @@ export default defineScene<S>({
     },
     mv: {
       role: "source",
-      at: [0, 3.6, 4.2, 2.4],
+      at: [0, 3.6, 4.2, 2.8],
       view: (s) => <Partitions title="mv_order_summary" sub="3 stored rows" cols={8} cells={s.mv.cells.map((c, i) => ({ id: `m${i}`, state: c, label: "3" }))} />,
     },
     qb: {
       role: "flow",
-      at: [4.9, 0.3, 3.7, 2.4],
+      at: [4.7, 0, 4.2, 3.0],
       view: (s) => <Query title="From the base table" sql="SUM(quantity) … GROUP BY region" count={s.base.read} unit="rows read" cost={s.base.reqs ? 0.9 : 0}
                           note={s.base.reqs ? { label: "aggregates each time", tone: "peach" } : undefined} />,
     },
     qm: {
       role: "flow",
-      at: [4.9, 3.6, 3.7, 2.4],
+      at: [4.7, 3.5, 4.2, 3.0],
       view: (s) => <Query title="From the view" sql="FROM mv_order_summary" count={s.mv.read} unit="rows read" cost={s.mv.reqs ? 0.08 : 0}
                           note={s.mv.reqs ? { label: "reads stored rows", tone: "green" } : undefined} />,
     },
     app: {
       role: "consumer",
-      at: [9.3, 1.7, 2.7, 3.0],
+      at: [9.5, 1.7, 2.5, 3.0],
       view: (s) => <Node icon={LayoutDashboard} title="Dashboard" sub="totals by region" status={s.base.reqs ? { label: `${s.base.reqs} requests`, tone: "blue" } : undefined} />,
     },
   },

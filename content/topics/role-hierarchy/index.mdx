@@ -1,0 +1,145 @@
+import { Beat, Companion } from "@/components/companion/Companion";
+
+<Companion scene="rh-inherit" n={1} title="Roles granted to roles">
+
+<Beat at="grant">
+
+[Roles, privileges and securable objects](/c/access-control/roles-and-privileges/) granted privileges to a role
+and the role to a user. Roles can also be granted to other roles. Here two privileges start on two different
+roles: `SELECT` on `ORDERS` on `ORDERS_READ`, and `USAGE` on `REPORT_WH` on `ANALYST`.
+
+</Beat>
+
+<Beat at="nest">
+
+Granting one role to another creates a **role hierarchy**. The privileges associated with a role are inherited
+by any roles above it in the hierarchy, so once `ORDERS_READ` is granted to `ANALYST`, `ANALYST` holds
+`SELECT` on `ORDERS` as well as its own privileges.
+
+```sql
+GRANT ROLE orders_read TO ROLE analyst;
+```
+
+</Beat>
+
+<Beat at="user">
+
+A user granted the top role holds every privilege in the hierarchy beneath it. In the documentation's example,
+Role 3 is granted to Role 2, Role 2 to Role 1, and Role 1 to User 1: Role 2 inherits Role 3's privilege, Role
+1 inherits both, and User 1 has all three.
+
+</Beat>
+
+<Beat at="owner">
+
+Owning a role is not the same as being granted it. The role that has `OWNERSHIP` on a role does not inherit the
+owned role's privileges; inheritance is only possible within a role hierarchy.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="rh-system" n={2} title="The system-defined roles">
+
+<Beat at="admins">
+
+Every account has a small number of **system-defined roles**. They cannot be dropped, and the privileges
+Snowflake grants them cannot be revoked. `USERADMIN` is dedicated to user and role management, with the
+`CREATE USER` and `CREATE ROLE` privileges. `SECURITYADMIN` holds `MANAGE GRANTS`, which lets it grant and
+revoke any grant, and inherits `USERADMIN`. `SYSADMIN` has privileges to create warehouses, databases and other
+objects.
+
+</Beat>
+
+<Beat at="account">
+
+`ACCOUNTADMIN` encapsulates `SYSADMIN` and `SECURITYADMIN`. It is the top-level role and the only one
+responsible for configuring account-level parameters; it can also view and manage billing and credit data and
+stop any running SQL statement.
+
+</Beat>
+
+<Beat at="custom">
+
+A new custom role exists in isolation. Snowflake recommends building custom roles into a hierarchy whose
+top-most role is granted to `SYSADMIN`. Otherwise system administrators cannot manage the objects the custom
+role owns; by default not even `ACCOUNTADMIN` can modify or drop them. Snowflake also recommends not adding
+privileges to system roles directly, and granting them to a custom role instead.
+
+```sql
+GRANT ROLE sales_admin TO ROLE sysadmin;
+```
+
+</Beat>
+
+<Beat at="public">
+
+`PUBLIC` is a pseudo-role automatically granted to every user and every role, so objects it owns are available
+to everyone in the account. `ORGADMIN` manages operations at the organization level and is not part of this
+hierarchy; the documentation says it will be phased out in favour of `GLOBALORGADMIN`, which exists only in
+the organization account.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="rh-accountadmin" n={3} title="Using ACCOUNTADMIN with care">
+
+<Beat at="assign">
+
+When an account is provisioned, the first user is assigned `ACCOUNTADMIN`. Snowflake strongly recommends
+assigning it only to a limited number of people, requiring multi-factor authentication for each of them, and
+assigning it to at least two users, because resetting a lost password for an `ACCOUNTADMIN` user follows strict
+procedures that can take up to two business days.
+
+</Beat>
+
+<Beat at="objects">
+
+`ACCOUNTADMIN` is intended for initial setup and for managing account-level objects. It should not be used to
+create objects unless they need the highest level of secure access, and the documentation recommends never
+making it a user's default role, so that using it is an explicit `USE ROLE`. Automated scripts should use a
+role other than `ACCOUNTADMIN`, such as `SYSADMIN` or a role below it.
+
+</Beat>
+
+<Beat at="superuser">
+
+`ACCOUNTADMIN` is not a superuser. It can view and manage objects only if it, or a role lower in its hierarchy,
+has sufficient privileges on them. There is no role in Snowflake that bypasses authorization checks.
+
+</Beat>
+
+</Companion>
+
+<Companion scene="rh-dbroles" n={4} title="Account roles and database roles">
+
+<Beat at="scope">
+
+All the roles so far are **account roles**, which can hold privileges on any object in the account. A
+**database role** limits SQL actions to a single database: privileges on objects are granted to a database
+role in the same database. Custom database roles are created by the database owner.
+
+</Beat>
+
+<Beat at="grant">
+
+A database role cannot be activated in a session, as either a primary or a secondary role. To use its
+privileges, grant it to an account role, which can be activated.
+
+```sql
+GRANT DATABASE ROLE sales_db.reader TO ROLE analyst;
+```
+
+</Beat>
+
+<Beat at="limit">
+
+The hierarchy runs one way: account roles cannot be granted to database roles. The recommended structure grants
+the highest database role to a custom account role, which in turn sits under `SYSADMIN`.
+[Primary and secondary roles](/c/access-control/secondary-roles/) covers how a session combines the roles it
+activates.
+
+</Beat>
+
+</Companion>

@@ -15,13 +15,13 @@ export default defineScene<S>({
   id: "cs-scheduled",
   title: "Scheduled scaling for a daily peak",
   seed: 83,
-  grid: { cols: 12, rows: 6.5 },
+  grid: { cols: 12, rows: 7.4 },
   init: () => ({ hour: 6, min: 2, running: 2, load: 0.2, task: "", spike: false }),
   actors: {
-    table: { role: "source", at: [0, 0.3, 2.6, 2.0], view: () => <Node icon={Database} title="ACTIVITY" sub="interactive table" /> },
+    table: { role: "source", at: [0, 0.2, 2.6, 2.1], view: () => <Node icon={Database} title="ACTIVITY" sub="interactive table" /> },
     task: {
       role: "aside",
-      at: [0, 2.6, 2.6, 1.8],
+      at: [0, 2.7, 2.6, 2.4],
       view: (s) => <Node icon={CalendarClock} title="Scaling tasks" sub={s.task === "out" ? "08:11 · MIN = 6" : s.task === "in" ? "20:02 · MIN = 2" : "CRON schedules"}
                          status={s.task ? { label: "ran", tone: "green" } : undefined} />,
     },
@@ -33,12 +33,12 @@ export default defineScene<S>({
     },
     wh: {
       role: "flow",
-      at: [3.2, 0.3, 5.6, 4.0],
+      at: [3.2, 0.2, 5.6, 4.9],
       view: (s) => <Clusters title="Interactive WH" sub={`MIN_CLUSTER_COUNT = ${s.min} · MAX_CLUSTER_COUNT = ${MAX}`} min={s.min} max={MAX} running={s.running} load={s.load} />,
     },
     tl: {
       role: "aside",
-      at: [0, 4.7, 12, 1.7],
+      at: [0, 5.4, 12, 2.0],
       view: (s) => <Timeline title="Day (UTC)" span={24} unit="h" bands={BANDS} cursor={s.hour}
                              ticks={[{ at: 8.2, label: "scale out", tone: "green" as const }, { at: 20, label: "scale in", tone: "yellow" as const }].filter((k) => k.at <= s.hour)} />,
     },

@@ -325,6 +325,28 @@ export const outlines: Record<string, Section[]> = {
       "title": "Load order and natural clustering"
     }
   ],
+  "ownership-and-grants": [
+    {
+      "id": "og-owner",
+      "n": 1,
+      "title": "The owner of an object"
+    },
+    {
+      "id": "og-transfer",
+      "n": 2,
+      "title": "Transferring ownership"
+    },
+    {
+      "id": "og-future",
+      "n": 3,
+      "title": "Future grants"
+    },
+    {
+      "id": "og-managed",
+      "n": 4,
+      "title": "Managed access schemas"
+    }
+  ],
   "result-and-warehouse-caches": [
     {
       "id": "rc-where",
@@ -347,6 +369,50 @@ export const outlines: Record<string, Section[]> = {
       "title": "Operations that use only metadata"
     }
   ],
+  "role-hierarchy": [
+    {
+      "id": "rh-inherit",
+      "n": 1,
+      "title": "Roles granted to roles"
+    },
+    {
+      "id": "rh-system",
+      "n": 2,
+      "title": "The system-defined roles"
+    },
+    {
+      "id": "rh-accountadmin",
+      "n": 3,
+      "title": "Using ACCOUNTADMIN with care"
+    },
+    {
+      "id": "rh-dbroles",
+      "n": 4,
+      "title": "Account roles and database roles"
+    }
+  ],
+  "roles-and-privileges": [
+    {
+      "id": "ac-framework",
+      "n": 1,
+      "title": "The access control framework"
+    },
+    {
+      "id": "ac-containers",
+      "n": 2,
+      "title": "Securable objects and their containers"
+    },
+    {
+      "id": "ac-levels",
+      "n": 3,
+      "title": "A privilege at every level"
+    },
+    {
+      "id": "ac-grants",
+      "n": 4,
+      "title": "GRANT and REVOKE"
+    }
+  ],
   "schema-objects": [
     {
       "id": "so-views",
@@ -362,6 +428,23 @@ export const outlines: Record<string, Section[]> = {
       "id": "so-others",
       "n": 3,
       "title": "Other schema objects"
+    }
+  ],
+  "secondary-roles": [
+    {
+      "id": "sr-primary",
+      "n": 1,
+      "title": "The primary role"
+    },
+    {
+      "id": "sr-combine",
+      "n": 2,
+      "title": "Combining primary and secondary roles"
+    },
+    {
+      "id": "sr-modes",
+      "n": 3,
+      "title": "ALL, a list, or NONE"
     }
   ],
   "size-up-or-scale-out": [

@@ -9,24 +9,24 @@ type Kind = { id: string; title: string; sub: string; verdict: string; tone: Ton
 type S = Base & { shown: string[] };
 
 const KINDS: Kind[] = [
-  { id: "standard", title: "Standard", sub: "CREATE TABLE", verdict: "best default · same performance as interactive", tone: "green" },
+  { id: "standard", title: "Standard", sub: "CREATE TABLE", verdict: "best default · same as interactive", tone: "green" },
   { id: "dynamic", title: "Dynamic", sub: "TARGET_LAG pipeline", verdict: "similar to standard · dynamic updates", tone: "green" },
-  { id: "interactive", title: "Interactive", sub: "CREATE INTERACTIVE TABLE", verdict: "consistent latency · future capabilities", tone: "blue" },
+  { id: "interactive", title: "Interactive", sub: "CREATE INTERACTIVE TABLE", verdict: "consistent latency · new features", tone: "blue" },
   { id: "iceberg", title: "Iceberg", sub: "open format, your storage", verdict: "most flexible · lower performance", tone: "yellow" },
   { id: "hybrid", title: "Hybrid", sub: "row-oriented", verdict: "compatibility only · not recommended", tone: "red" },
 ];
 
-const H = 1.12;
-const GAP = 0.2;
+const H = 1.4;
+const GAP = 0.1;
 
 export default defineScene<S>({
   id: "zc-formats",
   title: "Five table types on one interactive warehouse",
   seed: 63,
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 7.5 },
   init: () => ({ shown: [] }),
   actors: {
-    iwh: { role: "consumer", at: [8.6, 2.0, 3.4, 2.4], view: (s) => <Node icon={Zap} title="Interactive WH" sub="one warehouse" status={{ label: `${s.shown.length} of 5 table types queried`, tone: "blue" }} /> },
+    iwh: { role: "consumer", at: [8.6, 2.2, 3.4, 2.8], view: (s) => <Node icon={Zap} title="Interactive WH" sub="one warehouse" status={{ label: `${s.shown.length} of 5 types`, tone: "blue" }} /> },
     ...Object.fromEntries(KINDS.map((k, i) => [k.id, {
       role: "source" as const,
       at: [0, i * (H + GAP), 7.4, H] as [number, number, number, number],

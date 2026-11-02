@@ -36,14 +36,14 @@ export default defineScene<S>({
   id: "freshness",
   title: "Three DEDUP_OPTION modes reading one table",
   seed: 5,
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 7.5 },
   knobs: [{ id: "dupRate", label: "Redelivery rate", min: 0, max: 0.6, step: 0.1, value: 0.3, format: (v) => `${Math.round(v * 100)}%` }],
   init: () => ({ table: cdcTable(), merging: false }),
   actors: {
-    stream: { role: "source", at: [0, 2.2, 1.9, 2.0], view: () => <Node icon={Radio} title="Stream" sub="at-least-once" /> },
+    stream: { role: "source", at: [0, 2.58, 1.9, 2.34], view: () => <Node icon={Radio} title="Stream" sub="at-least-once" /> },
     table: {
       role: "flow",
-      at: [2.7, 0.6, 4.0, 5.2],
+      at: [2.7, 0.7, 4.0, 6.09],
       view: (s) => (
         <VersionLog title="AUDIT_EVENTS" sub="versions in arrival order" badges={[{ label: "Interactive" }, { label: "CDC", tone: "mauve" }]}
                     blocks={s.table.versions.map((v) => ({ id: `v${v.seq}`, label: v.key, dup: v.dup }))} mergedThrough={s.table.mergedThrough} />
@@ -51,7 +51,7 @@ export default defineScene<S>({
     },
     ...Object.fromEntries(MODES.map((m, i) => [m.actor, {
       role: "consumer" as const,
-      at: [7.6, 0.1 + i * 2.1, 4.4, 1.95] as [number, number, number, number],
+      at: [7.6, 0.1 + i * 2.45, 4.4, 2.35] as [number, number, number, number],
       view: (s: S) => <Query title={m.title} sql={`DEDUP_OPTION = ${m.id}`} count={read(s.table, m.id).length} cost={m.cost} note={note(s, m.id)} />,
     }])),
   },

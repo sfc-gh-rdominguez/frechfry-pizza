@@ -21,24 +21,24 @@ export default defineScene<S>({
   title: "Retention periods and Fail-safe",
   seed: 303,
   layout: "aside-only",
-  grid: { cols: 12, rows: 6.4 },
+  grid: { cols: 12, rows: 7.4 },
   knobs: [{ id: "days", label: "DATA_RETENTION_TIME_IN_DAYS", min: 0, max: 90, step: 1, value: 30, format: (v) => `${v} d` }],
   init: (k) => ({ phase: "standard", days: k.days, span: Math.max(12, Math.ceil((k.days + FS) * 1.25)) }),
   actors: {
     std: {
       role: "aside",
-      at: [0, 0, 12, 1.7],
+      at: [0, 0, 12, 2.2],
       view: (s) => <Timeline title="Standard Edition · permanent table · Time Travel 1 d" span={s.span} unit="days" ticks={[{ at: 0, label: "row changed", tone: "peach" }]} bands={bands(1, s, s.phase === "standard")} />,
     },
     ent: {
       role: "aside",
-      at: [0, 2.0, 12, 1.7],
+      at: [0, 2.4, 12, 2.2],
       when: (s) => s.phase !== "standard",
       view: (s) => <Timeline title={`Enterprise Edition · DATA_RETENTION_TIME_IN_DAYS = ${s.days}`} span={s.span} unit="days" ticks={[{ at: 0, label: "row changed", tone: "peach" }]} bands={bands(s.days, s, s.phase === "enterprise")} />,
     },
     note: {
       role: "aside",
-      at: [0, 4.1, 12, 2.0],
+      at: [0, 4.9, 12, 2.3],
       view: (s) =>
         s.phase === "failsafe" ? (
           <Callout title="Fail-safe" t="mauve">Not configurable · not for querying · recovery only by Snowflake, through a support case, on a best-effort basis</Callout>

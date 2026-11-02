@@ -8,43 +8,43 @@ import { defineScene, type Base } from "@/lib/engine/scene";
 type Path = "refresh" | "stream" | "zero";
 type S = Base & { lit: Path[]; active?: Path; fresh: Record<Path, string> };
 
-const row = (r: number) => 0.2 + r * 2.05;
+const row = (r: number) => 0.2 + r * 3.05;
 
 export default defineScene<S>({
   id: "cd-ingest",
   title: "Choosing an ingestion path",
   seed: 22,
-  grid: { cols: 12, rows: 6.2 },
+  grid: { cols: 12, rows: 9.8 },
   init: () => ({ lit: [], fresh: { refresh: "", stream: "", zero: "" } }),
   actors: {
-    dml: { role: "source", at: [0, row(0), 2.4, 1.7], view: (s) => <Node icon={FileInput} title="Batch / DML" sub="loads, updates" t={s.active === "refresh" ? "blue" : undefined} /> },
-    src: { role: "source", at: [3.0, row(0), 2.4, 1.7], view: (s) => <Node icon={Snowflake} title="Source table" sub="standard" t={s.active === "refresh" ? "blue" : undefined} /> },
+    dml: { role: "source", at: [0, row(0), 2.4, 2.9], view: (s) => <Node icon={FileInput} title="Batch / DML" sub="loads, updates" t={s.active === "refresh" ? "blue" : undefined} /> },
+    src: { role: "source", at: [2.9, row(0), 2.5, 2.9], view: (s) => <Node icon={Snowflake} title="Source table" sub="standard" t={s.active === "refresh" ? "blue" : undefined} /> },
     ait: {
       role: "flow",
-      at: [6.0, row(0), 2.8, 1.7],
+      at: [5.6, row(0), 3.6, 2.9],
       view: (s) => <Node icon={RefreshCw} title="Interactive table" sub="TARGET_LAG auto-refresh" t={s.lit.includes("refresh") ? "teal" : "overlay"}
                          status={s.fresh.refresh ? { label: s.fresh.refresh, tone: "teal" } : undefined} />,
     },
-    kafka: { role: "source", at: [0, row(1), 2.4, 1.7], view: (s) => <Node icon={Radio} title="Kafka" sub="event stream" t={s.active === "stream" ? "mauve" : undefined} /> },
+    kafka: { role: "source", at: [0, row(1), 2.4, 2.9], view: (s) => <Node icon={Radio} title="Kafka" sub="event stream" t={s.active === "stream" ? "mauve" : undefined} /> },
     sit: {
       role: "flow",
-      at: [6.0, row(1), 2.8, 1.7],
+      at: [5.6, row(1), 3.6, 2.9],
       view: (s) => <Node icon={Database} title="Interactive table" sub="Snowpipe Streaming" badges={[{ label: "preview", tone: "mauve" }]} t={s.lit.includes("stream") ? "mauve" : "overlay"}
                          status={s.fresh.stream ? { label: s.fresh.stream, tone: "mauve" } : undefined} />,
     },
     std: {
       role: "source",
-      at: [3.0, row(2), 2.4, 1.7],
+      at: [2.9, row(2), 2.5, 3.4],
       view: (s) => <Node icon={Snowflake} title="Existing table" sub="standard or Iceberg" t={s.lit.includes("zero") ? "sky" : "overlay"}
                          status={s.fresh.zero ? { label: s.fresh.zero, tone: "sky" } : undefined} />,
     },
     iwh: {
       role: "flow",
-      at: [9.4, row(1), 2.6, 3.75],
+      at: [9.4, row(1), 2.4, 6.45],
       view: (s) => <Node icon={Zap} title="IWH" sub="interactive warehouse" t={s.lit.length ? "green" : undefined}
                          badges={s.lit.map((p) => ({ label: p === "refresh" ? "refreshed" : p === "stream" ? "streamed" : "zero-copy", tone: "green" as const }))} />,
     },
-    app: { role: "consumer", at: [9.8, row(0), 2.2, 1.7], view: (s) => <Node icon={LayoutDashboard} title="App" sub="queries" t={s.lit.length ? "green" : undefined} /> },
+    app: { role: "consumer", at: [9.7, row(0), 2.3, 2.9], view: (s) => <Node icon={LayoutDashboard} title="App" sub="queries" t={s.lit.length ? "green" : undefined} /> },
   },
   wires: [
     { from: "dml", to: "src" },
