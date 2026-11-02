@@ -20,10 +20,10 @@ export function TopicCard({ t, via }: { t: Topic; via?: string[] }) {
   const home = category(t.category)!;
   return (
     <Link href={topicHref(t)} className="card topic-card">
-      <span className="kicker"><CategoryIcon name={home.icon} size={13} /> {home.title}</span>
+      <span className="kicker" data-pagefind-ignore><CategoryIcon name={home.icon} size={13} /> {home.title}</span>
       <strong className="topic-card-title">{t.title}</strong>
       <span className="muted small">{t.summary}</span>
-      <span className="topic-card-foot small">
+      <span className="topic-card-foot small" data-pagefind-ignore>
         <span className="dim">{t.level} · {t.minutes} min</span>
         {via && <span className="dim">via {via.join(", ")}</span>}
         <span className="go">Open <ArrowRight size={13} /></span>

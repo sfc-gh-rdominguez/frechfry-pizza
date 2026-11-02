@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { PageTransition, Providers } from "@/components/chrome/Motion";
 import { Rail, RAIL_BOOT } from "@/components/chrome/Rail";
 import { RailToggle } from "@/components/chrome/RailNav";
-import { Search } from "@/components/chrome/Search";
 import "@/styles/theme.css";
 import "@/styles/site.css";
 import "@/styles/stage.css";
@@ -25,7 +24,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <nav className="nav">
             <RailToggle />
             <Link href="/" className="brand"><span className="brand-mark" aria-hidden>❄</span> Snowflake concepts, illustrated</Link>
-            <Search />
           </nav>
           <Rail />
           <main id="main" className="app"><PageTransition>{children}</PageTransition></main>

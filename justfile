@@ -11,13 +11,13 @@ install:
 dev:
     bun run dev
 
-# Static export into out/
+# Production build (.next/)
 build:
     bun run build
 
-# Serve the static export
+# Build, then run the production server on $PORT (default 8080)
 serve: build
-    bunx serve out
+    bun run start
 
 # Type-check, unit-test, then build
 check:
@@ -29,10 +29,9 @@ check:
 e2e *topics: build
     #!/usr/bin/env bash
     set -euo pipefail
-    bunx serve out -l 4310 >/dev/null 2>&1 & pid=$!
+    PORT=4310 bun run start >/tmp/frechfry-4310.log 2>&1 & pid=$!
     trap 'kill $pid' EXIT
-    sleep 2
-    true
+    until curl -sf -o /dev/null http://localhost:4310/; do sleep 0.5; done
     bun tests/e2e/shots.ts http://localhost:4310 /tmp/vgs-$(date +%s) {{topics}}
 
 # Text-fit check against the dev server while editing scenes: just fit <slug>…  (run `just dev` first)
@@ -47,21 +46,15 @@ sheets *topics:
 nav: build
     #!/usr/bin/env bash
     set -euo pipefail
-    bunx serve out -l 4312 >/dev/null 2>&1 & pid=$!
+    PORT=4312 bun run start >/tmp/frechfry-4312.log 2>&1 & pid=$!
     trap 'kill $pid' EXIT
-    sleep 2
+    until curl -sf -o /dev/null http://localhost:4312/; do sleep 0.5; done
     dir=/tmp/vgs-nav-$(date +%s); mkdir -p "$dir"
     bun tests/e2e/nav.ts http://localhost:4312 "$dir"
 
-# Record every scene (or the ones named) to GIF + MP4 for the Download menu, then rebuild
-downloads *scenes: build
-    #!/usr/bin/env bash
-    set -euo pipefail
-    bunx serve out -l 4311 >/dev/null 2>&1 & pid=$!
-    trap 'kill $pid' EXIT
-    sleep 2
-    bun scripts/capture.ts http://localhost:4311 {{scenes}}
-    bun run build
+# Fill the download cache for every scene (or the ones named) on a running server: just warm http://localhost:8080
+warm base="http://localhost:8080" *scenes:
+    bun scripts/warm.ts {{base}} {{scenes}}
 
 # Scaffold a new topic: just new-topic interactive-analytics my-topic "My Topic"
 new-topic category slug title:

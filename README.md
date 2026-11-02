@@ -5,11 +5,14 @@ diagram is a deterministic, scripted simulation that runs in the browser.
 
 ```sh
 just install
-just dev      # http://localhost:3000
-just check    # type-check, unit tests, static build into out/
-just e2e [topic…]  # scrolls every beat, checks downloads and mobile; fails on console errors
+just dev      # http://localhost:3000, with search and downloads working
+just check    # type-check, unit tests, production build
+just serve    # build, then the production server on $PORT (default 8080)
+just e2e [topic…]  # scrolls every beat; checks text fit, downloads and mobile; fails on console errors
+just nav      # route transitions, sidebar, rail, mobile sheets, reduced motion
+just fit <topic…>  # text-fit check only, against `just dev`, while editing scenes
 just stale [days]  # topics whose grounding docs were read more than N days ago
-just downloads [scene…]  # record scenes to GIF + MP4 (needs Chrome and ffmpeg), then rebuild
+just warm [base] [scene…]  # pre-render every scene's downloads on a running server
 ```
 
 ## How it fits together
@@ -20,7 +23,8 @@ just downloads [scene…]  # record scenes to GIF + MP4 (needs Chrome and ffmpeg
   use its concepts.
 - **Learning path**: each topic has an `order` and `prereqs`; category pages list topics in order, and topic pages
   link to the previous and next step and show what they assume.
-- **Search**: a Pagefind index is built after `next build` from pages marked `data-pagefind-body`.
+- **Search**: `app/pagefind/[...path]` builds a Pagefind index in memory from the server's own pages (only
+  content marked `data-pagefind-body`), so it works under `next dev` too. Development rebuilds it once a minute.
 - **Topic** (`content/topics/<slug>/`): one page, made of `meta.ts` (validated by `lib/content/schema.ts`), an
   `index.mdx` body, and its `scenes/`.
 - **Companion**: one `<Companion scene="…">` in the MDX, made of `<Beat at="…">` prose blocks paired with a sticky
@@ -34,10 +38,16 @@ Bad references (an unknown concept, category or beat id) fail the build.
 
 ## Downloads
 
-Each scene has a Download menu (GIF and MP4) once it has been recorded. `just downloads` builds the site, opens
-`/capture/<scene>/` in headless Chrome, records it playing every beat in order, and encodes the result with
-ffmpeg into `public/downloads/`. It also writes `content/downloads.json`, which the menu reads. Re-run it after
-changing a scene or its captions, since the files are generated at build time rather than on request.
+Each scene has a Download menu (GIF and MP4). Files are rendered on request by `app/api/downloads/[scene]`: it
+opens `/capture/<scene>/` in headless Chrome, records it playing every beat in order, and encodes it with ffmpeg
+(`lib/render/record.ts`). The first request for a scene takes about 20 seconds; the result is cached in
+`.cache/downloads/` under the scene's content version (`content/scene-versions.ts`, generated from the scene's
+files and the shared engine), so later requests are instant and a changed scene is re-rendered. At most two
+renders run at once, and identical requests share one render. Nothing is committed.
+
+Chrome and ffmpeg come from npm (`@sparticuz/chromium`, `@ffmpeg-installer/ffmpeg`), since Snowflake App Runtime
+installs only npm and PyPI packages; a local Chrome (or `CHROME_PATH`) is used when present. The cache doesn't
+survive a restart or redeploy, so run `just warm <url>` afterwards to pre-render every scene.
 
 ## Adding a topic
 

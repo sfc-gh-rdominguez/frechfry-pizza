@@ -30,6 +30,8 @@ export default async function CategoryPage({ params }: Props) {
 
   const page = (
     <div data-pagefind-body className="category">
+      <span hidden data-pagefind-meta="kind:Category" />
+      <span hidden data-pagefind-meta={`where:${domain(c.domain)!.title}`} />
       <Stagger>
         <Item as="header" className="page-head">
           <span className="kicker"><CategoryIcon name={c.icon} size={13} /> {domain(c.domain)!.title} · Category</span>

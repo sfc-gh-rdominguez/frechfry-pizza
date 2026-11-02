@@ -2,7 +2,8 @@
 // so adding a topic needs no manual imports. Runs before dev, build, test and
 // typecheck. Writes only when the output changes, via rename, so concurrent
 // runs never see a half-written file.
-import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = "content/topics";
@@ -53,6 +54,24 @@ const outline = `${HEADER}export type Section = { id: string; n: number; title: 
 export const outlines: Record<string, Section[]> = ${JSON.stringify(outlines, null, 2)};
 `;
 
+// A version for every scene: a hash of its topic's scene files and the shared
+// engine, actors and stage styles that draw it. Downloads are cached under it,
+// so changing any of these replaces the cached file instead of serving a stale one.
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? files(p) : [p]; }).sort();
+}
+const shared = ["lib/engine", "lib/motion", "lib/sims", "components/actors", "components/companion"].flatMap(files).concat(["styles/stage.css", "styles/theme.css"]);
+const versions: Record<string, string> = {};
+for (const s of withScenes) {
+  const h = createHash("sha256");
+  for (const f of [...shared, ...files(join(root, s, "scenes"))]) h.update(f).update(readFileSync(f));
+  const v = h.digest("hex").slice(0, 12);
+  for (const [, id] of readFileSync(join(root, s, "scenes", "index.ts"), "utf8").matchAll(/"([a-z]+-[a-z0-9-]+)":/g)) versions[id] = v;
+}
+const sceneVersions = `${HEADER}// The version each scene's downloads are cached under.
+export const sceneVersions: Record<string, string> = ${JSON.stringify(versions, null, 2)};
+`;
+
 function write(path: string, content: string) {
   if (existsSync(path) && readFileSync(path, "utf8") === content) return;
   const tmp = `${path}.${process.pid}.tmp`;
@@ -62,3 +81,4 @@ function write(path: string, content: string) {
 write(join(root, "index.ts"), topics);
 write("content/scenes.ts", scenes);
 write("content/outlines.ts", outline);
+write("content/scene-versions.ts", sceneVersions);

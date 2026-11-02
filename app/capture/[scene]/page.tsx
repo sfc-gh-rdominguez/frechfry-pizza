@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { scenes } from "@/content/scenes";
 import { Capture } from "./Capture";
 
-// A bare page per scene for scripts/capture.ts to record. Not linked from anywhere.
+// A bare page per scene for lib/render/record.ts to record. Not linked from anywhere.
 
 type Props = { params: Promise<{ scene: string }> };
 

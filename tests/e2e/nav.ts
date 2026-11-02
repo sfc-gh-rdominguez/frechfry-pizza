@@ -2,7 +2,7 @@
 // sidebar follows the section being read, the mobile contents sheet opens and
 // closes with the keyboard, and reduced motion skips the transition animation.
 // Run against a served static export (`just nav` does this):
-//   bunx serve out -l 4312 & bun tests/e2e/nav.ts http://localhost:4312 /tmp/nav
+//   PORT=4312 bun run start & bun tests/e2e/nav.ts http://localhost:4312 /tmp/nav
 import { chromium, type Page } from "playwright";
 
 const [base = "http://localhost:4312", dir = "/tmp/nav"] = process.argv.slice(2);

@@ -30,7 +30,7 @@ export function Stagger({ children, className, as = "div", gap = 0.09 }: { child
 }
 
 /** One piece of a Stagger. */
-export function Item({ children, className, as = "div" }: { children: ReactNode; className?: string; as?: "div" | "li" | "header" }) {
+export function Item({ children, className, as = "div", ...data }: { children: ReactNode; className?: string; as?: "div" | "li" | "header"; [attr: `data-${string}`]: unknown }) {
   const M = motion[as];
-  return <M className={className} variants={pop}>{children}</M>;
+  return <M className={className} variants={pop} {...data}>{children}</M>;
 }

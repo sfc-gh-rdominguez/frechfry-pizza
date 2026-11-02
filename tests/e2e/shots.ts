@@ -3,14 +3,16 @@
 // and fails on console errors, when scrolling doesn't activate the right beat,
 // or when an actor's text doesn't fit its box (see fit.ts).
 // Run against a served static export (`just e2e` does this):
-//   bunx serve out -l 4310 & bun tests/e2e/shots.ts http://localhost:4310 /tmp/shots [slug…]
-import { readdirSync } from "node:fs";
+//   PORT=4310 bun run start & bun tests/e2e/shots.ts http://localhost:4310 /tmp/shots [slug…]
+import { readdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { misfits } from "./fit";
 
 const [base = "http://localhost:4310", dir = "/tmp/shots", ...only] = process.argv.slice(2);
-const TOPICS = readdirSync("out/c").flatMap((c) =>
-  readdirSync(`out/c/${c}`, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("_")).map((d) => `/c/${c}/${d.name}/`))
+// Every topic's URL, from its meta.ts (the server has no out/ folder to list)
+const TOPICS = readdirSync("content/topics", { withFileTypes: true }).filter((d) => d.isDirectory())
+  .map((d) => `/c/${readFileSync(`content/topics/${d.name}/meta.ts`, "utf8").match(/category: "([^"]+)"/)![1]}/${d.name}/`)
+  .sort()
   .filter((t) => !only.length || only.some((s) => t.endsWith(`/${s}/`)));
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome" });
 const errors: string[] = [];
@@ -64,22 +66,21 @@ for (let i = 0; i < count; i++) {
 }
 }
 
-// Download menu: opens, lists both formats, and the files exist
+// Download menu: opens, lists both formats, and the server renders a real file on demand
 await p.goto(base + TOPICS[0]);
 const fig = p.locator("section.companion").first().locator("figure.scene");
 await fig.scrollIntoViewIfNeeded();
-const dl = fig.getByRole("button", { name: "Download" });
-if (TOPICS.length && await dl.count()) {
-  await dl.click();
-  await p.waitForTimeout(400);
-  await fig.screenshot({ path: `${dir}/download_menu.png` });
-  for (const href of await fig.locator(".download-menu a").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) {
-    const r = await p.request.head(href);
-    if (!r.ok()) errors.push(`download ${href}: HTTP ${r.status()}`);
-  }
-} else {
-  console.log("no downloads in content/downloads.json; run `just downloads`");
-}
+await fig.getByRole("button", { name: "Download" }).click();
+await p.waitForTimeout(400);
+await fig.screenshot({ path: `${dir}/download_menu.png` });
+const formats = await fig.locator(".download-menu [role=menuitem]").count();
+if (formats !== 2) errors.push(`download menu lists ${formats} formats, expected GIF and MP4`);
+const sceneId = await fig.evaluate((f) => f.closest("section")!.id);
+const gif = await p.request.get(`${base}/api/downloads/${sceneId}/?format=gif`, { timeout: 120_000 });
+const head = new TextDecoder().decode((await gif.body()).subarray(0, 6));
+if (!gif.ok() || head !== "GIF89a") errors.push(`download ${sceneId}.gif: HTTP ${gif.status()}, starts "${head}"`);
+const bad = await p.request.get(`${base}/api/downloads/not-a-scene/?format=gif`);
+if (bad.status() !== 404) errors.push(`download of an unknown scene returned HTTP ${bad.status()}, expected 404`);
 
 // Mobile + reduced motion
 const m = await page(390, { reducedMotion: "reduce" });

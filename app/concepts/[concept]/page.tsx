@@ -25,9 +25,11 @@ export default async function ConceptPage({ params }: Props) {
   const siblings = conceptsInCategory(c.category).filter((k) => k.slug !== c.slug);
   return (
     <div data-pagefind-body>
+    <span hidden data-pagefind-meta="kind:Concept" />
+    <span hidden data-pagefind-meta={`where:${home.title}`} />
     <Stagger>
       <Item as="header" className="page-head">
-        <span className="kicker"><Hash size={13} /> Concept in <Link href={categoryHref(home)}><CategoryIcon name={home.icon} size={12} /> {home.title}</Link></span>
+        <span className="kicker" data-pagefind-ignore><Hash size={13} /> Concept in <Link href={categoryHref(home)}><CategoryIcon name={home.icon} size={12} /> {home.title}</Link></span>
         <h1>{c.title}</h1>
         <p className="lede">{c.blurb}</p>
         {c.definition && <p className="definition">{c.definition}</p>}

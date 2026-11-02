@@ -30,9 +30,12 @@ export default async function TopicPage({ params }: Props) {
     <div className="with-sidebar">
       <Sidebar categorySlug={t.category} current={t.slug} />
       <article data-pagefind-body className="topic">
+        {/* What this is and where it lives, for search results */}
+        <span hidden data-pagefind-meta="kind:Topic" />
+        <span hidden data-pagefind-meta={`where:${domain(home.domain)!.title} › ${home.title}`} />
         <Stagger className="topic-head">
           {/* One quiet line of context, so the title is the first thing read */}
-          <Item className="topic-context small">
+          <Item className="topic-context small" data-pagefind-ignore>
             <span>{domain(home.domain)!.title}</span>
             <ChevronRight size={12} aria-hidden />
             <Link href={categoryHref(home)}>{home.title}</Link>

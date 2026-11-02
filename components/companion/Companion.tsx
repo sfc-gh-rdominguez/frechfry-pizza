@@ -3,7 +3,6 @@
 import { Download } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import downloads from "@/content/downloads.json";
 import { scenes } from "@/content/scenes";
 import { compile, defaultKnobs, type Base, type Compiled, type Knobs, type SceneSpec } from "@/lib/engine/scene";
 import { useTimeline, type Timeline } from "@/lib/engine/timeline";
@@ -17,8 +16,6 @@ import { Stage } from "./Stage";
 type Ctx = { beat: number; ids: string[]; enter(i: number): void; replayAt(i: number): void };
 const CompanionCtx = createContext<Ctx | null>(null);
 
-type Files = { gif: string; mp4: string; gifBytes: number; mp4Bytes: number };
-const files = downloads as Record<string, Files>;
 
 export function useScene(id: string) {
   const spec = scenes[id] as SceneSpec<Base> | undefined;
@@ -89,7 +86,7 @@ export function Companion({ scene, n, title, children }: { scene: string; n: num
                 <div className="dots" aria-hidden>
                   {ids.map((id, i) => <span key={id} className={`dot ${i === tl.beat ? "on" : i < tl.beat ? "seen" : ""}`} />)}
                 </div>
-                {files[spec.id] && <DownloadMenu id={spec.id} title={spec.title} f={files[spec.id]} />}
+                <DownloadMenu id={spec.id} title={spec.title} />
               </div>
               {spec.knobs && <KnobPanel spec={spec} knobs={knobs} onChange={setKnobs} />}
               {/* Every beat's end state as text, for screen readers and anyone who'd rather read */}
@@ -102,10 +99,16 @@ export function Companion({ scene, n, title, children }: { scene: string; n: num
   );
 }
 
-const mb = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
+type Format = "gif" | "mp4";
+const LABELS: Record<Format, string> = { gif: "Animated GIF", mp4: "MP4 video" };
 
-function DownloadMenu({ id, title, f }: { id: string; title: string; f: Files }) {
+// Downloads are rendered by the server the first time they're asked for
+// (app/api/downloads), so the first click on a scene can take a while; after
+// that it's cached. The menu fetches the file and saves it, showing progress.
+function DownloadMenu({ id, title }: { id: string; title: string }) {
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState<Format | null>(null);
+  const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -116,6 +119,24 @@ function DownloadMenu({ id, title, f }: { id: string; title: string; f: Files })
     document.addEventListener("keydown", close);
     return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
   }, [open]);
+
+  const save = async (format: Format) => {
+    setBusy(format);
+    setFailed(false);
+    try {
+      const res = await fetch(`/api/downloads/${id}/?format=${format}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const url = URL.createObjectURL(await res.blob());
+      const a = Object.assign(document.createElement("a"), { href: url, download: `${id}.${format}` });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
     <div className="download" ref={ref}>
       <button className="ghost small" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu">
@@ -124,9 +145,16 @@ function DownloadMenu({ id, title, f }: { id: string; title: string; f: Files })
       <AnimatePresence>
         {open && (
           <motion.div className="download-menu" role="menu" variants={bead} {...presence}>
-            <a role="menuitem" href={f.gif} download={`${id}.gif`}>Animated GIF <span className="dim">{mb(f.gifBytes)}</span></a>
-            <a role="menuitem" href={f.mp4} download={`${id}.mp4`}>MP4 video <span className="dim">{mb(f.mp4Bytes)}</span></a>
-            <span className="dim small download-note">The full animation of “{title}”, every step in order.</span>
+            {(["gif", "mp4"] as const).map((f) => (
+              <button key={f} role="menuitem" disabled={busy !== null} onClick={() => save(f)} aria-busy={busy === f || undefined}>
+                {LABELS[f]} <span className="dim">{busy === f ? "preparing…" : f.toUpperCase()}</span>
+              </button>
+            ))}
+            <span className="dim small download-note" aria-live="polite">
+              {busy ? "Rendering the animation; the first download of a scene can take about 20 seconds."
+                : failed ? "That didn't work. Try again in a moment."
+                : <>The full animation of “{title}”, every step in order.</>}
+            </span>
           </motion.div>
         )}
       </AnimatePresence>

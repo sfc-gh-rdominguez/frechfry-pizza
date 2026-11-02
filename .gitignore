@@ -6,3 +6,7 @@ next-env.d.ts
 .env*
 .DS_Store
 .planning/
+
+# Rendered on demand by app/api/downloads and cached here; never committed
+.cache/
+public/downloads/
